@@ -526,7 +526,12 @@
       <button class="home-mode-btn" id="goKlassenBtn"><span class="hm-ico">🏫</span>Klassenduell</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-11-30.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-11-30.2</div>
+    <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
+    <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
+      <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Matheo
+    </a>
     <button id="appShareQrBtn" aria-label="QR-Code zum Teilen der App vergrössern" style="position:fixed; right:16px; bottom:16px; z-index:150; width:60px; height:60px; padding:4px; border-radius:14px; border:none; background:#fff; box-shadow:0 6px 18px rgba(15,23,42,0.25); cursor:pointer;">
       <canvas id="appShareQrCanvas" style="width:100%; height:100%; image-rendering:pixelated; display:block;"></canvas>
     </button>

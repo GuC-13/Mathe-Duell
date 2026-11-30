@@ -229,6 +229,10 @@
   input[type="text"], input[type="number"] { border: 1px solid var(--key-border); border-radius: 12px; padding: 10px; min-height: 44px; font-size: 1rem; width: 100%; background: var(--surface); color: var(--text); }
   .choice-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .choice-btn { flex: 1; min-width: 100px; border: 2px solid var(--border); background: var(--surface); color: var(--text); border-radius: 16px; padding: 10px; font-weight: 700; cursor: pointer; }
+  /* Klassenduell live: falsche Eingabe klein unter dem Namen. Gleiche Höhe wie die übrigen Namensfelder
+     (weniger Polster oben/unten), und die Antwort macht das Feld nicht breiter (width:0 + min-width:100%). */
+  .choice-btn.kd-wrong-chip { padding-top: 3px; padding-bottom: 3px; }
+  .kd-given { display: block; width: 0; min-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; line-height: 14px; font-weight: 600; color: var(--danger-text); }
   .choice-btn.active { border-color: var(--accent); background: var(--soft); color: var(--accent); }
   .range-slider { width: 100%; accent-color: var(--accent); height: 28px; margin-bottom: 4px; }
   .range-scale { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
@@ -522,7 +526,7 @@
       <button class="home-mode-btn" id="goKlassenBtn"><span class="hm-ico">🏫</span>Klassenduell</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-11-27.2</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-11-30.1</div>
     <button id="appShareQrBtn" aria-label="QR-Code zum Teilen der App vergrössern" style="position:fixed; right:16px; bottom:16px; z-index:150; width:60px; height:60px; padding:4px; border-radius:14px; border:none; background:#fff; box-shadow:0 6px 18px rgba(15,23,42,0.25); cursor:pointer;">
       <canvas id="appShareQrCanvas" style="width:100%; height:100%; image-rendering:pixelated; display:block;"></canvas>
     </button>
@@ -10297,7 +10301,7 @@ function klassenHostRenderPlay(index, task, startedAt, timerSec, numQuestions) {
     klassenLastWrongNames = [];
     snap.forEach(d => {
       const data = d.data();
-      if (data.correct) { correct++; klassenLastCorrectNames.push(data.name); } else { wrong++; klassenLastWrongNames.push(data.name); }
+      if (data.correct) { correct++; klassenLastCorrectNames.push(data.name); } else { wrong++; klassenLastWrongNames.push({ name: data.name, given: typeof data.given === "string" ? data.given : "" }); }
       klassenAnsweredPlayerIds.add(d.id);
     });
     document.getElementById("klassenHostAnsweredCount").textContent = String(snap.size);
@@ -10323,16 +10327,22 @@ function klassenHostRenderPlay(index, task, startedAt, timerSec, numQuestions) {
 }
 let klassenAllPlayers = [], klassenAnsweredPlayerIds = new Set(), klassenPendingListOpen = false;
 let klassenLastCorrectNames = [], klassenLastWrongNames = [], klassenCorrectListOpen = false;
+function klassenTaskHasTypedInput(task) {
+  return !!task && !["mc", "boolean", "hotspot", "none"].includes(task.answerType);
+}
 function klassenRenderCorrectList() {
   const correctHtml = klassenLastCorrectNames.length
     ? `<div><p style="font-weight:700; color:var(--success); margin:0 0 6px;">✅ Richtig (${klassenLastCorrectNames.length})</p><div style="display:flex; flex-wrap:wrap; gap:8px;">${klassenLastCorrectNames.map(n => `<span class="choice-btn" style="cursor:default;">${escapeHtml(n)}</span>`).join("")}</div></div>`
     : `<p style="margin:0; color:var(--muted);">Noch niemand hatte diese Aufgabe richtig.</p>`;
-  const wrongHtml = klassenLastWrongNames.length
-    ? `<div><p style="font-weight:700; color:var(--danger); margin:10px 0 6px;">❌ Falsch (${klassenLastWrongNames.length})</p><div style="display:flex; flex-wrap:wrap; gap:8px;">${klassenLastWrongNames.map(n => `<span class="choice-btn" style="cursor:default;">${escapeHtml(n)}</span>`).join("")}</div></div>`
+  // withGiven: nur in der Live-Ansicht (Zeit läuft) steht die falsche Eingabe klein unter dem Namen
+  const wrongHtml = withGiven => klassenLastWrongNames.length
+    ? `<div><p style="font-weight:700; color:var(--danger); margin:10px 0 6px;">❌ Falsch (${klassenLastWrongNames.length})</p><div style="display:flex; flex-wrap:wrap; gap:8px;">${klassenLastWrongNames.map(w => withGiven && w.given
+        ? `<span class="choice-btn kd-wrong-chip" style="cursor:default;">${escapeHtml(w.name)}<span class="kd-given">${escapeHtml(w.given)}</span></span>`
+        : `<span class="choice-btn" style="cursor:default;">${escapeHtml(w.name)}</span>`).join("")}</div></div>`
     : "";
-  const html = correctHtml + wrongHtml;
+  const html = correctHtml + wrongHtml(true);
   const el1 = document.getElementById("klassenCorrectList");
-  if (el1) el1.innerHTML = html;
+  if (el1) el1.innerHTML = correctHtml + wrongHtml(false);
   // Im Zwischenstand stehen die Zahlen direkt im Knopf, die Namen gibt es per Antippen.
   const toggle = document.getElementById("klassenCorrectToggleBtn");
   if (toggle) toggle.textContent = `✅ ${klassenLastCorrectNames.length} richtig · ❌ ${klassenLastWrongNames.length} falsch · Namen ${klassenCorrectListOpen ? "▴" : "▾"}`;
@@ -10769,7 +10779,10 @@ async function klassenSubmitAnswer() {
   const warnTimer = setTimeout(() => klassenRenderSyncWarn(true), KLASSEN_UNSENT_WARN_MS);
   try {
     await firebaseDb.collection("rooms").doc(klassenRoomPin).collection("questions").doc(String(qIndex)).collection("answers").doc(klassenPlayerId).set({
-      name: klassenPlayerName, correct: ok, points, submittedAt: Date.now()
+      name: klassenPlayerName, correct: ok, points, submittedAt: Date.now(),
+      // Bei falscher Eingabe sieht die Lehrperson während der laufenden Zeit, was geantwortet wurde
+      // (nur Aufgaben mit Eingabe, nicht Auswahl/Wahr-Falsch/Bild-Antippen).
+      ...(!ok && klassenTaskHasTypedInput(task) ? { given: formatMyAnswerForDisplay(task, inputBuffers.klassen).slice(0, 40) } : {})
     });
     await firebaseDb.collection("rooms").doc(klassenRoomPin).collection("players").doc(klassenPlayerId).update({
       score: firebase.firestore.FieldValue.increment(points)

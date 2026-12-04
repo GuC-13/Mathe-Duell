@@ -455,7 +455,9 @@
   /* ---- v2026-10-14.4: Startseite, Rückmeldung, Fehlerliste, Lernstand, Barrierefreiheit ---- */
   .round-icon-btn { position: absolute; top: 14px; background: var(--card); border: 1px solid var(--key-border); border-radius: 50%; width: 44px; height: 44px; font-size: 1.1rem; cursor: pointer; color: var(--text); }
   .home-mode-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin: 22px 2px 8px; }
-  .home-mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .home-mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sk-sub-row { padding-left: 28px !important; font-size: 0.95rem; }
+  .sk-chosen { border: 2px solid var(--success) !important; font-weight: 800; }
   .home-mode-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 14px; padding: 12px 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .home-mode-btn:active { transform: scale(0.97); }
   .hm-ico { font-size: 1.5rem; }
@@ -524,9 +526,10 @@
       <button class="home-mode-btn" id="goTournamentBtn"><span class="hm-ico">🏆</span>Turnier</button>
       <button class="home-mode-btn" id="goKampagneBtn"><span class="hm-ico">🗺️</span>Kampagne</button>
       <button class="home-mode-btn" id="goKlassenBtn"><span class="hm-ico">🏫</span>Klassenduell</button>
+      <button class="home-mode-btn" id="goSkBtn"><span class="hm-ico">👥</span>Schülerklassenduell</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-11-30.2</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-04.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -833,6 +836,17 @@
       <div id="klassenPlayerRankTop5" style="display:flex; flex-direction:column; gap:6px;"></div>
     </div>
     <p id="klassenPlayerRankWaitNote" style="text-align:center; color:var(--muted);">Warte auf die Lehrperson …</p>
+    <!-- Schülerklassenduell: nur auf dem Gerät der Spielleitung (spielt selbst mit) -->
+    <div id="skGmControls" class="setup-card hidden" style="text-align:center;">
+      <label class="field-label">🎮 Du leitest das Spiel</label>
+      <div class="choice-row" style="justify-content:center;">
+        <button class="choice-btn sk-mult-btn" data-mult="2">🔥 2× Punkte</button>
+        <button class="choice-btn sk-mult-btn" data-mult="3">⚡ 3× Punkte</button>
+      </div>
+      <p id="skMultNote" class="hidden" style="font-size:0.85rem; color:#7c3aed; font-weight:700; margin:0 0 8px;"></p>
+      <button class="btn btn-big btn-duell" id="skNextBtn" style="width:100%;">Nächste Aufgabe ▶</button>
+      <button class="btn btn-secondary" id="skAbortBtn" style="display:block; margin:10px auto 0;">Spiel für alle beenden</button>
+    </div>
     <button class="btn btn-secondary hidden" id="klassenPlayerRankLeaveBtn" style="display:block; margin:8px auto 0;">Spiel verlassen</button>
     <button class="btn btn-secondary hidden" id="klassenMyAnswersBtn" style="display:block; width:100%; margin-top:16px;">📋 Meine Antworten</button>
     <button class="btn btn-big btn-duell hidden" id="klassenPlayerRankHomeBtn" style="margin-top:10px;">Zurück zum Start</button>
@@ -871,11 +885,62 @@
   <!-- KLASSENMODUS: Warteraum (Schüler) -->
   <div id="klassenWaitView" class="view hidden">
     <div class="row back-row"><button class="btn btn-secondary" id="klassenWaitLeaveBtn">← Verlassen</button></div>
-    <h1>⏳ Warte auf die Lehrperson …</h1>
+    <h1 id="klassenWaitTitle">⏳ Warte auf die Lehrperson …</h1>
     <div class="setup-card" style="text-align:center;">
       <p style="font-size:1.1rem; font-weight:700;" id="klassenWaitName"></p>
       <p style="color:var(--muted);">Raum <span id="klassenWaitPin"></span> · <span id="klassenWaitCount">0</span> Person(en) beigetreten</p>
     </div>
+  </div>
+
+  <!-- SCHÜLERKLASSENDUELL: Einrichten (SuS eröffnen selbst einen Raum und spielen mit) -->
+  <div id="skSetupView" class="view hidden">
+    <div class="row back-row"><button class="btn btn-secondary" data-back-home>← Start</button></div>
+    <h1>👥 Schülerklassenduell</h1>
+    <h2 class="sub">Starte dein eigenes Klassenduell und spiel selbst mit. Die anderen treten mit der PIN bei.</h2>
+    <button class="btn btn-big btn-vk" id="skJoinBtn" style="width:100%; margin-bottom:14px;">🙋 Einem Raum beitreten</button>
+    <div class="setup-card">
+      <label class="field-label">1. Thema wählen</label>
+      <div id="skTopicChosen" class="ex-desc-card" style="margin-bottom:10px;">Noch kein Thema gewählt.</div>
+      <div class="choice-row" id="skCatRow"></div>
+      <div id="skTopicList" class="chapter-list" style="max-height:45vh; overflow-y:auto;"></div>
+    </div>
+    <div class="setup-card">
+      <label class="field-label">2. Anzahl Aufgaben</label>
+      <div class="choice-row">
+        <button class="choice-btn" data-sk-numq="5">5</button>
+        <button class="choice-btn active" data-sk-numq="10">10</button>
+        <button class="choice-btn" data-sk-numq="15">15</button>
+      </div>
+      <label class="field-label">3. Zeit pro Aufgabe</label>
+      <div class="choice-row">
+        <button class="choice-btn" data-sk-timer="15">15 Sek.</button>
+        <button class="choice-btn active" data-sk-timer="30">30 Sek.</button>
+        <button class="choice-btn" data-sk-timer="45">45 Sek.</button>
+        <button class="choice-btn" data-sk-timer="60">60 Sek.</button>
+      </div>
+      <label class="field-label">4. Dein Spielname</label>
+      <input type="text" id="skNameInput" placeholder="z.B. Vorname oder Kürzel" maxlength="16">
+      <p style="color:var(--muted); font-size:0.8rem; margin:6px 0 0;">Kein Nachname nötig. Namen und Punkte werden nach dem Spiel gelöscht.</p>
+    </div>
+    <p id="skSetupError" class="hidden" style="color:var(--danger); font-size:0.9rem;"></p>
+    <button class="btn btn-big btn-duell" id="skCreateBtn" style="width:100%;">Raum erstellen</button>
+  </div>
+
+  <!-- SCHÜLERKLASSENDUELL: Warteraum der Spielleitung -->
+  <div id="skLobbyView" class="view hidden">
+    <div class="row back-row"><button class="btn btn-secondary" id="skLobbyCloseBtn">← Raum schliessen</button></div>
+    <h1>👥 Dein Raum</h1>
+    <div class="setup-card" style="text-align:center;">
+      <label class="field-label">PIN</label>
+      <div id="skPinDisplay" style="font-size:3rem; font-weight:800; letter-spacing:0.15em; margin:10px 0;">----</div>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0;">Die anderen tippen auf «Klassenduell» → «Raum beitreten» und geben diese PIN ein.</p>
+      <p id="skLobbyTopic" style="font-weight:700; margin:10px 0 0;"></p>
+    </div>
+    <div class="setup-card">
+      <label class="field-label">Anmeldungen (<span id="skJoinCount">0</span>)</label>
+      <div id="skPlayerList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+    <button class="btn btn-big btn-duell" id="skStartBtn" style="width:100%;">Spiel starten</button>
   </div>
 
   <!-- KATEGORIE: Kapitel-Liste -->
@@ -2081,7 +2146,7 @@
 
 <!-- Klassenduell (SuS): Lehrperson sendet keinen Herzschlag mehr -->
 <div id="klassenHostGoneBar" class="hidden" role="status" style="position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:900; background:var(--card, #fff); color:var(--text, inherit); border:2px solid #b45309; border-radius:14px; padding:10px 14px; box-shadow:0 6px 20px rgba(0,0,0,.18); display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
-  <span style="font-weight:700; color:#b45309;">Keine Verbindung zur Lehrperson.</span>
+  <span id="klassenHostGoneText" style="font-weight:700; color:#b45309;">Keine Verbindung zur Lehrperson.</span>
   <button class="btn btn-secondary" id="klassenHostGoneLeaveBtn" style="padding:8px 14px;">Spiel verlassen</button>
 </div>
 <div class="modal-overlay hidden" id="confirmOverlay">
@@ -10569,12 +10634,13 @@ function klassenStudentHandleRoomUpdate(room) {
   const key = JSON.stringify(rest);
   if (key === klassenLastRoomKey) return;
   klassenLastRoomKey = key;
+  klassenApplyLeaderWording(!!room.studentHosted);
   if (room.phase === "finished" && !(room.currentQuestionIndex >= 0)) {
     // Lehrperson hat den Raum vor Spielbeginn geschlossen
     klassenStopListening();
     klassenClearSession();
     showView("home");
-    openConfirm("Die Lehrperson hat den Raum geschlossen.", null, "OK");
+    openConfirm(`Die ${klassenLeaderWord()} hat den Raum geschlossen.`, null, "OK");
     return;
   }
   klassenExerciseId = room.exerciseId;
@@ -10623,6 +10689,16 @@ function klassenStudentHandleRoomUpdate(room) {
     klassenRenderStudentRanking(room.phase === "finished", room);
   }
   klassenLastSeenPhase = room.phase;
+}
+// Schülerklassenduell: Texte sprechen von der «Spielleitung» statt der Lehrperson
+let klassenStudentHosted = false;
+function klassenLeaderWord() { return klassenStudentHosted ? "Spielleitung" : "Lehrperson"; }
+function klassenApplyLeaderWording(studentHosted) {
+  klassenStudentHosted = studentHosted;
+  const w = klassenLeaderWord();
+  document.getElementById("klassenWaitTitle").textContent = `⏳ Warte auf die ${w} …`;
+  document.getElementById("klassenPlayerRankWaitNote").textContent = `Warte auf die ${w} …`;
+  document.getElementById("klassenHostGoneText").textContent = `Keine Verbindung zur ${w}.`;
 }
 function klassenSetPlayBg(state) {
   const el = document.getElementById("klassenPlayView");
@@ -10852,11 +10928,17 @@ async function klassenRenderStudentRanking(isFinal, room) {
   document.getElementById("klassenPlayerRankLeaveBtn").classList.toggle("hidden", isFinal);
   document.getElementById("klassenPlayerRankHomeBtn").classList.toggle("hidden", !isFinal);
   document.getElementById("klassenMyAnswersBtn").classList.toggle("hidden", !isFinal);
+  skDecorateRank(isFinal);
   // Live mithören (wie beim Host): Die score-Increments der anderen SuS kommen oft erst
   // nach dem Phasenwechsel an. Nur einmal starten - jedes Raum-Update landet hier.
   if (klassenRankUnsub) return;
+  let lastCount = 0;
   klassenRankUnsub = firebaseDb.collection("rooms").doc(klassenRoomPin).collection("players").onSnapshot(snap => {
     if (snap.empty) return; // Daten nach Spielende gelöscht -> letzte Rangliste stehen lassen
+    // Nach Spielende werden die Spieler einzeln gelöscht - eine schrumpfende Liste nicht mehr zeigen
+    // (sonst verschwanden Namen, auch der eigene, nacheinander aus der Schlussrangliste).
+    if (klassenLastSeenPhase === "finished" && snap.size < lastCount) return;
+    lastCount = snap.size;
     const players = [];
     snap.forEach(d => players.push({ id: d.id, ...d.data() }));
     players.sort((a, b) => klassenScoreOf(b) - klassenScoreOf(a));
@@ -10911,6 +10993,295 @@ document.getElementById("klassenMyAnswersSaveBtn").addEventListener("click", () 
   const canvas = drawResultsCanvas("Meine Antworten", lines);
   shareCanvasAsImage(canvas, "meine-antworten.png");
 });
+
+
+/* ================= Schülerklassenduell =================
+   SuS eröffnen selbst einen Klassenduell-Raum und spielen dabei mit. Das Gerät der Spielleitung
+   ist ein ganz normales SuS-Gerät (eigener Spieler-Eintrag, klassenAttachStudentListeners) und
+   steuert zusätzlich im Hintergrund den Ablauf (skGM). Bewusst ohne alles, was nur die
+   Lehrperson braucht: keine Liste richtig/falsch, kein Online-Status, kein Bearbeiten/Entfernen.
+   Zwischen den Aufgaben sehen alle nur die Rangliste; die Spielleitung wählt dort 2×/3× Punkte. */
+let skExercise = null, skNumQ = 10, skTimerSec = 30, skOpenCat = null, skOpenChapter = null;
+let skGM = null; // { pin, ex, numQuestions, timerSec, qIndex, nextMult, playerCount, players[], unsubs, ivs, busy, ending, deleted }
+document.getElementById("goSkBtn").addEventListener("click", () => {
+  document.getElementById("skSetupError").classList.add("hidden");
+  skRenderTopicPicker();
+  showView("skSetup");
+});
+document.getElementById("skJoinBtn").addEventListener("click", () => document.getElementById("goKlassenJoinBtn").click());
+document.querySelectorAll("[data-sk-numq]").forEach(b => b.addEventListener("click", () => {
+  skNumQ = Number(b.dataset.skNumq);
+  document.querySelectorAll("[data-sk-numq]").forEach(x => x.classList.toggle("active", x === b));
+}));
+document.querySelectorAll("[data-sk-timer]").forEach(b => b.addEventListener("click", () => {
+  skTimerSec = Number(b.dataset.skTimer);
+  document.querySelectorAll("[data-sk-timer]").forEach(x => x.classList.toggle("active", x === b));
+}));
+function skRenderTopicPicker() {
+  document.getElementById("skCatRow").innerHTML = CATEGORIES.filter(c => c.chapters.some(ch => ch.exercises.length))
+    .map(c => `<button class="choice-btn${skOpenCat === c.id ? " active" : ""}" data-sk-cat="${c.id}">${escapeHtml(c.title)}</button>`).join("");
+  const list = document.getElementById("skTopicList");
+  const cat = CATEGORIES.find(c => c.id === skOpenCat);
+  if (!cat) { list.innerHTML = ""; return; }
+  const showNum = cat.id !== "basiswissen";
+  const chosenId = skExercise && skExercise.id;
+  const row = (id, label, cls) => `<div class="chapter-row ${cls || ""}${chosenId === id ? " sk-chosen" : ""}" data-sk-ex="${escapeHtml(id)}" tabindex="0" role="button"><span class="chapter-title">${label}</span><span class="chapter-status">${chosenId === id ? "✓" : ""}</span></div>`;
+  let html = row(cat.id + "-mixed", `🔀 Alles gemischt: ${escapeHtml(cat.title)}`, "mixed");
+  cat.chapters.filter(ch => ch.exercises.length).forEach(ch => {
+    const open = skOpenChapter === ch.id;
+    html += `<div class="chapter-row" data-sk-ch="${escapeHtml(ch.id)}" tabindex="0" role="button">${showNum ? `<span class="chapter-id">${escapeHtml(ch.id)}</span>` : ""}<span class="chapter-title">${escapeHtml(ch.title)}</span><span class="chapter-status">${open ? "▴" : "▾"}</span></div>`;
+    if (open) {
+      if (ch.exercises.length > 1) html += row(ch.id + "-mixed", `🔀 Ganzes Kapitel gemischt`, "mixed sk-sub-row");
+      ch.exercises.forEach(e => { html += row(e.id, escapeHtml(e.title), "sk-sub-row"); });
+    }
+  });
+  list.innerHTML = html;
+}
+function skTopicTitle(ex, cat, ch) {
+  if (ch && ex.isMixed) return `${cat.id !== "basiswissen" ? ch.id + " " : ""}${ch.title} (gemischt)`;
+  return ex.title;
+}
+document.getElementById("skCatRow").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sk-cat]");
+  if (!b) return;
+  skOpenCat = skOpenCat === b.dataset.skCat ? null : b.dataset.skCat;
+  skOpenChapter = null;
+  skRenderTopicPicker();
+});
+document.getElementById("skTopicList").addEventListener("click", (e) => {
+  const chRow = e.target.closest("[data-sk-ch]");
+  if (chRow) { skOpenChapter = skOpenChapter === chRow.dataset.skCh ? null : chRow.dataset.skCh; skRenderTopicPicker(); return; }
+  const exRow = e.target.closest("[data-sk-ex]");
+  if (!exRow) return;
+  const id = exRow.dataset.skEx;
+  const cat = CATEGORIES.find(c => c.id === skOpenCat);
+  let ex = null, ch = null;
+  if (id === cat.id + "-mixed") ex = makeCategoryMixedExercise(cat);
+  else {
+    ch = cat.chapters.find(c => c.id + "-mixed" === id || c.exercises.some(x => x.id === id));
+    ex = id === ch.id + "-mixed" ? makeMixedExercise(ch) : ch.exercises.find(x => x.id === id);
+  }
+  skExercise = { ...ex, title: skTopicTitle(ex, cat, ch) };
+  document.getElementById("skTopicChosen").innerHTML = `✓ <b>${escapeHtml(skExercise.title)}</b>`;
+  skRenderTopicPicker();
+});
+document.getElementById("skCreateBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("skCreateBtn");
+  const errEl = document.getElementById("skSetupError");
+  const showErr = (t) => { errEl.textContent = t; errEl.classList.remove("hidden"); };
+  errEl.classList.add("hidden");
+  const name = document.getElementById("skNameInput").value.trim();
+  if (!skExercise) { showErr("Bitte zuerst ein Thema wählen."); return; }
+  if (!name) { showErr("Bitte deinen Spielnamen eingeben."); return; }
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    if (!(await klassenCheckReady())) { showErr("Keine Verbindung zum Klassenduell-Server möglich. Prüfe die Internetverbindung."); return; }
+    let pin, attempts = 0;
+    do { pin = klassenGeneratePin(); attempts++; } while ((await firebaseDb.collection("rooms").doc(pin).get()).exists && attempts < 20);
+    const roomRef = firebaseDb.collection("rooms").doc(pin);
+    await roomRef.set({
+      createdAt: Date.now(), phase: "lobby", topic: skExercise.title, exerciseId: skExercise.id,
+      numQuestions: skNumQ, timerSec: skTimerSec, baseTimerSec: skTimerSec, rankInterval: 1, scoring: "speed",
+      currentQuestionIndex: -1, answerRevealed: false, playerCount: 0, studentHosted: true, hostSeen: Date.now()
+    });
+    const playerRef = await roomRef.collection("players").add({ name, joinedAt: Date.now(), score: 0, lastSeen: firebase.firestore.FieldValue.serverTimestamp() });
+    // Ab hier ist dieses Gerät ein ganz normales SuS-Gerät im eigenen Raum ...
+    klassenIsHost = false;
+    klassenPlayerId = playerRef.id;
+    klassenPlayerName = name;
+    klassenRoomPin = pin;
+    klassenLastSeenQIndex = -1;
+    klassenLastSeenPhase = null;
+    klassenAnswerRevealed = false;
+    klassenMyAnswers = [];
+    klassenSaveMyAnswers();
+    klassenMode = "quiz";
+    klassenClearSession(); // Spielleitung nicht automatisch fortsetzen (ohne Steuerung hinge der Raum)
+    klassenAttachStudentListeners(roomRef, pin);
+    // ... und steuert zusätzlich das Spiel.
+    skGM = { pin, ex: skExercise, numQuestions: skNumQ, timerSec: skTimerSec, qIndex: -1, nextMult: 1, playerCount: 0, players: [], unsubs: [], ivs: [], busy: false, ending: false, deleted: false };
+    skStartGmListeners();
+    document.getElementById("skPinDisplay").textContent = pin;
+    document.getElementById("skLobbyTopic").textContent = skExercise.title;
+    skRenderLobby();
+    showView("skLobby");
+    playKlassenPinJingle();
+  } catch (e) {
+    console.error("Schülerklassenduell: Raum konnte nicht erstellt werden.", e);
+    showErr("Raum konnte nicht erstellt werden. Prüfe die Internetverbindung.");
+  } finally {
+    btn.disabled = false;
+  }
+});
+function skRoomRef() { return firebaseDb.collection("rooms").doc(skGM.pin); }
+function skStartGmListeners() {
+  const gm = skGM;
+  gm.unsubs.push(skRoomRef().collection("players").onSnapshot(snap => {
+    if (skGM !== gm) return;
+    gm.players = [];
+    snap.forEach(d => gm.players.push({ id: d.id, name: d.data().name, joinedAt: d.data().joinedAt || 0 }));
+    gm.players.sort((a, b) => a.joinedAt - b.joinedAt);
+    if (snap.size !== gm.playerCount || !gm.countWritten) {
+      gm.countWritten = true;
+      skRoomRef().update({ playerCount: snap.size }).catch(() => { gm.countWritten = false; });
+    }
+    gm.playerCount = snap.size;
+    skRenderLobby();
+    skCheckAllAnswered();
+  }, err => console.error("Schülerklassenduell: Anmeldungen konnten nicht geladen werden.", err)));
+  // Herzschlag der Spielleitung (sonst zeigen die anderen nach 2 Min. «Keine Verbindung»)
+  gm.ivs.push(setInterval(() => { if (skGM === gm) skRoomRef().update({ hostSeen: Date.now() }).catch(() => {}); }, KLASSEN_HOST_HEARTBEAT_MS));
+}
+function skStop() {
+  if (!skGM) return;
+  skGM.unsubs.forEach(u => { try { u(); } catch (e) {} });
+  skGM.ivs.forEach(iv => clearInterval(iv));
+  if (skGM.answersUnsub) skGM.answersUnsub();
+  clearInterval(skGM.timerIv);
+  skGM = null;
+  document.getElementById("skGmControls").classList.add("hidden");
+}
+function skRenderLobby() {
+  if (!skGM) return;
+  document.getElementById("skJoinCount").textContent = String(skGM.players.length);
+  // Nur Namen - kein Online-Status, kein Bearbeiten/Entfernen
+  document.getElementById("skPlayerList").innerHTML = skGM.players.map(p =>
+    `<span class="choice-btn active" style="cursor:default;">${escapeHtml(p.name)}${p.id === klassenPlayerId ? " (du)" : ""}</span>`).join("");
+}
+function skDeleteLater(gm, delayMs) {
+  if (gm.deleted) return;
+  gm.deleted = true;
+  setTimeout(() => klassenDeleteRoomData(gm.pin, gm.numQuestions), delayMs);
+}
+document.getElementById("skLobbyCloseBtn").addEventListener("click", () => {
+  if (!skGM) { showView("home"); return; }
+  const gm = skGM;
+  klassenStopListening();
+  skStop();
+  // currentQuestionIndex -1 + finished = «Raum wurde geschlossen» bei den anderen
+  firebaseDb.collection("rooms").doc(gm.pin).update({ phase: "finished" }).catch(() => {});
+  skDeleteLater(gm, KLASSEN_DELETE_DELAY_MS);
+  showView("home");
+});
+document.getElementById("skStartBtn").addEventListener("click", () => {
+  if (!skGM) return;
+  if (skGM.players.length < 2) {
+    openConfirm("Ausser dir ist noch niemand beigetreten. Trotzdem starten?", () => skStartGame(), "Trotzdem starten");
+    return;
+  }
+  skStartGame();
+});
+async function skStartGame() {
+  if (!skGM || skGM.busy) return;
+  skSetNextMult(1);
+  await skNextQuestion(1);
+}
+async function skNextQuestion(mult) {
+  const gm = skGM;
+  if (!gm || gm.busy) return;
+  gm.busy = true;
+  try {
+    const idx = gm.qIndex + 1;
+    if (idx >= gm.numQuestions) return;
+    const task = JSON.parse(JSON.stringify(gm.ex.generate()));
+    if (mult > 1) { task.pointsMultiplier = mult; task.doublePoints = true; }
+    const startedAt = Date.now();
+    await firebaseDb.collection("rooms").doc(gm.pin).update({ currentQuestionIndex: idx, currentTask: task, questionStartedAt: startedAt, phase: "playing", answerRevealed: false, timerSec: gm.timerSec });
+    if (skGM !== gm) return;
+    gm.qIndex = idx;
+    gm.ending = false;
+    gm.answeredCount = 0;
+    if (gm.answersUnsub) gm.answersUnsub();
+    gm.answersUnsub = firebaseDb.collection("rooms").doc(gm.pin).collection("questions").doc(String(idx)).collection("answers").onSnapshot(snap => {
+      if (skGM !== gm || gm.qIndex !== idx) return;
+      gm.answeredCount = snap.size;
+      skCheckAllAnswered();
+    }, err => console.error("Schülerklassenduell: Antworten konnten nicht geladen werden.", err));
+    clearInterval(gm.timerIv);
+    gm.timerIv = setInterval(() => {
+      if (Date.now() - startedAt >= gm.timerSec * 1000) skEndQuestion(gm, idx);
+    }, 250);
+  } catch (e) {
+    console.error("Schülerklassenduell: Aufgabe konnte nicht gestartet werden.", e);
+    openConfirm("Aufgabe konnte nicht gesendet werden. Prüfe die Internetverbindung.", null, "OK");
+  } finally {
+    gm.busy = false;
+  }
+}
+function skCheckAllAnswered() {
+  const gm = skGM;
+  if (!gm || gm.qIndex < 0 || gm.ending || !gm.answersUnsub) return;
+  if (gm.playerCount > 0 && gm.answeredCount >= gm.playerCount) skEndQuestion(gm, gm.qIndex);
+}
+async function skEndQuestion(gm, idx) {
+  if (skGM !== gm || gm.ending || gm.qIndex !== idx) return;
+  gm.ending = true;
+  clearInterval(gm.timerIv);
+  if (gm.answersUnsub) { gm.answersUnsub(); gm.answersUnsub = null; }
+  const isLast = idx + 1 >= gm.numQuestions;
+  try { await firebaseDb.collection("rooms").doc(gm.pin).update({ phase: isLast ? "finished" : "ranking", answerRevealed: true }); }
+  catch (e) { console.error("Schülerklassenduell: Rangliste konnte nicht gezeigt werden.", e); gm.ending = false; return; }
+  if (isLast) skFinish(gm);
+}
+function skFinish(gm) {
+  // Datenschutz: Namen und Punkte nach dem Spiel löschen. Etwas warten, damit alle die
+  // Schlussrangliste noch laden können (die Listen bleiben danach auf den Geräten stehen).
+  skDeleteLater(gm, 15000);
+  if (skGM === gm) skStop();
+}
+// 2×/3× Punkte für die NÄCHSTE Aufgabe (nochmals antippen = abwählen)
+function skSetNextMult(m) {
+  if (skGM) skGM.nextMult = m;
+  document.querySelectorAll(".sk-mult-btn").forEach(btn => {
+    const bm = Number(btn.dataset.mult), on = bm === m;
+    btn.classList.toggle("active", on);
+    btn.textContent = `${on ? "✓ " : ""}${bm === 3 ? "⚡" : "🔥"} ${bm}× Punkte`;
+  });
+  const note = document.getElementById("skMultNote");
+  note.textContent = m > 1 ? `Nächste Aufgabe zählt ${m === 3 ? "dreifach" : "doppelt"} · nochmals antippen zum Abwählen` : "";
+  note.classList.toggle("hidden", m === 1);
+}
+document.querySelectorAll(".sk-mult-btn").forEach(btn => btn.addEventListener("click", () => {
+  if (!skGM) return;
+  const m = Number(btn.dataset.mult);
+  skSetNextMult(skGM.nextMult === m ? 1 : m);
+}));
+document.getElementById("skNextBtn").addEventListener("click", async () => {
+  const gm = skGM;
+  if (!gm || gm.busy || gm.announcing) return;
+  const m = gm.nextMult;
+  skSetNextMult(1);
+  if (m === 1) { skNextQuestion(1); return; }
+  // Ankündigung für alle (auch für dieses Gerät über den eigenen Raum-Listener), dann die Aufgabe
+  gm.announcing = true;
+  klassenSetMultiplierOverlay(m);
+  document.getElementById("klassenDoubleOverlay").classList.remove("hidden");
+  try { await firebaseDb.collection("rooms").doc(gm.pin).update({ phase: "doubleAnnounce", announceMultiplier: m }); } catch (e) { console.error("Schülerklassenduell: Ankündigung konnte nicht gesendet werden.", e); }
+  setTimeout(() => { gm.announcing = false; if (skGM === gm) skNextQuestion(m); }, 3000);
+});
+document.getElementById("skAbortBtn").addEventListener("click", () => {
+  if (!skGM) return;
+  const gm = skGM;
+  openConfirm("Spiel für alle beenden? Alle sehen dann die Schlussrangliste.", async () => {
+    if (skGM !== gm) return;
+    gm.ending = true;
+    clearInterval(gm.timerIv);
+    try { await firebaseDb.collection("rooms").doc(gm.pin).update({ phase: "finished", answerRevealed: true }); } catch (e) {}
+    skFinish(gm);
+  }, "Beenden");
+});
+// Wird aus klassenRenderStudentRanking aufgerufen: Steuerung nur auf dem Gerät der Spielleitung
+function skDecorateRank(isFinal) {
+  const isGm = !!skGM && skGM.pin === klassenRoomPin;
+  document.getElementById("skGmControls").classList.toggle("hidden", !isGm || isFinal);
+  if (isGm) {
+    document.getElementById("klassenPlayerRankWaitNote").classList.add("hidden");
+    document.getElementById("klassenPlayerRankLeaveBtn").classList.add("hidden");
+    skSetNextMult(skGM.nextMult);
+    document.getElementById("skNextBtn").textContent = `Nächste Aufgabe (${skGM.qIndex + 2} von ${skGM.numQuestions}) ▶`;
+  }
+}
 
 /* ---- Direktlink aus Matheo: ?uebung=<id>[,<id>…] öffnet genau diese Übung(en) in der Modus-Auswahl.
    Eine ID → die Übung selbst; mehrere IDs → gemischt aus genau diesen Aufgabentypen. ---- */

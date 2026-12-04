@@ -1,4 +1,4 @@
-const CACHE_NAME = "mathe-duell-cache-v79";
+const CACHE_NAME = "mathe-duell-cache-v80";
 const FILES_TO_CACHE = ["./", "./index.html"];
 
 self.addEventListener("install", (event) => {

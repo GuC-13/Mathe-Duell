@@ -56,6 +56,7 @@
      verschiebt ein Mitspieler mit zwei Fingern das ganze Spielfeld. Scrollen bleibt möglich. */
   #duellPlayView, #vkPlayView, #duellPlayView .duell-half, #vkPlayView .vk-quad { touch-action: pan-y; }
   .hidden { display: none !important; }
+  .update-banner { display: block; width: 100%; margin: 0 0 12px; padding: 10px 14px; border: none; border-radius: 12px; background: #2563eb; color: #fff; font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 12px rgba(15,23,42,0.18); }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   /* Während Duell/Vierkampf/Klassenduell darf die ganze Seite nicht verschiebbar sein -
      sonst kann man durch (absichtliches oder versehentliches) Scrollen die Tipp-Ziele
@@ -515,6 +516,7 @@
     <button id="goSettingsBtn" class="round-icon-btn" aria-label="Einstellungen" style="left:16px;">⚙️</button>
     <button id="goSearchBtn" class="round-icon-btn" aria-label="Übungen suchen" style="right:16px;">🔍</button>
     <h1>➗ Mathe-Duell</h1>
+    <button id="updateBanner" class="update-banner hidden" type="button">🔄 Neue Version verfügbar (<span class="update-banner-version"></span>) – tippen zum Aktualisieren</button>
     <div class="cat-grid">
       <button class="cat-tile cat-basiswissen" data-cat="basiswissen"><span class="ti">🧮</span>Basiswissen</button>
       <button class="cat-tile cat-jahr1" data-cat="jahr1"><span class="ti">1️⃣</span>Mathematik 1. Jahr</button>
@@ -529,7 +531,7 @@
       <button class="home-mode-btn" id="goSkBtn"><span class="hm-ico">👥</span>Schülerklassenduell</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-04.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-08.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -11309,6 +11311,44 @@ function skDecorateRank(isFinal) {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
+
+// Update-Hinweis: prüft beim Start und beim Zurückkehren in die App, ob online eine neuere Version liegt.
+// Das Banner steht in #homeView, ist also nur auf der Startseite sichtbar. Neu geladen wird nur auf Tippen,
+// damit nie mitten in einer Eingabe oder einem Spiel etwas verloren geht. Daten (localStorage) bleiben unberührt.
+(function () {
+  const banner = document.getElementById("updateBanner");
+  const label = document.getElementById("appVersionLabel");
+  if (!banner || !label) return;
+  // ?fresh=… aus der Adresszeile entfernen (stammt vom Tippen aufs Banner)
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has("fresh")) { u.searchParams.delete("fresh"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+  } catch (e) {}
+  const parse = (v) => { const m = /v?(\d{4}-\d{2}-\d{2})\.(\d+)/.exec(v || ""); return m ? [m[1], +m[2]] : null; };
+  const isNewer = (a, b) => (a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]);
+  let lastCheck = 0;
+  async function checkForUpdate() {
+    if (!navigator.onLine || Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    try {
+      const res = await fetch("index.html?updcheck=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const m = /id="appVersionLabel"[^>]*>([^<]+)</.exec(await res.text());
+      const online = parse(m && m[1]), current = parse(label.textContent);
+      if (online && current && isNewer(online, current)) {
+        banner.querySelector(".update-banner-version").textContent = "v" + online[0] + "." + online[1];
+        banner.classList.remove("hidden");
+      }
+    } catch (e) {}
+  }
+  banner.addEventListener("click", () => {
+    const u = new URL(location.href);
+    u.searchParams.set("fresh", Date.now());
+    location.replace(u.href);
+  });
+  window.addEventListener("load", () => setTimeout(checkForUpdate, 3000));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
+})();
 </script>
 </body>
 </html>

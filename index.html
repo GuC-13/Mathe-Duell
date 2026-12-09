@@ -531,7 +531,7 @@
       <button class="home-mode-btn" id="goSkBtn"><span class="hm-ico">👥</span>Schülerklassenduell</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-08.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-09.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -5540,6 +5540,7 @@ const EXERCISE_INFO = {
   "m2-3b-sach": { d: "Löse Sachaufgaben mit proportionalen Grössen (Preise, Benzin, Rezepte).", g: "Proportionale Sachprobleme mit Operatoren oder einer Verhältnisgleichung lösen." },
   "m2-3b-preisvergleich": { d: "Vergleiche zwei Packungen über den Preis pro Kilogramm.", g: "Verhältnisse (Kilopreis) berechnen und vergleichen." },
   "m2-3c-sach": { d: "Löse Sachaufgaben mit umgekehrt proportionalen Grössen.", g: "Sachprobleme mit einer Produktgleichung lösen." },
+  "m2-3c-typ": { d: "Entscheide bei einer Alltagssituation, ob die beiden Grössen proportional, umgekehrt proportional oder weder noch zusammenhängen.", g: "Proportionale, umgekehrt proportionale und andere Zuordnungen in Sachsituationen unterscheiden." },
   "m2-3c-uhr": { d: "Bestimme, um wie viele Grad sich ein Uhrzeiger dreht.", g: "Den Winkel bestimmen, den ein Uhrzeiger in einer bestimmten Zeit überstreicht." },
   "m2-4b-dreieck": { d: "Berechne Volumen, Mantelfläche oder Oberfläche eines geraden Prismas.", g: "Volumen, Mantel- und Oberflächeninhalt eines geraden Prismas berechnen." },
   "m2-4c-ober": { d: "Berechne die Oberfläche einer quadratischen Pyramide bzw. die Höhe einer Seitenfläche.", g: "Den Oberflächeninhalt einer Pyramide berechnen." },
@@ -6480,6 +6481,91 @@ function generateInverseWord() {
   const sx = ctx.scaleX || 1, sy = ctx.scaleY || 1, y2 = x1 * y1 / x2;
   return { visual: null, prompt: ctx.f(x1, y1, x2), answerType: "number", correct: y2 * sy, solution: `Umgekehrt proportional: das Produkt bleibt gleich.\n${x1 * sx} · ${y1 * sy} = ${x2 * sx} · y\ny = ${x1 * sx * y1 * sy} : ${x2 * sx} = ${y2 * sy} ${ctx.u}` };
 }
+// M2 3c: Alltagssituation beurteilen – proportional, umgekehrt proportional oder weder noch.
+// Gezogen wird ohne Zurücklegen (erst wenn alle Situationen dran waren, wird neu gemischt).
+const ZUORDNUNG_SITUATIONEN = [
+  { t: "Die Anzahl Brötchen (alle gleich teuer) und der Gesamtpreis.", a: "proportional", b: "Proportional: Doppelt so viele Brötchen kosten doppelt so viel; 0 Brötchen kosten 0 Fr." },
+  { t: "Die Anzahl Liter Benzin und der Preis an der Tankstelle.", a: "proportional", b: "Proportional: Jeder Liter kostet gleich viel: doppelt so viele Liter → doppelter Preis." },
+  { t: "Die Anzahl Arbeitsstunden und der Lohn bei festem Stundenlohn.", a: "proportional", b: "Proportional: Pro Stunde gibt es immer gleich viel: dreimal so lang arbeiten → dreimal so viel Lohn." },
+  { t: "Die Fahrzeit bei konstanter Geschwindigkeit und die zurückgelegte Strecke.", a: "proportional", b: "Proportional: In jeder Minute legt man gleich viel zurück: doppelte Zeit → doppelte Strecke." },
+  { t: "Die Anzahl gleicher Hefte in einem Stapel und das Gewicht des Stapels.", a: "proportional", b: "Proportional: Jedes Heft wiegt gleich viel: doppelt so viele Hefte → doppeltes Gewicht." },
+  { t: "Die Anzahl Personen und die Menge Mehl für ein Rezept, das man hochrechnet.", a: "proportional", b: "Proportional: Für jede Person braucht es gleich viel Mehl: doppelt so viele Personen → doppelt so viel Mehl." },
+  { t: "Die Seitenlänge eines Quadrats und sein Umfang.", a: "proportional", b: "Proportional: Umfang = 4 · Seitenlänge: doppelte Seite → doppelter Umfang." },
+  { t: "Der Radius eines Kreises und sein Umfang.", a: "proportional", b: "Proportional: Umfang = 2 · π · r: doppelter Radius → doppelter Umfang." },
+  { t: "Die Anzahl Runden auf der 400-m-Bahn und die gelaufene Strecke.", a: "proportional", b: "Proportional: Jede Runde ist 400 m lang: dreimal so viele Runden → dreifache Strecke." },
+  { t: "Die Länge eines Stücks Kabel (immer dieselbe Sorte) und sein Gewicht.", a: "proportional", b: "Proportional: Jeder Meter wiegt gleich viel: doppelte Länge → doppeltes Gewicht." },
+  { t: "Das Volumen von Wasser und seine Masse.", a: "proportional", b: "Proportional: 1 Liter Wasser wiegt immer etwa 1 kg: doppeltes Volumen → doppelte Masse." },
+  { t: "Die Anzahl Kopien und die Kosten (gleicher Preis pro Kopie, keine Grundgebühr).", a: "proportional", b: "Proportional: Jede Kopie kostet gleich viel und ohne Kopie zahlt man nichts: doppelt so viele Kopien → doppelte Kosten." },
+  { t: "Die Zeit, in der ein Wasserhahn gleichmässig läuft, und die Wassermenge im (anfangs leeren) Eimer.", a: "proportional", b: "Proportional: Pro Minute fliesst gleich viel: doppelte Zeit → doppelte Wassermenge." },
+  { t: "Die Anzahl Kilogramm Kartoffeln und der Preis (fester Kilopreis).", a: "proportional", b: "Proportional: Jedes Kilogramm kostet gleich viel: doppelte Menge → doppelter Preis." },
+  { t: "Ein Betrag in Euro und der gleiche Betrag in Franken (fester Kurs, keine Gebühr).", a: "proportional", b: "Proportional: Man rechnet immer mit demselben Faktor um: doppelter Euro-Betrag → doppelter Franken-Betrag." },
+  { t: "Eine Länge auf der Landeskarte (Massstab 1 : 25 000) und die Länge in Wirklichkeit.", a: "proportional", b: "Proportional: Jeder Zentimeter auf der Karte entspricht 250 m: doppelte Kartenlänge → doppelte wirkliche Länge." },
+  { t: "Die Anzahl Zuschauer:innen und die Einnahmen bei einem Eintritt von 15 Fr.", a: "proportional", b: "Proportional: Jede Person zahlt 15 Fr.: doppelt so viele Zuschauer:innen → doppelte Einnahmen." },
+  { t: "Die Anzahl Tage und das Futter, das ein Hund frisst (jeden Tag gleich viel).", a: "proportional", b: "Proportional: Pro Tag gleich viel Futter: dreimal so viele Tage → dreimal so viel Futter." },
+  { t: "Die Anzahl Umdrehungen eines Velorads und die zurückgelegte Strecke.", a: "proportional", b: "Proportional: Bei jeder Umdrehung rollt das Rad gleich weit: doppelt so viele Umdrehungen → doppelte Strecke." },
+  { t: "Die Anzahl gleich grosser Fliesen und die Fläche, die sie bedecken.", a: "proportional", b: "Proportional: Jede Fliese bedeckt gleich viel: doppelt so viele Fliesen → doppelte Fläche." },
+  { t: "Die Zeit in Minuten und die Anzahl Herzschläge (bei gleichbleibendem Puls).", a: "proportional", b: "Proportional: Pro Minute gleich viele Schläge: doppelte Zeit → doppelt so viele Schläge." },
+  { t: "Die Anzahl Blätter Papier (gleiche Sorte) und die Höhe des Stapels.", a: "proportional", b: "Proportional: Jedes Blatt ist gleich dick: doppelt so viele Blätter → doppelte Höhe." },
+  { t: "Die Anzahl Schokoladenriegel (gleiche Sorte) und die Kalorien.", a: "proportional", b: "Proportional: Jeder Riegel hat gleich viele Kalorien: doppelt so viele Riegel → doppelt so viele Kalorien." },
+  { t: "Die Menge Farbe (in Litern) und die Wandfläche, die man damit streichen kann.", a: "proportional", b: "Proportional: Mit jedem Liter streicht man gleich viel Fläche: doppelte Farbmenge → doppelte Fläche." },
+  { t: "Die Anzahl Pakete Mineralwasser (je 6 Flaschen) und die Anzahl Flaschen.", a: "proportional", b: "Proportional: Pro Paket immer 6 Flaschen: doppelt so viele Pakete → doppelt so viele Flaschen." },
+  { t: "Die Anzahl Arbeiter:innen (gleiche Leistung) und die Zeit für denselben Auftrag.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Personen brauchen halb so lange; das Produkt Personen · Zeit bleibt gleich." },
+  { t: "Die Geschwindigkeit und die Fahrzeit für eine feste Strecke.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so schnell → halb so lange; Geschwindigkeit · Zeit = Strecke bleibt gleich." },
+  { t: "Die Anzahl Personen, die einen festen Lottogewinn teilen, und der Betrag pro Person.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Personen → jede erhält die Hälfte; das Produkt (der Gewinn) bleibt gleich." },
+  { t: "Die Anzahl gleich starker Pumpen und die Zeit, um ein Becken zu leeren.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Pumpen → halb so lange; Pumpen · Zeit bleibt gleich." },
+  { t: "Die Anzahl Pferde und die Anzahl Tage, die ein fester Futtervorrat reicht.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Pferde → der Vorrat reicht halb so lange; Pferde · Tage bleibt gleich." },
+  { t: "Die Anzahl Kinder, die gemeinsam ein Geschenk bezahlen, und der Betrag pro Kind.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Kinder → jedes zahlt die Hälfte; der Gesamtpreis bleibt gleich." },
+  { t: "Die Länge und die Breite von Rechtecken, die alle 24 m² gross sind.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Länge · Breite = 24 m² bleibt gleich: doppelte Länge → halbe Breite." },
+  { t: "Die Anzahl Lastwagen (gleiche Ladung) und die Anzahl Fahrten pro Lastwagen, um einen Kieshaufen wegzuführen.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Lastwagen → jeder fährt halb so oft; das Produkt bleibt gleich." },
+  { t: "Der Betrag, den man täglich spart, und die Anzahl Tage, bis man 300 Fr. hat.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viel pro Tag → halb so viele Tage; Betrag · Tage = 300 Fr. bleibt gleich." },
+  { t: "Die Anzahl Seiten, die man pro Tag liest, und die Anzahl Tage, bis ein Buch fertig gelesen ist.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Seiten pro Tag → halb so viele Tage; die Seitenzahl des Buchs bleibt gleich." },
+  { t: "Die Anzahl Gläser und die Menge pro Glas, wenn eine 1.5-l-Flasche gleichmässig verteilt wird.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Gläser → halb so viel pro Glas; die Gesamtmenge bleibt 1.5 l." },
+  { t: "Die Anzahl gleich grosser Gruppen und die Anzahl Kinder pro Gruppe in einer Klasse mit 24 Kindern.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Gruppen → halb so viele Kinder pro Gruppe; Gruppen · Kinder = 24." },
+  { t: "Die Anzahl gleich schneller Rasenmäher und die Zeit, um ein Fussballfeld zu mähen.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Rasenmäher → halb so lange; das Produkt bleibt gleich." },
+  { t: "Die Geschwindigkeit einer Läuferin und die Zeit, die sie für 10 km braucht.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so schnell → halb so lange; Geschwindigkeit · Zeit = 10 km bleibt gleich." },
+  { t: "Die Anzahl gleich grosser Stücke, in die man eine Pizza schneidet, und die Grösse eines Stücks.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Stücke → jedes ist halb so gross; die ganze Pizza bleibt gleich." },
+  { t: "Der Preis pro Kilogramm und die Menge, die man mit 20 Fr. kaufen kann.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelter Kilopreis → halbe Menge; Kilopreis · Menge = 20 Fr. bleibt gleich." },
+  { t: "Die Wassermenge pro Minute aus dem Hahn und die Zeit, um eine Badewanne zu füllen.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viel Wasser pro Minute → halb so lange; die Wassermenge der Wanne bleibt gleich." },
+  { t: "Die Länge eines Schritts und die Anzahl Schritte für 100 m.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so lange Schritte → halb so viele Schritte; Schrittlänge · Anzahl = 100 m." },
+  { t: "Die Anzahl Monatsraten und die Höhe einer Rate für ein Velo zu 1200 Fr. (ohne Zinsen).", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Raten → jede Rate halb so hoch; Raten · Betrag = 1200 Fr." },
+  { t: "Die Anzahl gleich grosser Busse und die Anzahl Personen pro Bus, wenn 300 Personen gleichmässig verteilt werden.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Busse → halb so viele Personen pro Bus; das Produkt bleibt 300." },
+  { t: "Die Anzahl gleich schneller Druckmaschinen und die Zeit, um eine feste Anzahl Zeitungen zu drucken.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Maschinen → halb so lange; das Produkt bleibt gleich." },
+  { t: "Die Grundfläche eines Quaders und seine Höhe, wenn das Volumen immer 1 Liter beträgt.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Grundfläche · Höhe = 1 l bleibt gleich: doppelte Grundfläche → halbe Höhe." },
+  { t: "Die Anzahl Helfer:innen und die Zeit, um 200 Stühle in der Turnhalle aufzustellen (alle gleich schnell).", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Helfer:innen → halb so lange; das Produkt bleibt gleich." },
+  { t: "Die Anzahl Schafe auf einer Weide und die Anzahl Tage, bis das Gras abgefressen ist (ohne Nachwachsen).", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Schafe → halb so viele Tage; Schafe · Tage bleibt gleich." },
+  { t: "Die Breite einer Stoffbahn und die Länge, die man braucht, um eine feste Fläche zu bedecken.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Breite · Länge = Fläche bleibt gleich: doppelte Breite → halbe Länge." },
+  { t: "Das Alter eines Kindes und seine Körpergrösse.", a: "weder noch", b: "Weder noch: Ein Kind wächst nicht gleichmässig und ist bei der Geburt schon etwa 50 cm gross; mit doppeltem Alter ist es nicht doppelt so gross." },
+  { t: "Die Seitenlänge eines Quadrats und sein Flächeninhalt.", a: "weder noch", b: "Weder noch: Doppelte Seitenlänge → vierfache Fläche, nicht doppelte." },
+  { t: "Die Kantenlänge eines Würfels und sein Volumen.", a: "weder noch", b: "Weder noch: Doppelte Kante → achtfaches Volumen, nicht doppeltes." },
+  { t: "Die gefahrenen Kilometer und der Taxipreis (6 Fr. Grundgebühr + 3 Fr. pro km).", a: "weder noch", b: "Weder noch: Wegen der Grundgebühr kosten 0 km schon 6 Fr.; 2 km (12 Fr.) kosten nicht das Doppelte von 1 km (9 Fr.)." },
+  { t: "Die Anzahl Besuche und die Kosten im Fitnesscenter (50 Fr. Einschreibegebühr + 10 Fr. pro Besuch).", a: "weder noch", b: "Weder noch: 1 Besuch kostet 60 Fr., 2 Besuche 70 Fr. – nicht das Doppelte. Die Einschreibegebühr verhindert Proportionalität." },
+  { t: "Die Schuhgrösse und das Alter einer Person.", a: "weder noch", b: "Weder noch: Es gibt keinen festen Zusammenhang: Erwachsene werden älter, ohne dass die Schuhe grösser werden." },
+  { t: "Die Fallzeit eines Steins und die Fallstrecke (freier Fall).", a: "weder noch", b: "Weder noch: Der Stein wird immer schneller: doppelte Zeit → etwa vierfache Strecke." },
+  { t: "Die Brenndauer einer 20 cm langen Kerze, die pro Stunde 2 cm kürzer wird, und ihre Restlänge.", a: "weder noch", b: "Weder noch: Die Länge nimmt pro Stunde immer um 2 cm ab (gleiche Differenz). Das Produkt bleibt aber nicht gleich: 1 h → 18 cm, 2 h → 16 cm." },
+  { t: "Die Uhrzeit und die Temperatur draussen.", a: "weder noch", b: "Weder noch: Die Temperatur steigt und sinkt im Lauf des Tages; es gibt keinen festen Faktor und kein festes Produkt." },
+  { t: "Die Anzahl Jahre und der Kontostand bei Zinseszins (Startbetrag 1000 Fr.).", a: "weder noch", b: "Weder noch: Nach 0 Jahren sind schon 1000 Fr. auf dem Konto, und der Zuwachs wird jedes Jahr grösser – nicht proportional." },
+  { t: "Der Radius eines Kreises und sein Flächeninhalt.", a: "weder noch", b: "Weder noch: Fläche = π · r²: doppelter Radius → vierfache Fläche." },
+  { t: "Die Körpergrösse und das Gewicht eines Menschen.", a: "weder noch", b: "Weder noch: Grössere Menschen sind oft schwerer, aber nicht in einem festen Verhältnis." },
+  { t: "Die Anzahl Tore in einem Fussballspiel und die Anzahl Zuschauer:innen.", a: "weder noch", b: "Weder noch: Diese Grössen hängen nicht in einer festen Regel zusammen." },
+  { t: "Die Zeit und die Wassermenge in einer Badewanne mit 40 l, aus der pro Minute 5 l abfliessen.", a: "weder noch", b: "Weder noch: Die Menge nimmt jede Minute um 5 l ab (gleiche Differenz), das Produkt bleibt aber nicht gleich: 1 min → 35 l, 2 min → 30 l." },
+  { t: "Das Alter eines Autos und sein Wert.", a: "weder noch", b: "Weder noch: Der Wert sinkt, aber nicht so, dass Alter · Wert gleich bleibt; und es wird auch nicht im gleichen Verhältnis mehr." },
+  { t: "Die Hausnummer und die Anzahl Personen, die im Haus wohnen.", a: "weder noch", b: "Weder noch: Hausnummer und Bewohnerzahl haben nichts miteinander zu tun." },
+  { t: "Die Lernzeit für eine Prüfung und die Note.", a: "weder noch", b: "Weder noch: Mehr Lernen hilft oft, aber doppelte Lernzeit gibt nicht die doppelte Note." },
+  { t: "Die Parkdauer und die Gebühr im Parkhaus (erste Stunde gratis, danach 2 Fr. pro Stunde).", a: "weder noch", b: "Weder noch: 1 h kostet 0 Fr., 2 h kosten 2 Fr., 3 h kosten 4 Fr. – kein fester Faktor." },
+  { t: "Der Durchmesser einer Pizza und die Menge Teig (gleiche Dicke).", a: "weder noch", b: "Weder noch: Doppelter Durchmesser → vierfache Fläche, also vierfache Teigmenge." },
+  { t: "Die Anzahl Personen im Lift und die Fahrzeit vom Erdgeschoss in den 5. Stock.", a: "weder noch", b: "Weder noch: Die Fahrzeit bleibt etwa gleich, egal wie viele Personen mitfahren." },
+  { t: "Die Geschwindigkeit eines Autos und sein Bremsweg.", a: "weder noch", b: "Weder noch: Doppelte Geschwindigkeit → etwa vierfacher Bremsweg." },
+  { t: "Die Heizdauer und die Temperatur von Wasser im Kochtopf (Start bei 20 °C).", a: "weder noch", b: "Weder noch: Nach 0 Minuten ist das Wasser schon 20 °C warm; doppelte Zeit gibt nicht doppelte Temperatur, und bei 100 °C ist Schluss." },
+  { t: "Der Monat im Jahr und die Niederschlagsmenge.", a: "weder noch", b: "Weder noch: Es regnet je nach Monat unterschiedlich viel, ohne feste Regel." },
+  { t: "Die Anzahl SMS pro Monat und die Kosten eines Handy-Abos (20 Fr. Grundgebühr + 0.10 Fr. pro SMS).", a: "weder noch", b: "Weder noch: Wegen der Grundgebühr kosten 0 SMS schon 20 Fr.; doppelt so viele SMS kosten nicht doppelt so viel." },
+  { t: "Die Anzahl Kinder einer Familie und die Grösse der Wohnung.", a: "weder noch", b: "Weder noch: Grössere Familien haben oft grössere Wohnungen, aber ohne festen Faktor." }
+];
+let zuordnungSituationenStapel = [];
+function generateZuordnungSituation() {
+  if (!zuordnungSituationenStapel.length) zuordnungSituationenStapel = mcShuffle(ZUORDNUNG_SITUATIONEN.map((_, i) => i));
+  const s = ZUORDNUNG_SITUATIONEN[zuordnungSituationenStapel.pop()];
+  return { visual: null, prompt: `${s.t} Wie hängen die beiden Grössen zusammen?`, answerType: "mc", options: ["proportional", "umgekehrt proportional", "weder noch"], correct: s.a, solution: s.b };
+}
 // M2 3c: Winkel, den ein Uhrzeiger überstreicht
 function generateClockAngle() {
   const t = rnd(0, 3);
@@ -7037,6 +7123,7 @@ const JAHR2_CHAPTERS = [
   chapter("3c", "Umgekehrte Proportionalität", [
     ex("m2-3c-1", "Dreisatz (umgekehrt)", generateInverseProportion, "Bei umgekehrter Proportionalität bleibt das Produkt gleich: Arbeiter · Tage = konstant.", true),
     ex("m2-3c-sach", "Umgekehrt proportionale Sachaufgaben", generateInverseWord, "Umgekehrt proportional: Das Produkt bleibt gleich. Stelle die Produktgleichung x₁ · y₁ = x₂ · y₂ auf und löse nach dem Gesuchten auf."),
+    ex("m2-3c-typ", "Proportional, umgekehrt oder weder noch?", generateZuordnungSituation, "Frage dich: Wenn die erste Grösse doppelt so gross wird – wird die zweite auch doppelt so gross (proportional) oder halb so gross (umgekehrt proportional)? Passt beides nicht (z. B. wegen einer Grundgebühr oder weil die Fläche vierfach wird), ist es weder noch."),
     ex("m2-3c-uhr", "Winkel der Uhrzeiger", generateClockAngle, "Minutenzeiger: 360° in 60 Minuten → 6° pro Minute. Stundenzeiger: 360° in 12 Stunden → 30° pro Stunde bzw. 0.5° pro Minute.")
   ]),
   chapter("4a", "Das gerade Prisma", [

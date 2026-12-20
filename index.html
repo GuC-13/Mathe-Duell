@@ -510,6 +510,111 @@
     --key-border: #8193a8; --field-border: #64748b;
     --key: #e2e8f0; --soft: #eff6ff; --var-bg: #ede9fe; --var-fg: #5b21b6; color: var(--text);
   }
+
+  /* ---- Gleichungen lösen (Wippe): helle Farben auch im Dunkelmodus, Grösse über --gls ---- */
+  #gleichView { max-width: 1440px; --gls: 1; --gld: 1500ms; font-size: calc(16px * var(--gls)); }
+  .gl-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .gl-title { margin: 0; font-size: 1.6em; flex: 1 1 auto; }
+  .gl-seg { display: inline-flex; background: var(--key); border-radius: 14px; padding: 4px; gap: 4px; }
+  .gl-seg button { border: none; background: transparent; color: var(--text); font-weight: 800; font-size: 1em; padding: 8px 14px; border-radius: 10px; min-height: 44px; cursor: pointer; }
+  .gl-seg button.active { background: #1e3a8a; color: #fff; }
+  .gl-tools { display: flex; gap: 6px; }
+  .gl-tools button, .gl-small { border: 1px solid var(--key-border); background: var(--card); color: var(--text); border-radius: 10px; min-height: 44px; min-width: 44px; padding: 4px 10px; font-weight: 800; cursor: pointer; font-size: 0.95em; }
+  .gl-tools button.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .gl-levelbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .gl-lab { font-weight: 800; color: var(--muted); }
+  .gl-levels { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gl-levels button { border: 2px solid var(--key-border); background: var(--card); color: var(--text); border-radius: 12px; padding: 4px 10px; min-height: 48px; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.1; font-weight: 800; font-size: 1em; }
+  .gl-levels button small { font-weight: 600; font-size: 0.7em; color: var(--muted); font-family: "Nunito Sans", sans-serif; }
+  .gl-levels button.active { border-color: #1e3a8a; background: #1e3a8a; color: #fff; }
+  .gl-levels button.active small { color: #dbeafe; }
+  .gl-levelbar .btn { font-size: 1em; min-height: 48px; }
+  .gl-own { flex: 1 1 260px; }
+  .gl-own summary { cursor: pointer; font-weight: 700; color: var(--accent-text); min-height: 44px; display: flex; align-items: center; }
+  .gl-own .row { flex-wrap: nowrap; margin-top: 6px; }
+  .gl-own input, .gl-ctrl input[type=text] { flex: 1; min-width: 0; font-size: 1.1em; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--field-border); background: var(--surface); color: var(--text); }
+  .gl-err { color: var(--danger-text); font-weight: 700; margin-top: 4px; min-height: 1em; font-size: 0.9em; }
+  .gl-main { display: grid; grid-template-columns: 55fr 45fr; gap: 16px; align-items: start; }
+  @media (max-width: 899px), (orientation: portrait) { .gl-main { grid-template-columns: 1fr; } }
+  .gl-left { background: #fbf6ec; border-radius: 20px; padding: 14px; color: #1e3a8a; border: 1px solid #eadfca; }
+  .gl-card { background: #ffffff; border-radius: 20px; padding: 16px; color: #0f172a; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
+  .gl-card-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #56657a; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.8em; margin-bottom: 8px; }
+  .gl-codechip { background: #eff6ff; color: #1d4ed8; padding: 3px 10px; border-radius: 10px; text-transform: none; letter-spacing: 0; font-size: 1.05em; }
+
+  /* Wippe */
+  .gl-wippe { position: relative; height: 20em; overflow: visible; }
+  .gl-beamwrap { position: absolute; left: 3%; right: 3%; top: 13.2em; height: 0.7em; transform-origin: 50% 50%; transition: transform 0.9s cubic-bezier(.34,1.56,.64,1); }
+  .gl-beam { position: absolute; inset: 0; background: #334155; border-radius: 0.35em; }
+  .gl-pan { position: absolute; bottom: 100%; width: 47%; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; align-items: flex-end; gap: 0.3em; padding-bottom: 0.3em; }
+  .gl-pan-l { left: 0; } .gl-pan-r { right: 0; }
+  .gl-stand { position: absolute; left: 50%; top: 13.55em; transform: translateX(-50%); width: 6.4em; height: 5.6em; background: #94a3b8; clip-path: polygon(50% 0, 100% 100%, 0 100%); display: flex; align-items: flex-end; justify-content: center; }
+  .gl-stand span { color: #fff; font-weight: 900; font-size: 2.3em; line-height: 1.1; font-family: "Baloo 2", sans-serif; }
+  .gl-stand.tilted { background: #f59e0b; }
+  .gl-tile { box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 0.35em; font-weight: 900; color: #fff; font-family: "Baloo 2", sans-serif; box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+  .gl-t-x { width: 3.4em; height: 3.4em; background: #1e3a8a; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1em; }
+  .gl-t-x span { font-size: 1.8em; }
+  .gl-t-x.probe { font-style: normal; font-family: "Baloo 2", sans-serif; background: #1d4ed8; outline: 3px solid #facc15; }
+  .gl-t-xbig { min-width: 4em; height: 3.4em; padding: 0 0.4em; background: #1e3a8a; font-size: 1.05em; }
+  .gl-t-1 { width: 1.75em; height: 1.75em; background: #dc2626; font-size: 0.95em; }
+  .gl-t-10 { width: 2.9em; height: 2.9em; background: #dc2626; font-size: 1.05em; outline: 2px dotted rgba(255,255,255,0.85); outline-offset: -5px; }
+  .gl-t-100 { width: 3.8em; height: 3.8em; background: #9f1239; font-size: 1.1em; outline: 2px dotted rgba(255,255,255,0.85); outline-offset: -5px; }
+  .gl-t-big { min-width: 3em; height: 2.9em; padding: 0 0.4em; background: #ea580c; font-size: 1em; }
+  .gl-tile.neg { background: #dcfce7; color: #14532d; border: 2px dashed #15803d; box-shadow: none; outline: none; }
+  .gl-grp { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 0.2em; padding: 0.25em; border: 2px solid #1e3a8a; border-radius: 0.6em; max-width: 8em; background: rgba(30,58,138,0.06); }
+  .gl-tile.leave, .gl-grp.leave { animation: glLeave var(--gld) ease-in forwards; }
+  @keyframes glLeave { 0% { opacity: 1; } 35% { opacity: 1; transform: none; box-shadow: 0 0 0 4px #facc15; } 100% { opacity: 0.12; transform: translateY(-1.4em) scale(0.75); box-shadow: 0 0 0 4px #facc15; } }
+  .gl-tile.keep, .gl-grp.keep { box-shadow: 0 0 0 3px #22c55e; }
+  .gl-chip { position: absolute; top: -2.4em; left: 50%; transform: translateX(-50%); background: #fff; color: #9a3412; border: 2px solid #f97316; border-radius: 999px; padding: 0.1em 0.8em; font-weight: 900; font-size: 1.15em; white-space: nowrap; animation: glChip 0.5s ease-out; z-index: 2; }
+  @keyframes glChip { from { opacity: 0; transform: translate(-50%, 0.6em); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .gl-msg { position: absolute; left: 50%; top: 0.4em; transform: translateX(-50%); width: 90%; text-align: center; padding: 0.5em 0.8em; border-radius: 14px; font-weight: 800; font-size: 1.05em; z-index: 3; }
+  .gl-msg.warn { background: #fff7ed; border: 2px solid #f97316; color: #9a3412; }
+  .gl-msg.ok { background: #f0fdf4; border: 2px solid #16a34a; color: #14532d; }
+  .gl-eqtext { text-align: center; font-size: 3em; font-weight: 900; color: #1e3a8a; font-family: "Baloo 2", sans-serif; margin-top: 0.1em; line-height: 1.2; }
+  .gl-num { color: #dc2626; }
+  .gl-var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; color: #1e3a8a; }
+  .gl-caption { text-align: center; font-size: 1.1em; font-weight: 700; color: #334155; min-height: 1.5em; margin-top: 6px; }
+  #gleichView.gl-ohne .gl-wippe { display: none; }
+  #gleichView.gl-ohne .gl-eqtext { padding: 1.2em 0; font-size: 3em; }
+
+  /* Rechenspur */
+  .gl-spur { display: grid; grid-template-columns: auto auto auto 1fr; column-gap: 0.35em; row-gap: 0.15em; font-size: 2em; font-weight: 800; font-family: "Baloo 2", sans-serif; max-height: 13em; overflow-y: auto; padding: 4px 2px; align-items: baseline; }
+  .gl-spur .gl-l { text-align: right; white-space: nowrap; }
+  .gl-spur .gl-r { text-align: left; white-space: nowrap; }
+  .gl-spur .gl-op { color: #ea580c; padding-left: 0.6em; white-space: nowrap; font-size: 0.85em; }
+  .gl-spur .gl-op.pending { animation: glIn 0.4s ease-out; }
+  .gl-spur .gl-row-new { animation: glIn 0.5s ease-out; }
+  @keyframes glIn { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
+  .gl-spur .gl-solved { background: #fef9c3; border-radius: 8px; }
+  .gl-spur .gl-solved.gl-l { padding-left: 0.3em; } .gl-spur .gl-solved.gl-r { padding-right: 0.3em; }
+  .gl-probe { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #f0fdf4; border: 2px solid #16a34a; font-weight: 700; font-size: 1.05em; }
+  .gl-probe b { font-family: "Baloo 2", sans-serif; font-size: 1.15em; }
+  .gl-ctrl { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .gl-ctrl .row { align-items: center; }
+  .gl-ctrl .btn, .gl-ctrl .gl-small { font-size: 1em; min-height: 48px; }
+  .gl-ctrl select { font-size: 1em; min-height: 48px; border-radius: 10px; border: 2px solid var(--field-border); padding: 0 8px; background: #fff; color: #0f172a; }
+  .gl-opbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .gl-opbtns button { min-height: 56px; font-size: 1.7em; font-weight: 900; border-radius: 14px; border: 2px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer; }
+  .gl-opbtns button.active { background: #ea580c; border-color: #ea580c; color: #fff; }
+  .gl-oprow { display: flex; gap: 8px; align-items: center; }
+  .gl-opsel { font-size: 1.8em; font-weight: 900; color: #ea580c; width: 1.2em; text-align: center; }
+  .gl-ctrl input[type=text] { background: #fff; color: #0f172a; }
+  .gl-siderow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gl-siderow label { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #f1f5f9; font-weight: 700; min-height: 36px; cursor: pointer; }
+  .gl-ohne-row { display: flex; flex-direction: column; gap: 4px; }
+  .gl-ohne-row label { font-weight: 800; font-size: 0.85em; color: #56657a; }
+  .gl-feedback { margin-top: 10px; min-height: 1.4em; font-weight: 800; font-size: 1.05em; }
+  .gl-feedback.ok { color: #15803d; } .gl-feedback.err { color: #b91c1c; } .gl-feedback.info { color: #1d4ed8; }
+  .gl-card .btn-secondary { background: #64748b; }
+  .gl-card .gl-small { background: #fff; color: #0f172a; border-color: #8193a8; }
+  /* Beamer: alles grösser, Nebenbedienung weg */
+  #gleichView.gl-beamer .gl-own, #gleichView.gl-beamer .gl-siderow { display: none; }
+  #gleichView.gl-beamer .gl-spur { font-size: 2.3em; }
+  #gleichView.gl-beamer .gl-eqtext { font-size: 3.6em; }
+  #gleichView:fullscreen { background: var(--bg); overflow-y: auto; max-width: none; }
+  .gl-share-code { font-size: 2.6rem; font-weight: 900; letter-spacing: 0.12em; text-align: center; font-family: "Baloo 2", sans-serif; color: var(--accent-text); }
+  #glShareCanvas { width: min(70vw, 300px); height: min(70vw, 300px); image-rendering: pixelated; display: block; margin: 8px auto; }
+  .gl-share-url { word-break: break-all; font-size: 0.85rem; color: var(--muted); text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .gl-beamwrap { transition: none; } .gl-tile.leave, .gl-grp.leave, .gl-chip { animation-duration: 0.01ms; } }
 </style>
 </head>
 <body>
@@ -533,9 +638,10 @@
       <button class="home-mode-btn" id="goKampagneBtn"><span class="hm-ico">🗺️</span>Kampagne</button>
       <button class="home-mode-btn" id="goKlassenBtn"><span class="hm-ico">🏫</span>Klassenduell</button>
       <button class="home-mode-btn" id="goSkBtn"><span class="hm-ico">👥</span>Schülerklassenduell</button>
+      <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-14.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-20.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2111,6 +2217,140 @@
     </div>
   </div>
 
+
+  <!-- GLEICHUNGEN LÖSEN (Wippe/Waage): drei Modi, Stufen 1–5, Klassencode -->
+  <div id="gleichView" class="view hidden">
+    <div class="gl-top">
+      <button class="btn btn-secondary" data-back-home id="glBackBtn">← Start</button>
+      <h1 class="gl-title">⚖️ Gleichungen lösen</h1>
+      <div class="gl-seg" id="glModeSeg" role="group" aria-label="Modus">
+        <button type="button" data-glmode="auto">Wippe rechnet</button>
+        <button type="button" data-glmode="ich">Ich rechne</button>
+        <button type="button" data-glmode="ohne">Ohne Wippe</button>
+      </div>
+      <div class="gl-tools">
+        <button type="button" id="glZoomOut" aria-label="Schrift kleiner">A−</button>
+        <button type="button" id="glZoomIn" aria-label="Schrift grösser">A+</button>
+        <button type="button" id="glBeamerBtn" aria-pressed="false">📽️ Beamer</button>
+        <button type="button" id="glFullBtn" aria-label="Vollbild">⛶</button>
+      </div>
+    </div>
+    <div class="gl-levelbar">
+      <span class="gl-lab">Stufe</span>
+      <div class="gl-levels" id="glLevels">
+        <button type="button" data-gllevel="1">1<small>x + a = b</small></button>
+        <button type="button" data-gllevel="2">2<small>a · x = b</small></button>
+        <button type="button" data-gllevel="3">3<small>a · x + b = c</small></button>
+        <button type="button" data-gllevel="4">4<small>x beidseitig</small></button>
+        <button type="button" data-gllevel="5">5<small>Klammern</small></button>
+      </div>
+      <button type="button" class="btn" id="glNewBtn">🎲 Neue Gleichung</button>
+      <button type="button" class="btn btn-outline" id="glShareBtn">🔗 Code / QR</button>
+      <details class="gl-own" id="glOwn">
+        <summary>✏️ Eigene Gleichung oder Code eingeben</summary>
+        <div class="row">
+          <input type="text" id="glOwnInput" placeholder="z.B. 4x + 2 = 2x + 10 oder 3K7Q2X" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="btn" id="glOwnBtn">Los</button>
+        </div>
+        <div class="gl-err" id="glOwnErr"></div>
+      </details>
+    </div>
+    <div class="gl-main">
+      <div class="gl-left">
+        <div class="gl-wippe" id="glWippe">
+          <div class="gl-beamwrap" id="glBeam">
+            <div class="gl-pan gl-pan-l" id="glPanL"></div>
+            <div class="gl-pan gl-pan-r" id="glPanR"></div>
+            <div class="gl-beam"></div>
+          </div>
+          <div class="gl-stand" id="glStand"><span id="glStandSym">=</span></div>
+          <div class="gl-msg hidden" id="glMsg" role="status"></div>
+        </div>
+        <div class="gl-eqtext" id="glEqText" aria-live="polite"></div>
+        <div class="gl-caption" id="glCaption"></div>
+      </div>
+      <div class="gl-card">
+        <div class="gl-card-head"><span>Rechenspur</span><span class="gl-codechip" id="glCodeChip"></span></div>
+        <div class="gl-spur" id="glSpur"></div>
+        <div id="glProbe"></div>
+
+        <div class="gl-ctrl" id="glCtrlAuto">
+          <div class="row">
+            <button type="button" class="gl-small" id="glAutoBack">⏮ Zurück</button>
+            <button type="button" class="btn" id="glAutoPlay" style="flex:1;">▶ Abspielen</button>
+            <button type="button" class="btn btn-outline" id="glAutoNext">Nächster Schritt ⏭</button>
+          </div>
+          <div class="row">
+            <label for="glSpeed" style="font-weight:700;">Tempo</label>
+            <select id="glSpeed">
+              <option value="2600">langsam</option>
+              <option value="1600" selected>normal</option>
+              <option value="800">schnell</option>
+            </select>
+            <button type="button" class="gl-small" id="glAutoReset">↺ Von vorne</button>
+            <button type="button" class="gl-small" id="glAutoProbe">✔ Probe</button>
+          </div>
+        </div>
+
+        <div class="gl-ctrl" id="glCtrlIch">
+          <div class="gl-opbtns" id="glOpBtns">
+            <button type="button" data-glop="+" aria-label="plus">+</button>
+            <button type="button" data-glop="-" aria-label="minus">−</button>
+            <button type="button" data-glop="*" aria-label="mal">·</button>
+            <button type="button" data-glop="/" aria-label="durch">:</button>
+          </div>
+          <div class="gl-oprow">
+            <span class="gl-opsel" id="glOpSel">−</span>
+            <input type="text" id="glOpInput" placeholder="Zahl oder z.B. 2x" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button type="button" class="gl-small" id="glXKey" aria-label="x einfügen"><i class="gl-var">x</i></button>
+            <button type="button" class="btn" id="glOpGo">Ausführen</button>
+          </div>
+          <div class="gl-siderow" role="radiogroup" aria-label="Auf welcher Seite?">
+            <label><input type="radio" name="glSide" value="both" checked> auf beiden Seiten</label>
+            <label><input type="radio" name="glSide" value="L"> nur links</label>
+            <label><input type="radio" name="glSide" value="R"> nur rechts</label>
+          </div>
+          <div class="row">
+            <button type="button" class="gl-small" id="glExpandBtn">Klammer auflösen</button>
+            <button type="button" class="gl-small" id="glSwapBtn">⇄ Seiten tauschen</button>
+          </div>
+        </div>
+
+        <div class="gl-ctrl" id="glCtrlOhne">
+          <div class="gl-ohne-row">
+            <label for="glOhneOp">Umformung (freiwillig, z.B. −3 oder :2)</label>
+            <input type="text" id="glOhneOp" placeholder="| −3" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="gl-ohne-row">
+            <label for="glOhneEq">Neue Zeile</label>
+            <input type="text" id="glOhneEq" placeholder="z.B. 2x = 8" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="row"><button type="button" class="btn" id="glOhneGo" style="flex:1;">Prüfen ✓</button></div>
+        </div>
+
+        <div class="row" id="glCommonRow" style="margin-top:10px;">
+          <button type="button" class="gl-small" id="glUndoBtn">↶ Rückgängig</button>
+          <button type="button" class="gl-small" id="glTipBtn">💡 Tipp</button>
+          <button type="button" class="gl-small" id="glProbeBtn">✔ Probe</button>
+        </div>
+        <div class="gl-feedback" id="glFeedback" role="status"></div>
+      </div>
+    </div>
+    <div class="modal-overlay hidden" id="glShareModal">
+      <div class="modal-box" style="text-align:center;">
+        <h2 style="margin-top:0;">Alle bekommen dieselbe Gleichung</h2>
+        <div style="color:var(--muted); font-weight:700;">Code</div>
+        <div class="gl-share-code" id="glShareCode"></div>
+        <canvas id="glShareCanvas"></canvas>
+        <div class="gl-share-url" id="glShareUrl"></div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:6px;">SuS scannen den QR-Code oder tippen den Code bei «Eigene Gleichung oder Code» ein.</div>
+        <div class="modal-actions" style="justify-content:center;">
+          <button type="button" class="btn" id="glCopyBtn">📋 Link kopieren</button>
+          <button type="button" class="btn btn-secondary" id="glShareClose">Schliessen</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="appShareQrFullscreen" style="display:none; position:fixed; inset:0; background:#ffffff; z-index:300; flex-direction:column; align-items:center; justify-content:center; gap:20px; text-align:center; padding:24px;">
@@ -11462,6 +11702,778 @@ function skDecorateRank(isFinal) {
     document.getElementById("skNextBtn").textContent = `Nächste Aufgabe (${skGM.qIndex + 2} von ${skGM.numQuestions}) ▶`;
   }
 }
+
+/* ================= Gleichungen lösen (Wippe/Waage) =================
+   Gleichung = { L: Seite, R: Seite }, Seite = { k, a, b } → a·x + b, mit k ≠ null: k · (a·x + b).
+   Alle Zahlen sind exakte Brüche { n, d }. Drei Modi: «Wippe rechnet» (Demo), «Ich rechne», «Ohne Wippe».
+   Klassencode: Stufe (1 Ziffer) + Zufallswert (5 Zeichen); eigene Gleichungen stehen im Klartext im Link. */
+const GL = (function () {
+  // ---------- Brüche ----------
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function F(n, d = 1) { if (d === 0) throw new Error("Teilen durch 0 ist nicht erlaubt."); if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+  const fAdd = (p, q) => F(p.n * q.d + q.n * p.d, p.d * q.d);
+  const fSub = (p, q) => F(p.n * q.d - q.n * p.d, p.d * q.d);
+  const fMul = (p, q) => F(p.n * q.n, p.d * q.d);
+  const fDiv = (p, q) => { if (q.n === 0) throw new Error("Teilen durch 0 ist nicht erlaubt."); return F(p.n * q.d, p.d * q.n); };
+  const fNeg = p => F(-p.n, p.d);
+  const fEq = (p, q) => p.n === q.n && p.d === q.d;
+  const fZero = p => p.n === 0;
+  const fVal = p => p.n / p.d;
+  const fAbs = p => F(Math.abs(p.n), p.d);
+  const ZERO = F(0), ONE = F(1);
+
+  // ---------- Seiten ----------
+  function mk(a, b, k = null) { return (k && !fEq(k, ONE)) ? { k, a, b } : { k: null, a, b }; }
+  function expand(s) { return s.k ? mk(fMul(s.k, s.a), fMul(s.k, s.b)) : s; }
+  function hasX(s) { return !fZero(s.a); }
+  function valAt(s, x) { const e = expand(s); return fAdd(fMul(e.a, x), e.b); }
+
+  // ---------- Parser ----------
+  function decToF(raw) {
+    if (raw.replace(".", "").length > 7) throw new Error("Die Zahl «" + raw + "» ist zu lang.");
+    const [ip, fp = ""] = raw.split(".");
+    return F(parseInt((ip || "0") + fp, 10), Math.pow(10, fp.length));
+  }
+  function tokenize(str) {
+    const s = String(str).replace(/[−–—]/g, "-").replace(/[·×⋅•∙]/g, "*").replace(/[:÷]/g, "/").replace(/X/g, "x").replace(/,/g, ".").replace(/\s+/g, "");
+    const toks = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/[0-9.]/.test(c)) {
+        let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+        const raw = s.slice(i, j);
+        if (!/^(\d+\.?\d*|\.\d+)$/.test(raw)) throw new Error("Die Zahl «" + raw + "» verstehe ich nicht.");
+        toks.push({ t: "num", v: decToF(raw) }); i = j; continue;
+      }
+      if ("+-*/()x=".includes(c)) { toks.push({ t: c }); i++; continue; }
+      throw new Error("Das Zeichen «" + c + "» ist nicht erlaubt (nur x, Zahlen, + − · : und Klammern).");
+    }
+    return toks;
+  }
+  function parseTokens(toks) {
+    let pos = 0;
+    const peek = () => toks[pos];
+    const eat = t => { if (toks[pos] && toks[pos].t === t) { pos++; return true; } return false; };
+    function expr() { let n = term(); for (;;) { if (eat("+")) n = { t: "add", l: n, r: term() }; else if (eat("-")) n = { t: "sub", l: n, r: term() }; else return n; } }
+    function term() {
+      let n = unary();
+      for (;;) {
+        if (eat("*")) n = { t: "mul", l: n, r: unary() };
+        else if (eat("/")) n = { t: "div", l: n, r: unary() };
+        else { const p = peek(); if (p && (p.t === "x" || p.t === "(")) n = { t: "mul", l: n, r: atom() }; else return n; }
+      }
+    }
+    function unary() { if (eat("-")) return { t: "neg", e: unary() }; if (eat("+")) return unary(); return atom(); }
+    function atom() {
+      const p = peek();
+      if (!p) throw new Error("Da fehlt etwas am Ende.");
+      if (p.t === "num") { pos++; return { t: "num", v: p.v }; }
+      if (p.t === "x") { pos++; return { t: "x" }; }
+      if (p.t === "(") { pos++; const e = expr(); if (!eat(")")) throw new Error("Eine Klammer «)» fehlt."); return { t: "grp", e }; }
+      throw new Error("An dieser Stelle passt «" + (p.t === "*" ? "·" : p.t === "/" ? ":" : p.t) + "» nicht.");
+    }
+    if (!toks.length) throw new Error("Eine Seite ist leer.");
+    const n = expr();
+    if (pos < toks.length) throw new Error("An dieser Stelle passt «" + (toks[pos].t === "num" ? fmtF(toks[pos].v) : toks[pos].t) + "» nicht.");
+    return n;
+  }
+  function evalLin(n) {
+    switch (n.t) {
+      case "num": return { a: ZERO, b: n.v };
+      case "x": return { a: ONE, b: ZERO };
+      case "grp": return evalLin(n.e);
+      case "neg": { const e = evalLin(n.e); return { a: fNeg(e.a), b: fNeg(e.b) }; }
+      case "add": case "sub": {
+        const A = evalLin(n.l), B = evalLin(n.r), f = n.t === "add" ? fAdd : fSub;
+        return { a: f(A.a, B.a), b: f(A.b, B.b) };
+      }
+      case "mul": {
+        const A = evalLin(n.l), B = evalLin(n.r);
+        if (fZero(A.a)) return { a: fMul(A.b, B.a), b: fMul(A.b, B.b) };
+        if (fZero(B.a)) return { a: fMul(B.b, A.a), b: fMul(B.b, A.b) };
+        throw new Error("x · x geht hier nicht – nur lineare Gleichungen.");
+      }
+      case "div": {
+        const A = evalLin(n.l), B = evalLin(n.r);
+        if (!fZero(B.a)) throw new Error("Durch x teilen geht hier nicht.");
+        return { a: fDiv(A.a, B.b), b: fDiv(A.b, B.b) };
+      }
+    }
+    throw new Error("Unbekannter Ausdruck.");
+  }
+  // Behält die Form «k · (a·x + b)», wenn so eingegeben; sonst wird zusammengefasst.
+  function toSide(n) {
+    while (n.t === "grp") n = n.e;
+    const bracket = (kNode, gNode) => {
+      if (gNode.t !== "grp") return null;
+      const K = evalLin(kNode), I = evalLin(gNode);
+      if (!fZero(K.a) || fZero(I.a) || fZero(I.b) || fZero(K.b)) return null;
+      return mk(I.a, I.b, K.b);
+    };
+    if (n.t === "mul") { const s = bracket(n.l, n.r) || bracket(n.r, n.l); if (s) return s; }
+    if (n.t === "neg" && n.e.t === "grp") { const I = evalLin(n.e); if (!fZero(I.a) && !fZero(I.b)) return mk(I.a, I.b, F(-1)); }
+    const e = evalLin(n);
+    return mk(e.a, e.b);
+  }
+  function parseExpr(str) { return parseTokens(tokenize(str)); }
+  function parseEq(str) {
+    const s = String(str || "").trim();
+    const parts = s.split("=");
+    if (parts.length !== 2) throw new Error("Eine Gleichung braucht genau ein «=».");
+    const L = toSide(parseExpr(parts[0])), R = toSide(parseExpr(parts[1]));
+    if (!hasX(expand(L)) && !hasX(expand(R))) throw new Error("In der Gleichung kommt kein x vor.");
+    return { L, R };
+  }
+
+  // ---------- Darstellung ----------
+  function fmtF(p) { const s = p.d === 1 ? String(Math.abs(p.n)) : Math.abs(p.n) + "/" + p.d; return (p.n < 0 ? "−" : "") + s; }
+  function fmtCoefX(a) {
+    if (fEq(a, ONE)) return "x";
+    if (fEq(a, F(-1))) return "−x";
+    if (a.d === 1) return fmtF(a) + "x";
+    return (a.n < 0 ? "−" : "") + "(" + fmtF(fAbs(a)) + ")x";
+  }
+  function fmtLin(a, b) {
+    if (fZero(a)) return fmtF(b);
+    let s = fmtCoefX(a);
+    if (!fZero(b)) s += (b.n < 0 ? " − " : " + ") + fmtF(fAbs(b));
+    return s;
+  }
+  function fmtK(k) { if (fEq(k, F(-1))) return "−"; return (k.d === 1 ? fmtF(k) : "(" + fmtF(k) + ")") + " · "; }
+  function fmtSide(s) { return s.k ? fmtK(s.k) + "(" + fmtLin(s.a, s.b) + ")" : fmtLin(s.a, s.b); }
+  function fmtEq(eq) { return fmtSide(eq.L) + " = " + fmtSide(eq.R); }
+  // Probe: x durch den Wert ersetzen
+  function fmtSub(s, v) {
+    const V = v.n < 0 || v.d !== 1 ? "(" + fmtF(v) + ")" : fmtF(v);
+    const lin = (a, b) => {
+      if (fZero(a)) return fmtF(b);
+      let t = fEq(a, ONE) ? V : fEq(a, F(-1)) ? "−" + V : (a.d === 1 ? fmtF(a) : "(" + fmtF(a) + ")") + " · " + V;
+      if (!fZero(b)) t += (b.n < 0 ? " − " : " + ") + fmtF(fAbs(b));
+      return t;
+    };
+    return s.k ? fmtK(s.k) + "(" + lin(s.a, s.b) + ")" : lin(s.a, s.b);
+  }
+  function fmtNum(p) { return p.n < 0 || p.d !== 1 ? "(" + fmtF(p) + ")" : fmtF(p); }
+  function fmtOp(op) {
+    if (op.type === "add") {
+      if (!fZero(op.a) && !fZero(op.b)) return "+ (" + fmtLin(op.a, op.b) + ")";
+      if (!fZero(op.a)) return (op.a.n < 0 ? "− " : "+ ") + fmtCoefX(fAbs(op.a));
+      return (op.b.n < 0 ? "− " : "+ ") + fmtF(fAbs(op.b));
+    }
+    if (op.type === "mul") return "· " + fmtNum(op.c);
+    if (op.type === "div") return ": " + fmtNum(op.c);
+    if (op.type === "expand") return "Klammer auflösen";
+    if (op.type === "swap") return "Seiten tauschen";
+    return "";
+  }
+  function html(text) { return escapeHtml(text).replace(/x/g, '<i class="gl-var">x</i>'); }
+
+  // ---------- Umformungen ----------
+  function sideApply(s, op) {
+    if (op.type === "add") { const e = expand(s); return mk(fAdd(e.a, op.a), fAdd(e.b, op.b)); }
+    if (op.type === "mul" || op.type === "div") {
+      const c = op.type === "mul" ? op.c : fDiv(ONE, op.c);
+      if (s.k) return mk(s.a, s.b, fMul(s.k, c));
+      return mk(fMul(s.a, c), fMul(s.b, c));
+    }
+    if (op.type === "expand") return expand(s);
+    return s;
+  }
+  function tooBig(s) { return [s.a, s.b, s.k || ONE].some(p => Math.abs(p.n) > 99999 || p.d > 9999); }
+  function applyOp(eq, op, side = "both") {
+    if (op.type === "swap") return { L: eq.R, R: eq.L };
+    const L = side === "R" ? eq.L : sideApply(eq.L, op);
+    const R = side === "L" ? eq.R : sideApply(eq.R, op);
+    if (tooBig(L) || tooBig(R)) throw new Error("Die Zahlen werden zu gross – versuch eine andere Umformung.");
+    return { L, R };
+  }
+  function solve(eq) {
+    const L = expand(eq.L), R = expand(eq.R);
+    const A = fSub(L.a, R.a), B = fSub(R.b, L.b);
+    if (fZero(A)) return { kind: fZero(B) ? "all" : "none" };
+    return { kind: "one", x: fDiv(B, A) };
+  }
+  function isX(s) { return !s.k && fEq(s.a, ONE) && fZero(s.b); }
+  function isConst(s) { return !s.k && fZero(s.a); }
+  function isSolved(eq) { return (isX(eq.L) && isConst(eq.R)) || (isX(eq.R) && isConst(eq.L)); }
+  function sameSide(p, q) { const a = expand(p), b = expand(q); return fEq(a.a, b.a) && fEq(a.b, b.b); }
+  function sameEq(p, q) { return sameSide(p.L, q.L) && sameSide(p.R, q.R); }
+  function equivalent(p, q) {
+    const s = solve(p), t = solve(q);
+    if (s.kind !== t.kind) return false;
+    return s.kind !== "one" || fEq(s.x, t.x);
+  }
+
+  // Sinnvoller nächster Schritt (für «Wippe rechnet» und «Tipp»)
+  function explain(op) {
+    const n = t => t.d === 1 ? String(Math.abs(t.n)) : fmtF(fAbs(t));
+    if (op.type === "add") {
+      const thing = !fZero(op.a) && fZero(op.b) ? fmtCoefX(fAbs(op.a)) : fZero(op.a) ? n(op.b) : "(" + fmtLin(op.a, op.b) + ")";
+      const neg = !fZero(op.a) ? op.a.n < 0 : op.b.n < 0;
+      return "Auf beiden Seiten " + thing + (neg ? " wegnehmen." : " dazulegen.");
+    }
+    if (op.type === "div") {
+      if (fEq(op.c, F(-1))) return "Beide Seiten durch (−1) teilen, damit x positiv wird.";
+      return "Beide Seiten durch " + fmtNum(op.c) + " teilen: jede Seite in " + n(op.c) + " gleiche Teile aufteilen, einen Teil behalten.";
+    }
+    if (op.type === "mul") return "Beide Seiten mit " + fmtNum(op.c) + " multiplizieren.";
+    if (op.type === "expand") return "Klammer auflösen: jeden Summanden in der Klammer multiplizieren.";
+    if (op.type === "swap") return "Seiten tauschen, damit x links steht.";
+    return "";
+  }
+  function nextStep(eq) {
+    const sol = solve(eq);
+    for (const side of ["L", "R"]) {
+      const s = eq[side], o = eq[side === "L" ? "R" : "L"];
+      if (!s.k) continue;
+      if (sol.kind === "one" && isConst(o) && s.k.d === 1 && fDiv(o.b, s.k).d === 1) return { op: { type: "div", c: s.k } };
+      return { op: { type: "expand" } };
+    }
+    const L = eq.L, R = eq.R;
+    if (sol.kind !== "one") {
+      if (hasX(L)) return { op: { type: "add", a: fNeg(L.a), b: ZERO } };
+      return { done: true, kind: sol.kind };
+    }
+    if (hasX(L) && hasX(R)) {
+      const m = fVal(L.a) >= fVal(R.a) ? R.a : L.a;
+      return { op: { type: "add", a: fNeg(m), b: ZERO } };
+    }
+    const xs = hasX(L) ? L : R;
+    const os = xs === L ? R : L;
+    if (!fZero(xs.b)) return { op: { type: "add", a: ZERO, b: fNeg(xs.b) } };
+    if (!fZero(os.a)) return { op: { type: "add", a: fNeg(os.a), b: ZERO } };
+    if (!fEq(xs.a, ONE)) return { op: xs.a.d === 1 ? { type: "div", c: xs.a } : { type: "mul", c: fDiv(ONE, xs.a) } };
+    if (xs === R) return { op: { type: "swap" } };
+    return { done: true, kind: "one", x: sol.x };
+  }
+
+  // ---------- Zufallsgleichungen + Code ----------
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const sg = v => v < 0 ? "-" + (-v) : "+" + v;
+  const tx = (a, b) => (a === 1 ? "" : a) + "x" + (b ? sg(b) : "");
+  function generate(level, seed) {
+    const r = rng(seed * 7919 + level);
+    const pick = () => r() < 0.75;
+    const ri = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+    const nz = (lo, hi) => { let v; do v = ri(lo, hi); while (v === 0); return v; };
+    let s;
+    if (level === 1) {
+      const sol = ri(1, 15), a = ri(1, 9);
+      s = pick() ? `x+${a}=${sol + a}` : `x-${a}=${sol - a}`;
+    } else if (level === 2) {
+      const a = ri(2, 9), sol = r() < 0.8 ? ri(1, 10) : -ri(1, 8);
+      s = `${a}x=${a * sol}`;
+    } else if (level === 3) {
+      const a = ri(2, 6), b = nz(-9, 9), sol = pick() ? ri(1, 10) : -ri(1, 6);
+      s = `${a}x${sg(b)}=${a * sol + b}`;
+    } else if (level === 4) {
+      let a, c; do { a = ri(1, 7); c = ri(1, 7); } while (a === c);
+      const sol = pick() ? ri(1, 8) : -ri(1, 5), b = ri(-10, 12), d = (a - c) * sol + b;
+      s = `${tx(a, b)}=${tx(c, d)}`;
+    } else {
+      const a = ri(2, 6), b = nz(-8, 8);
+      let sol = pick() ? ri(1, 9) : -ri(1, 5);
+      if (sol + b === 0) sol += sol > 0 ? 1 : -1;
+      s = `${a}(x${sg(b)})=${a * (sol + b)}`;
+    }
+    return parseEq(s);
+  }
+  const ALPH = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  function makeCode(level, seed) { let s = ""; for (let i = 0; i < 5; i++) { s = ALPH[seed & 31] + s; seed >>>= 5; } return level + s; }
+  function readCode(code) {
+    const c = String(code || "").trim().toUpperCase();
+    if (!/^[1-5][23456789A-HJ-NP-Z]{5}$/.test(c)) return null;
+    let seed = 0; for (const ch of c.slice(1)) seed = seed * 32 + ALPH.indexOf(ch);
+    return { level: +c[0], seed };
+  }
+  function randomSeed() { return Math.floor(Math.random() * 32 ** 5); }
+
+  return { F, fZero, fEq, fVal, fAbs, ONE, ZERO, mk, expand, hasX, valAt, parseEq, parseExpr, evalLin, fmtF, fmtCoefX, fmtLin, fmtSide, fmtEq, fmtSub, fmtOp,
+    html, applyOp, solve, isSolved, sameEq, sameSide, equivalent, nextStep, explain, generate, makeCode, readCode, randomSeed };
+})();
+
+(function gleichungenModus() {
+  const $ = id => document.getElementById(id);
+  const view = $("gleichView");
+  const LS_LEVEL = "md_gleich_level", LS_SCALE = "md_gleich_scale";
+  const st = {
+    mode: "auto", level: 3, source: null, start: null, rows: [], gen: 0,
+    playing: false, busy: false, probe: false, pending: null, userOp: "-",
+  };
+  try { st.level = Math.min(5, Math.max(1, +localStorage.getItem(LS_LEVEL) || 3)); } catch (e) {}
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+  const dur = () => +$("glSpeed").value || 1600;
+  const cur = () => st.rows[st.rows.length - 1].eq;
+
+  // ---------- Gleichung laden ----------
+  function load(eq, source) {
+    st.gen++; st.playing = false; st.busy = false; st.probe = false; st.pending = null;
+    st.start = eq; st.source = source; st.rows = [{ eq, op: null }];
+    setCaption(""); setFeedback("", ""); hideMsg();
+    $("glOhneOp").value = ""; $("glOhneEq").value = ""; $("glOpInput").value = "";
+    renderAll();
+  }
+  function newRandom() {
+    const seed = GL.randomSeed();
+    load(GL.generate(st.level, seed), { type: "code", code: GL.makeCode(st.level, seed) });
+  }
+  function loadInput(text) {
+    const c = GL.readCode(text);
+    if (c) { st.level = c.level; load(GL.generate(c.level, c.seed), { type: "code", code: GL.makeCode(c.level, c.seed) }); return; }
+    const eq = GL.parseEq(text);
+    load(eq, { type: "eq", text: GL.fmtEq(eq).replace(/−/g, "-").replace(/ · /g, "*").replace(/ /g, "") });
+  }
+
+  // ---------- Wippe ----------
+  function tileList(a, b) {
+    const out = [];
+    if (!GL.fZero(a)) {
+      if (a.d === 1 && Math.abs(a.n) <= 10) for (let i = 0; i < Math.abs(a.n); i++) out.push({ kind: "x", neg: a.n < 0 });
+      else out.push({ kind: "xbig", neg: a.n < 0, label: GL.fmtCoefX(GL.fAbs(a)) });
+    }
+    if (!GL.fZero(b)) {
+      const neg = b.n < 0;
+      if (b.d !== 1 || Math.abs(b.n) > 999) out.push({ kind: "big", neg, label: GL.fmtF(GL.fAbs(b)) });
+      else {
+        const n = Math.abs(b.n);
+        for (let i = 0; i < Math.floor(n / 100); i++) out.push({ kind: "100", neg });
+        for (let i = 0; i < Math.floor(n % 100 / 10); i++) out.push({ kind: "10", neg });
+        for (let i = 0; i < n % 10; i++) out.push({ kind: "1", neg });
+      }
+    }
+    return out;
+  }
+  // Zehner in Einer aufbrechen, bis mindestens `need` Einer da sind (z.B. 11 − 3)
+  function breakTens(list, need) {
+    let ones = list.filter(t => t.kind === "1").length;
+    while (ones < need) {
+      const i = list.findIndex(t => t.kind === "10");
+      if (i < 0) break;
+      const neg = list[i].neg;
+      list.splice(i, 1);
+      for (let j = 0; j < 10; j++) list.push({ kind: "1", neg });
+      ones += 10;
+    }
+    return list;
+  }
+  function markFromEnd(list, kind, neg, count) {
+    let left = count;
+    for (let i = list.length - 1; i >= 0 && left > 0; i--) if (list[i].kind === kind && list[i].neg === neg) { list[i].leave = true; left--; }
+    return left === 0;
+  }
+  function tileHtml(t, probe) {
+    const lab = t.kind === "x" ? (probe ? GL.fmtF(probe) : "<span>x</span>") : t.kind === "1" ? (t.neg ? "−1" : "1") : t.kind === "10" ? (t.neg ? "−10" : "10")
+      : t.kind === "100" ? (t.neg ? "−100" : "100") : escapeHtml((t.neg ? "−" : "") + t.label);
+    const negX = t.kind === "x" && t.neg && !probe ? "<span>−x</span>" : null;
+    return `<div class="gl-tile gl-t-${t.kind}${t.neg ? " neg" : ""}${t.leave ? " leave" : ""}${t.keep ? " keep" : ""}${probe && t.kind === "x" ? " probe" : ""}">${negX || lab}</div>`;
+  }
+  // Inhalt einer Waagschale; op = gerade hervorgehobene Umformung (Animation)
+  function panHtml(s, op, probe) {
+    let chip = "";
+    if (op) chip = `<div class="gl-chip">${GL.html(GL.fmtOp(op))}</div>`;
+    // Klammerform k · (…) mit kleinem k als k gleiche Gruppen zeigen
+    const inner = s.k ? tileList(s.a, s.b) : null;
+    if (s.k && s.k.d === 1 && s.k.n >= 2 && s.k.n <= 6 && inner.length <= 10 && op?.type !== "expand") {
+      const keepOne = op && op.type === "div" && GL.fEq(op.c, s.k);
+      let h = "";
+      for (let g = 0; g < s.k.n; g++) {
+        h += `<div class="gl-grp${keepOne ? (g === 0 ? " keep" : " leave") : ""}">${inner.map(t => tileHtml(t, probe)).join("")}</div>`;
+      }
+      return chip + h;
+    }
+    const e = GL.expand(s);
+    let list = tileList(e.a, e.b);
+    if (op && op.type === "add") {
+      if (GL.fZero(op.a) && op.b.d === 1 && e.b.d === 1 && op.b.n * e.b.n < 0 && Math.abs(e.b.n) >= Math.abs(op.b.n) && Math.abs(e.b.n) <= 99) {
+        list = breakTens(list, Math.abs(op.b.n));
+        markFromEnd(list, "1", e.b.n < 0, Math.abs(op.b.n));
+      } else if (GL.fZero(op.b) && op.a.d === 1 && e.a.d === 1 && op.a.n * e.a.n < 0 && Math.abs(e.a.n) >= Math.abs(op.a.n)) {
+        markFromEnd(list, "x", e.a.n < 0, Math.abs(op.a.n));
+      }
+    } else if (op && (op.type === "div" || op.type === "mul")) {
+      const k = op.type === "div" ? op.c : GL.F(op.c.d, op.c.n);
+      if (k.d === 1 && k.n > 1 && e.a.d === 1 && e.b.d === 1 && e.a.n % k.n === 0 && e.b.n % k.n === 0 && Math.abs(e.b.n) <= 60) {
+        list = breakTens(list, Math.abs(e.b.n));
+        let kx = Math.abs(e.a.n) / k.n, k1 = Math.abs(e.b.n) / k.n;
+        for (const t of list) {
+          if (t.kind === "x") { if (kx > 0) { t.keep = true; kx--; } else t.leave = true; }
+          else if (t.kind === "1") { if (k1 > 0) { t.keep = true; k1--; } else t.leave = true; }
+        }
+      }
+    }
+    if (!list.length) return chip + `<div style="font-weight:800; color:#94a3b8; font-size:1.4em; padding-bottom:0.2em;">0</div>`;
+    return chip + list.map(t => tileHtml(t, probe)).join("");
+  }
+  function tiltFor(eq) {
+    const sol = GL.solve(st.start);
+    let l, r;
+    if (sol.kind === "one") { l = GL.fVal(GL.valAt(eq.L, sol.x)); r = GL.fVal(GL.valAt(eq.R, sol.x)); }
+    else if (!GL.hasX(GL.expand(eq.L)) && !GL.hasX(GL.expand(eq.R))) { l = GL.fVal(GL.expand(eq.L).b); r = GL.fVal(GL.expand(eq.R).b); }
+    else return 0;
+    if (Math.abs(l - r) < 1e-9) return 0;
+    return l > r ? -8 : 8;
+  }
+  function renderWippe(opts = {}) {
+    const eq = opts.eq || cur();
+    const probe = opts.probe || null;
+    const op = opts.op || null;
+    $("glPanL").innerHTML = panHtml(eq.L, op && op.type !== "swap" ? op : null, probe);
+    $("glPanR").innerHTML = panHtml(eq.R, op && op.type !== "swap" ? op : null, probe);
+    const tilt = opts.tilt != null ? opts.tilt : 0;
+    $("glBeam").style.transform = `rotate(${tilt}deg)`;
+    $("glStand").classList.toggle("tilted", tilt !== 0);
+    $("glStandSym").textContent = tilt !== 0 ? "≠" : "=";
+  }
+  function eqHtml(text) {
+    return GL.html(text).replace(/(\d+(?:\/\d+)?)/g, '<span class="gl-num">$1</span>');
+  }
+
+  // ---------- Anzeige ----------
+  function setCaption(t) { $("glCaption").textContent = t; }
+  function setFeedback(t, cls) { const f = $("glFeedback"); f.textContent = t; f.className = "gl-feedback" + (cls ? " " + cls : ""); }
+  function showMsg(t, cls) { const m = $("glMsg"); m.textContent = t; m.className = "gl-msg " + cls; }
+  function hideMsg() { $("glMsg").className = "gl-msg hidden"; }
+  function renderSpur(newRow) {
+    let h = "";
+    const solvedNow = GL.isSolved(cur());
+    st.rows.forEach((row, i) => {
+      const isLast = i === st.rows.length - 1;
+      let op = row.op || (isLast ? st.pending : null);
+      if (op && op.type === "free") op = null;
+      const cls = (isLast && newRow ? " gl-row-new" : "") + (isLast && solvedNow ? " gl-solved" : "");
+      h += `<span class="gl-l${cls}">${GL.html(GL.fmtSide(row.eq.L))}</span><span class="${cls.trim()}">=</span><span class="gl-r${cls}">${GL.html(GL.fmtSide(row.eq.R))}</span>`;
+      h += `<span class="gl-op${!row.op && op ? " pending" : ""}">${op ? (op.type === "expand" || op.type === "swap" ? "| " + GL.fmtOp(op) : "| " + GL.html(GL.fmtOp(op))) : ""}</span>`;
+    });
+    const sp = $("glSpur");
+    sp.innerHTML = h;
+    sp.scrollTop = sp.scrollHeight;
+    // Probe
+    const sol = GL.solve(st.start);
+    if (st.probe && sol.kind === "one") {
+      const l = GL.valAt(st.start.L, sol.x), r = GL.valAt(st.start.R, sol.x);
+      $("glProbe").innerHTML = `<div class="gl-probe">Probe mit <b>${GL.html("x = " + GL.fmtF(sol.x))}</b> in der Ausgangsgleichung:<br>
+        <b>${GL.html(GL.fmtSub(st.start.L, sol.x))} = ${GL.html(GL.fmtSub(st.start.R, sol.x))}</b><br>
+        <b>${GL.fmtF(l)} = ${GL.fmtF(r)}</b> ✓ Beide Seiten sind gleich schwer.</div>`;
+    } else $("glProbe").innerHTML = "";
+  }
+  function renderEqText() {
+    const sol = GL.solve(st.start);
+    if (st.probe && sol.kind === "one") {
+      const l = GL.valAt(st.start.L, sol.x), r = GL.valAt(st.start.R, sol.x);
+      $("glEqText").innerHTML = eqHtml(GL.fmtSub(st.start.L, sol.x) + " = " + GL.fmtSub(st.start.R, sol.x)) + `<div style="font-size:0.6em;">${eqHtml(GL.fmtF(l) + " = " + GL.fmtF(r))} ✓</div>`;
+    } else $("glEqText").innerHTML = eqHtml(GL.fmtEq(cur()));
+  }
+  function renderControls() {
+    view.classList.toggle("gl-ohne", st.mode === "ohne");
+    document.querySelectorAll("[data-glmode]").forEach(b => b.classList.toggle("active", b.dataset.glmode === st.mode));
+    document.querySelectorAll("[data-gllevel]").forEach(b => b.classList.toggle("active", +b.dataset.gllevel === st.level && st.source?.type === "code"));
+    $("glCtrlAuto").classList.toggle("hidden", st.mode !== "auto");
+    $("glCtrlIch").classList.toggle("hidden", st.mode !== "ich");
+    $("glCtrlOhne").classList.toggle("hidden", st.mode !== "ohne");
+    $("glCommonRow").classList.toggle("hidden", st.mode === "auto");
+    $("glAutoPlay").textContent = st.playing ? "⏸ Pause" : "▶ Abspielen";
+    const e = cur();
+    $("glExpandBtn").classList.toggle("hidden", !e.L.k && !e.R.k);
+    $("glCodeChip").textContent = st.source?.type === "code" ? "Code " + st.source.code : "eigene Gleichung";
+    document.querySelectorAll("[data-glop]").forEach(b => b.classList.toggle("active", b.dataset.glop === st.userOp));
+    $("glOpSel").textContent = { "+": "+", "-": "−", "*": "·", "/": ":" }[st.userOp];
+  }
+  function renderAll(newRow) {
+    renderControls(); renderSpur(newRow); renderEqText();
+    const sol = GL.solve(st.start);
+    renderWippe({ probe: st.probe && sol.kind === "one" ? sol.x : null, eq: st.probe ? st.start : cur() });
+  }
+  function finishMessage() {
+    const e = cur();
+    const sol = GL.solve(e);
+    if (GL.isSolved(e) && sol.kind === "one") return "Lösung: x = " + GL.fmtF(sol.x);
+    if (sol.kind === "none") return "Keine Lösung: " + GL.fmtEq(e) + " stimmt für kein x.";
+    if (sol.kind === "all") return "Unendlich viele Lösungen: " + GL.fmtEq(e) + " stimmt für jedes x.";
+    return "";
+  }
+
+  // ---------- Modus «Wippe rechnet» ----------
+  async function autoStep(fast) {
+    if (st.busy) return false;
+    const ns = GL.nextStep(cur());
+    if (ns.done) { finishAuto(); return false; }
+    const gen = st.gen;
+    st.busy = true; st.probe = false; hideMsg();
+    st.pending = ns.op;
+    setCaption(GL.explain(ns.op));
+    renderSpur(); renderEqText();
+    view.style.setProperty("--gld", (fast ? 700 : dur()) + "ms");
+    renderWippe({ op: ns.op });
+    await wait(fast ? 750 : dur());
+    if (gen !== st.gen) return false;
+    st.rows[st.rows.length - 1].op = ns.op;
+    st.pending = null;
+    st.rows.push({ eq: GL.applyOp(cur(), ns.op), op: null });
+    renderAll(true);
+    await wait(fast ? 250 : dur() * 0.6);
+    if (gen !== st.gen) return false;
+    st.busy = false;
+    if (GL.nextStep(cur()).done) finishAuto();
+    return true;
+  }
+  function finishAuto() {
+    st.playing = false;
+    const sol = GL.solve(st.start);
+    setCaption(finishMessage());
+    if (sol.kind === "one") { st.probe = true; renderAll(); showMsg("Probe: x = " + GL.fmtF(sol.x) + " einsetzen – die Wippe bleibt im Gleichgewicht.", "ok"); }
+    else renderAll();
+  }
+  async function play() {
+    if (st.playing) { st.playing = false; renderControls(); return; }
+    if (GL.nextStep(cur()).done) resetRows();
+    st.playing = true; renderControls();
+    while (st.playing) { const ok = await autoStep(false); if (!ok) break; }
+    st.playing = false; renderControls();
+  }
+  function resetRows() { st.gen++; st.busy = false; st.probe = false; st.pending = null; st.rows = [{ eq: st.start, op: null }]; setCaption(""); hideMsg(); renderAll(); }
+  function stepBack() {
+    st.gen++; st.playing = false; st.busy = false; st.pending = null; hideMsg();
+    if (st.probe) { st.probe = false; renderAll(); return; }
+    if (st.rows.length > 1) { st.rows.pop(); st.rows[st.rows.length - 1].op = null; }
+    setCaption(""); setFeedback("", "");
+    renderAll();
+  }
+  function toggleProbe() {
+    const sol = GL.solve(st.start);
+    if (sol.kind !== "one") { setFeedback("Diese Gleichung hat keine eindeutige Lösung – eine Probe ist nicht möglich.", "info"); return; }
+    if (!GL.isSolved(cur()) && !st.probe) { setFeedback("Löse zuerst die Gleichung, dann machst du die Probe.", "info"); setCaption("Löse zuerst die Gleichung, dann folgt die Probe."); return; }
+    st.probe = !st.probe; hideMsg(); renderAll();
+  }
+
+  // ---------- Modus «Ich rechne» ----------
+  function readOperand() {
+    const raw = $("glOpInput").value.trim();
+    if (!raw) throw new Error("Gib eine Zahl ein (z.B. 3) oder einen x-Term (z.B. 2x).");
+    const t = GL.evalLin(GL.parseExpr(raw));
+    const o = st.userOp;
+    if (o === "+" || o === "-") {
+      const s = o === "+" ? 1 : -1;
+      if (GL.fZero(t.a) && GL.fZero(t.b)) throw new Error("0 dazuzählen oder wegnehmen ändert nichts.");
+      return { type: "add", a: GL.F(s * t.a.n, t.a.d), b: GL.F(s * t.b.n, t.b.d) };
+    }
+    if (!GL.fZero(t.a)) throw new Error(o === "*" ? "Mit x multiplizieren geht hier nicht – nimm eine Zahl." : "Durch x teilen geht hier nicht – nimm eine Zahl.");
+    if (GL.fZero(t.b)) throw new Error(o === "*" ? "Mit 0 multiplizieren macht beide Seiten 0 – die Gleichung geht verloren." : "Teilen durch 0 ist nicht erlaubt.");
+    return { type: o === "*" ? "mul" : "div", c: t.b };
+  }
+  async function userOp(op) {
+    if (st.busy) return;
+    const side = (document.querySelector('input[name="glSide"]:checked') || {}).value || "both";
+    let next;
+    try { next = GL.applyOp(cur(), op, op.type === "swap" || op.type === "expand" ? "both" : side); } catch (e) { setFeedback(e.message, "err"); return; }
+    const gen = ++st.gen;
+    st.busy = true; st.probe = false; hideMsg(); setFeedback("", "");
+    if (side !== "both" && op.type !== "swap" && op.type !== "expand") {
+      // Unzulässig: nur eine Seite → Wippe kippt, dann zurück
+      renderWippe({ eq: next, tilt: tiltFor(next) || (side === "L" ? -8 : 8) });
+      $("glEqText").innerHTML = eqHtml(GL.fmtSide(next.L) + " ≠ " + GL.fmtSide(next.R));
+      showMsg("Die Waage ist aus dem Gleichgewicht – mach auf beiden Seiten dasselbe!", "warn");
+      setFeedback("Nur " + (side === "L" ? "links" : "rechts") + " «" + GL.fmtOp(op) + "» – das ist keine erlaubte Umformung.", "err");
+      await wait(2600);
+      if (gen !== st.gen) return;
+      document.querySelector('input[name="glSide"][value="both"]').checked = true;
+      st.busy = false; hideMsg(); renderAll();
+      return;
+    }
+    view.style.setProperty("--gld", "650ms");
+    renderWippe({ op });
+    await wait(700);
+    if (gen !== st.gen) return;
+    st.rows[st.rows.length - 1].op = op;
+    st.rows.push({ eq: next, op: null });
+    st.busy = false;
+    $("glOpInput").value = "";
+    afterUserStep();
+  }
+  function afterUserStep() {
+    const e = cur();
+    const sol = GL.solve(e);
+    if (GL.isSolved(e) && sol.kind === "one") {
+      st.probe = true; renderAll(true);
+      showMsg("🎉 Super! x = " + GL.fmtF(sol.x) + " – die Probe zeigt: beide Seiten gleich schwer.", "ok");
+      setFeedback("Gelöst! Neue Gleichung mit 🎲.", "ok");
+      return;
+    }
+    renderAll(true);
+    if (!GL.hasX(GL.expand(e.L)) && !GL.hasX(GL.expand(e.R))) setFeedback(finishMessage(), "info");
+  }
+  function undo() {
+    st.gen++; st.busy = false; st.probe = false; hideMsg();
+    if (st.rows.length > 1) { st.rows.pop(); st.rows[st.rows.length - 1].op = null; setFeedback("Schritt rückgängig gemacht.", "info"); }
+    renderAll();
+  }
+  function tip() {
+    const ns = GL.nextStep(cur());
+    if (ns.done) { setFeedback(GL.isSolved(cur()) ? "Fertig! Mach noch die Probe (✔)." : finishMessage(), "info"); return; }
+    if (ns.op.type === "swap" && GL.isSolved(cur())) { setFeedback("Schon gelöst – «x = …» darfst du auch so herum lesen.", "info"); return; }
+    setFeedback("💡 " + GL.explain(ns.op) + "  (| " + GL.fmtOp(ns.op) + ")", "info");
+  }
+
+  // ---------- Modus «Ohne Wippe» ----------
+  function parseOpText(raw) {
+    let s = raw.trim().replace(/^\|/, "").trim().replace(/[−–—]/g, "-").replace(/[·×*⋅]/g, "*").replace(/[÷/]/g, ":");
+    if (!s) return null;
+    const c = s[0];
+    if (!"+-*:".includes(c)) throw new Error("Die Umformung beginnt mit + − · oder : (z.B. −3 oder :2).");
+    const t = GL.evalLin(GL.parseExpr(s.slice(1)));
+    if (c === "+" || c === "-") { const k = c === "+" ? 1 : -1; return { type: "add", a: GL.F(k * t.a.n, t.a.d), b: GL.F(k * t.b.n, t.b.d) }; }
+    if (!GL.fZero(t.a) || GL.fZero(t.b)) throw new Error("Multiplizieren und Teilen nur mit einer Zahl ungleich 0.");
+    return { type: c === "*" ? "mul" : "div", c: t.b };
+  }
+  function checkOhne() {
+    let op = null, eq;
+    try { op = parseOpText($("glOhneOp").value); } catch (e) { setFeedback(e.message, "err"); return; }
+    try { eq = GL.parseEq($("glOhneEq").value); } catch (e) { setFeedback(e.message, "err"); return; }
+    const before = cur();
+    if (GL.sameEq(eq, before) && !op) { setFeedback("Das ist dieselbe Gleichung wie oben – forme sie um.", "info"); return; }
+    if (!GL.equivalent(before, eq)) {
+      let hint = "Diese Gleichung hat eine andere Lösung. Hast du auf beiden Seiten dasselbe gemacht?";
+      if (op) {
+        try {
+          const exp = GL.applyOp(before, op);
+          const okL = GL.sameSide(exp.L, eq.L), okR = GL.sameSide(exp.R, eq.R);
+          if (okL && !okR) hint = "Links stimmt, rechts nicht. Rechne rechts nochmals: " + GL.fmtOp(op);
+          else if (!okL && okR) hint = "Rechts stimmt, links nicht. Rechne links nochmals: " + GL.fmtOp(op);
+        } catch (e) {}
+      }
+      setFeedback("✗ " + hint, "err");
+      return;
+    }
+    let note = "✓ Richtig umgeformt.";
+    if (op) {
+      try {
+        const exp = GL.applyOp(before, op);
+        if (!GL.sameEq(exp, eq) && !GL.sameEq({ L: exp.L, R: exp.R }, { L: eq.R, R: eq.L })) note = "✓ Die Gleichung stimmt – sie entsteht aber nicht direkt durch «" + GL.fmtOp(op) + "».";
+      } catch (e) {}
+    }
+    st.rows[st.rows.length - 1].op = op || { type: "free" };
+    st.rows.push({ eq, op: null });
+    $("glOhneOp").value = ""; $("glOhneEq").value = "";
+    const sol = GL.solve(eq);
+    if (GL.isSolved(eq) && sol.kind === "one") {
+      st.probe = true; renderAll(true);
+      setFeedback("🎉 Gelöst: x = " + GL.fmtF(sol.x) + ". Die Probe steht unter der Rechenspur.", "ok");
+      return;
+    }
+    renderAll(true);
+    setFeedback(note, "ok");
+    $("glOhneOp").focus();
+  }
+
+  // ---------- Teilen (Code/QR) ----------
+  function shareUrl() {
+    const base = APP_SHARE_URL;
+    const val = st.source.type === "code" ? st.source.code : st.source.text;
+    return base + "?gleichung=" + encodeURIComponent(val) + "&modus=" + st.mode;
+  }
+  function openShare() {
+    const url = shareUrl();
+    $("glShareCode").textContent = st.source.type === "code" ? st.source.code : GL.fmtEq(st.start);
+    $("glShareUrl").textContent = url;
+    const ok = qrDrawToCanvas($("glShareCanvas"), url, 8);
+    $("glShareCanvas").classList.toggle("hidden", !ok);
+    $("glShareModal").classList.remove("hidden");
+  }
+
+  // ---------- Ereignisse ----------
+  document.querySelectorAll("[data-glmode]").forEach(b => b.addEventListener("click", () => {
+    st.gen++; st.playing = false; st.busy = false; st.mode = b.dataset.glmode;
+    st.rows = [{ eq: st.start, op: null }]; st.probe = false; st.pending = null;
+    setCaption(""); setFeedback("", ""); hideMsg(); renderAll();
+  }));
+  document.querySelectorAll("[data-gllevel]").forEach(b => b.addEventListener("click", () => {
+    st.level = +b.dataset.gllevel;
+    try { localStorage.setItem(LS_LEVEL, String(st.level)); } catch (e) {}
+    newRandom();
+  }));
+  $("glNewBtn").addEventListener("click", newRandom);
+  $("glOwnBtn").addEventListener("click", () => {
+    try { loadInput($("glOwnInput").value); $("glOwnErr").textContent = ""; $("glOwn").open = false; $("glOwnInput").value = ""; }
+    catch (e) { $("glOwnErr").textContent = e.message; }
+  });
+  $("glOwnInput").addEventListener("keydown", e => { if (e.key === "Enter") $("glOwnBtn").click(); });
+  $("glAutoPlay").addEventListener("click", play);
+  $("glAutoNext").addEventListener("click", () => { st.playing = false; if (GL.nextStep(cur()).done && !st.probe) finishAuto(); else if (!st.probe) autoStep(true); });
+  $("glAutoBack").addEventListener("click", stepBack);
+  $("glAutoReset").addEventListener("click", () => { st.playing = false; resetRows(); });
+  $("glAutoProbe").addEventListener("click", toggleProbe);
+  $("glProbeBtn").addEventListener("click", toggleProbe);
+  document.querySelectorAll("[data-glop]").forEach(b => b.addEventListener("click", () => { st.userOp = b.dataset.glop; renderControls(); $("glOpInput").focus(); }));
+  $("glOpGo").addEventListener("click", () => { try { userOp(readOperand()); } catch (e) { setFeedback(e.message, "err"); } });
+  $("glOpInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); $("glOpGo").click(); return; }
+  });
+  $("glXKey").addEventListener("click", () => { $("glOpInput").value += "x"; $("glOpInput").focus(); });
+  $("glExpandBtn").addEventListener("click", () => userOp({ type: "expand" }));
+  $("glSwapBtn").addEventListener("click", () => userOp({ type: "swap" }));
+  $("glUndoBtn").addEventListener("click", undo);
+  $("glTipBtn").addEventListener("click", tip);
+  $("glOhneGo").addEventListener("click", checkOhne);
+  $("glOhneEq").addEventListener("keydown", e => { if (e.key === "Enter") checkOhne(); });
+  $("glOhneOp").addEventListener("keydown", e => { if (e.key === "Enter") $("glOhneEq").focus(); });
+  $("glShareBtn").addEventListener("click", openShare);
+  $("glShareClose").addEventListener("click", () => $("glShareModal").classList.add("hidden"));
+  $("glCopyBtn").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(shareUrl()); $("glCopyBtn").textContent = "✓ Kopiert"; }
+    catch (e) { $("glCopyBtn").textContent = "Kopieren nicht möglich"; }
+    setTimeout(() => { $("glCopyBtn").textContent = "📋 Link kopieren"; }, 1800);
+  });
+  let scale = 1;
+  try { scale = Math.min(1.8, Math.max(0.7, +localStorage.getItem(LS_SCALE) || 1)); } catch (e) {}
+  function setScale(s) { scale = Math.round(Math.min(1.8, Math.max(0.7, s)) * 10) / 10; view.style.setProperty("--gls", scale); try { localStorage.setItem(LS_SCALE, String(scale)); } catch (e) {} }
+  setScale(scale);
+  $("glZoomIn").addEventListener("click", () => setScale(scale + 0.1));
+  $("glZoomOut").addEventListener("click", () => setScale(scale - 0.1));
+  $("glBeamerBtn").addEventListener("click", () => {
+    const on = !view.classList.contains("gl-beamer");
+    view.classList.toggle("gl-beamer", on);
+    $("glBeamerBtn").classList.toggle("active", on);
+    $("glBeamerBtn").setAttribute("aria-pressed", String(on));
+  });
+  const fsReq = view.requestFullscreen || view.webkitRequestFullscreen;
+  if (!fsReq) $("glFullBtn").classList.add("hidden");
+  $("glFullBtn").addEventListener("click", () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else fsReq.call(view);
+  });
+  $("glBackBtn").addEventListener("click", () => {
+    st.gen++; st.playing = false; st.busy = false;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  });
+  document.addEventListener("keydown", e => {
+    if (view.classList.contains("hidden") || st.mode !== "auto") return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === " ") { e.preventDefault(); play(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); $("glAutoNext").click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
+  });
+
+  function open(mode) {
+    if (mode) st.mode = mode;
+    if (!st.start) newRandom(); else renderAll();
+    showView("gleich");
+  }
+  document.getElementById("goGleichBtn").addEventListener("click", () => open());
+
+  // Direktlink: ?gleichung=<Code oder Gleichung>&modus=auto|ich|ohne
+  (function gleichungAusLink() {
+    let p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    const g = p.get("gleichung");
+    if (!g) return;
+    const m = p.get("modus");
+    history.replaceState(null, "", location.pathname);
+    if (["auto", "ich", "ohne"].includes(m)) st.mode = m;
+    try { loadInput(g); } catch (e) { newRandom(); }
+    open();
+  })();
+})();
 
 /* ---- Direktlink aus Matheo: ?uebung=<id>[,<id>…] öffnet genau diese Übung(en) in der Modus-Auswahl.
    Eine ID → die Übung selbst; mehrere IDs → gemischt aus genau diesen Aufgabentypen. ---- */

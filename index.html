@@ -554,6 +554,13 @@
   .gl-t-x { width: 3.4em; height: 3.4em; background: #1e3a8a; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1em; }
   .gl-t-x span { font-size: 1.8em; }
   .gl-t-x.probe { font-style: normal; font-family: "Baloo 2", sans-serif; background: #1d4ed8; outline: 3px solid #facc15; }
+  .gl-t-xf { width: 1.7em; height: 2.52em; background: #3b5bb5; font-size: 1.35em; font-family: Georgia, "Times New Roman", serif; }
+  .gl-t-xf .gl-var { color: #fff; }
+  .gl-t-xf.probe { font-family: "Baloo 2", sans-serif; outline: 3px solid #facc15; }
+  .gl-tile .gl-var { color: inherit; }
+  .gl-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; font-size: 0.72em; margin: 0 0.08em; }
+  .gl-frac > span:first-child { border-bottom: 0.09em solid currentColor; padding: 0 0.12em 0.06em; }
+  .gl-frac > span:last-child { padding-top: 0.06em; }
   .gl-t-xbig { min-width: 4em; height: 3.4em; padding: 0 0.4em; background: #1e3a8a; font-size: 1.05em; }
   .gl-t-1 { width: 1.75em; height: 1.75em; background: #dc2626; font-size: 0.95em; }
   .gl-t-10 { width: 2.9em; height: 2.9em; background: #dc2626; font-size: 1.05em; outline: 2px dotted rgba(255,255,255,0.85); outline-offset: -5px; }
@@ -641,7 +648,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-20.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-20.2</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2243,6 +2250,7 @@
         <button type="button" data-gllevel="3">3<small>a · x + b = c</small></button>
         <button type="button" data-gllevel="4">4<small>x beidseitig</small></button>
         <button type="button" data-gllevel="5">5<small>Klammern</small></button>
+        <button type="button" data-gllevel="6">6<small>Brüche</small></button>
       </div>
       <button type="button" class="btn" id="glNewBtn">🎲 Neue Gleichung</button>
       <button type="button" class="btn btn-outline" id="glShareBtn">🔗 Code / QR</button>
@@ -11831,7 +11839,7 @@ const GL = (function () {
     if (fEq(a, ONE)) return "x";
     if (fEq(a, F(-1))) return "−x";
     if (a.d === 1) return fmtF(a) + "x";
-    return (a.n < 0 ? "−" : "") + "(" + fmtF(fAbs(a)) + ")x";
+    return (a.n < 0 ? "−" : "") + (Math.abs(a.n) === 1 ? "" : Math.abs(a.n)) + "x/" + a.d;
   }
   function fmtLin(a, b) {
     if (fZero(a)) return fmtF(b);
@@ -11866,7 +11874,11 @@ const GL = (function () {
     if (op.type === "swap") return "Seiten tauschen";
     return "";
   }
-  function html(text) { return escapeHtml(text).replace(/x/g, '<i class="gl-var">x</i>'); }
+  function html(text) {
+    return escapeHtml(text)
+      .replace(/(\d*x|\d+)\/(\d+)/g, '<span class="gl-frac"><span>$1</span><span>$2</span></span>')
+      .replace(/x/g, '<i class="gl-var">x</i>');
+  }
 
   // ---------- Umformungen ----------
   function sideApply(s, op) {
@@ -11942,7 +11954,7 @@ const GL = (function () {
     const os = xs === L ? R : L;
     if (!fZero(xs.b)) return { op: { type: "add", a: ZERO, b: fNeg(xs.b) } };
     if (!fZero(os.a)) return { op: { type: "add", a: fNeg(os.a), b: ZERO } };
-    if (!fEq(xs.a, ONE)) return { op: xs.a.d === 1 ? { type: "div", c: xs.a } : { type: "mul", c: fDiv(ONE, xs.a) } };
+    if (!fEq(xs.a, ONE)) return { op: xs.a.d === 1 ? { type: "div", c: xs.a } : { type: "mul", c: F(xs.a.d) } };   // Bruch: erst · Nenner
     if (xs === R) return { op: { type: "swap" } };
     return { done: true, kind: "one", x: sol.x };
   }
@@ -11970,6 +11982,22 @@ const GL = (function () {
       let a, c; do { a = ri(1, 7); c = ri(1, 7); } while (a === c);
       const sol = pick() ? ri(1, 8) : -ri(1, 5), b = ri(-10, 12), d = (a - c) * sol + b;
       s = `${tx(a, b)}=${tx(c, d)}`;
+    } else if (level === 6) {
+      // Brüche: x/a + b = c · (p/q)·x = c · x/a + b = x/c + d – Lösung immer ganzzahlig
+      const v = r();
+      if (v < 0.4) {
+        const a = ri(2, 5), k = pick() ? ri(1, 6) : -ri(1, 3), b = nz(-9, 9);
+        s = `x/${a}${sg(b)}=${k + b}`;
+      } else if (v < 0.7) {
+        let p, q; do { q = ri(2, 5); p = ri(2, 4); } while (p === q || q % p === 0 || p % q === 0 || (p % 2 === 0 && q % 2 === 0));
+        const k = pick() ? ri(1, 5) : -ri(1, 3);
+        s = `${p}x/${q}=${p * k}`;
+      } else {
+        let a, c; do { a = ri(2, 4); c = ri(2, 6); } while (a >= c);
+        const l = a * c / (function g(x, y) { return y ? g(y, x % y) : x; })(a, c);
+        const sol = l * (pick() ? ri(1, 3) : -ri(1, 2)), b = ri(-6, 9), d = sol / a + b - sol / c;
+        s = `x/${a}${b ? sg(b) : ""}=x/${c}${d ? sg(d) : ""}`;
+      }
     } else {
       const a = ri(2, 6), b = nz(-8, 8);
       let sol = pick() ? ri(1, 9) : -ri(1, 5);
@@ -11982,7 +12010,7 @@ const GL = (function () {
   function makeCode(level, seed) { let s = ""; for (let i = 0; i < 5; i++) { s = ALPH[seed & 31] + s; seed >>>= 5; } return level + s; }
   function readCode(code) {
     const c = String(code || "").trim().toUpperCase();
-    if (!/^[1-5][23456789A-HJ-NP-Z]{5}$/.test(c)) return null;
+    if (!/^[1-6][23456789A-HJ-NP-Z]{5}$/.test(c)) return null;
     let seed = 0; for (const ch of c.slice(1)) seed = seed * 32 + ALPH.indexOf(ch);
     return { level: +c[0], seed };
   }
@@ -12000,7 +12028,7 @@ const GL = (function () {
     mode: "auto", level: 3, source: null, start: null, rows: [], gen: 0,
     playing: false, busy: false, probe: false, pending: null, userOp: "-",
   };
-  try { st.level = Math.min(5, Math.max(1, +localStorage.getItem(LS_LEVEL) || 3)); } catch (e) {}
+  try { st.level = Math.min(6, Math.max(1, +localStorage.getItem(LS_LEVEL) || 3)); } catch (e) {}
   const wait = ms => new Promise(res => setTimeout(res, ms));
   const dur = () => +$("glSpeed").value || 1600;
   const cur = () => st.rows[st.rows.length - 1].eq;
@@ -12029,6 +12057,12 @@ const GL = (function () {
     const out = [];
     if (!GL.fZero(a)) {
       if (a.d === 1 && Math.abs(a.n) <= 10) for (let i = 0; i < Math.abs(a.n); i++) out.push({ kind: "x", neg: a.n < 0 });
+      else if (a.d <= 12 && Math.abs(a.n) < a.d * 3 && Math.abs(a.n) <= 12) {
+        // z.B. 5x/6 = ganze x-Kacheln + Teil-Kacheln «x/6»
+        const whole = Math.floor(Math.abs(a.n) / a.d), part = Math.abs(a.n) % a.d;
+        for (let i = 0; i < whole; i++) out.push({ kind: "x", neg: a.n < 0 });
+        for (let i = 0; i < part; i++) out.push({ kind: "xf", neg: a.n < 0, q: a.d });
+      }
       else out.push({ kind: "xbig", neg: a.n < 0, label: GL.fmtCoefX(GL.fAbs(a)) });
     }
     if (!GL.fZero(b)) {
@@ -12065,6 +12099,10 @@ const GL = (function () {
     const lab = t.kind === "x" ? (probe ? GL.fmtF(probe) : "<span>x</span>") : t.kind === "1" ? (t.neg ? "−1" : "1") : t.kind === "10" ? (t.neg ? "−10" : "10")
       : t.kind === "100" ? (t.neg ? "−100" : "100") : escapeHtml((t.neg ? "−" : "") + t.label);
     const negX = t.kind === "x" && t.neg && !probe ? "<span>−x</span>" : null;
+    if (t.kind === "xf") {
+      const inner = probe ? GL.html(GL.fmtF(GL.F(probe.n, probe.d * t.q))) : GL.html((t.neg ? "−" : "") + "x/" + t.q);
+      return `<div class="gl-tile gl-t-xf${t.neg ? " neg" : ""}${t.leave ? " leave" : ""}${probe ? " probe" : ""}">${inner}</div>`;
+    }
     return `<div class="gl-tile gl-t-${t.kind}${t.neg ? " neg" : ""}${t.leave ? " leave" : ""}${t.keep ? " keep" : ""}${probe && t.kind === "x" ? " probe" : ""}">${negX || lab}</div>`;
   }
   // Inhalt einer Waagschale; op = gerade hervorgehobene Umformung (Animation)
@@ -12153,7 +12191,7 @@ const GL = (function () {
       const l = GL.valAt(st.start.L, sol.x), r = GL.valAt(st.start.R, sol.x);
       $("glProbe").innerHTML = `<div class="gl-probe">Probe mit <b>${GL.html("x = " + GL.fmtF(sol.x))}</b> in der Ausgangsgleichung:<br>
         <b>${GL.html(GL.fmtSub(st.start.L, sol.x))} = ${GL.html(GL.fmtSub(st.start.R, sol.x))}</b><br>
-        <b>${GL.fmtF(l)} = ${GL.fmtF(r)}</b> ✓ Beide Seiten sind gleich schwer.</div>`;
+        <b>${GL.html(GL.fmtF(l))} = ${GL.html(GL.fmtF(r))}</b> ✓ Beide Seiten sind gleich schwer.</div>`;
     } else $("glProbe").innerHTML = "";
   }
   function renderEqText() {

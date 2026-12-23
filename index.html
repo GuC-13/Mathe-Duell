@@ -570,6 +570,10 @@
   .gl-grp { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 0.2em; padding: 0.25em; border: 2px solid #1e3a8a; border-radius: 0.6em; max-width: 8em; background: rgba(30,58,138,0.06); }
   .gl-tile.leave, .gl-grp.leave { animation: glLeave var(--gld) ease-in forwards; }
   @keyframes glLeave { 0% { opacity: 1; } 35% { opacity: 1; transform: none; box-shadow: 0 0 0 4px #facc15; } 100% { opacity: 0.12; transform: translateY(-1.4em) scale(0.75); box-shadow: 0 0 0 4px #facc15; } }
+  .gl-tile.enter { animation: glEnter calc(var(--gld) * 0.5) ease-out both; }
+  .gl-tile.enter.leave { animation: glPair var(--gld) ease-in both; }
+  @keyframes glEnter { from { opacity: 0; transform: translateY(-1.6em); } to { opacity: 1; transform: none; } }
+  @keyframes glPair { 0% { opacity: 0; transform: translateY(-1.6em); } 30%, 50% { opacity: 1; transform: none; box-shadow: 0 0 0 4px #facc15; } 100% { opacity: 0.12; transform: translateY(-1.4em) scale(0.75); box-shadow: 0 0 0 4px #facc15; } }
   .gl-tile.keep, .gl-grp.keep { box-shadow: 0 0 0 3px #22c55e; }
   .gl-chip { position: absolute; top: -2.4em; left: 50%; transform: translateX(-50%); background: #fff; color: #9a3412; border: 2px solid #f97316; border-radius: 999px; padding: 0.1em 0.8em; font-weight: 900; font-size: 1.15em; white-space: nowrap; animation: glChip 0.5s ease-out; z-index: 2; }
   @keyframes glChip { from { opacity: 0; transform: translate(-50%, 0.6em); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -621,7 +625,7 @@
   .gl-share-code { font-size: 2.6rem; font-weight: 900; letter-spacing: 0.12em; text-align: center; font-family: "Baloo 2", sans-serif; color: var(--accent-text); }
   #glShareCanvas { width: min(70vw, 300px); height: min(70vw, 300px); image-rendering: pixelated; display: block; margin: 8px auto; }
   .gl-share-url { word-break: break-all; font-size: 0.85rem; color: var(--muted); text-align: center; }
-  @media (prefers-reduced-motion: reduce) { .gl-beamwrap { transition: none; } .gl-tile.leave, .gl-grp.leave, .gl-chip { animation-duration: 0.01ms; } }
+  @media (prefers-reduced-motion: reduce) { .gl-beamwrap { transition: none; } .gl-tile.leave, .gl-tile.enter, .gl-tile.enter.leave, .gl-grp.leave, .gl-chip { animation-duration: 0.01ms; } }
 </style>
 </head>
 <body>
@@ -648,7 +652,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-20.2</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-23.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2251,6 +2255,7 @@
         <button type="button" data-gllevel="4">4<small>x beidseitig</small></button>
         <button type="button" data-gllevel="5">5<small>Klammern</small></button>
         <button type="button" data-gllevel="6">6<small>Brüche</small></button>
+        <button type="button" data-gllevel="7">7<small>mit Minus</small></button>
       </div>
       <button type="button" class="btn" id="glNewBtn">🎲 Neue Gleichung</button>
       <button type="button" class="btn btn-outline" id="glShareBtn">🔗 Code / QR</button>
@@ -2266,7 +2271,7 @@
     <div class="gl-main">
       <div class="gl-left">
         <div class="gl-wippe" id="glWippe">
-          <div class="gl-beamwrap" id="glBeam">
+          <div class="gl-beamwrap" id="glBeam" role="img">
             <div class="gl-pan gl-pan-l" id="glPanL"></div>
             <div class="gl-pan gl-pan-r" id="glPanR"></div>
             <div class="gl-beam"></div>
@@ -11743,6 +11748,7 @@ const GL = (function () {
     return F(parseInt((ip || "0") + fp, 10), Math.pow(10, fp.length));
   }
   function tokenize(str) {
+    if (/[\d.,]\s+[\d.,]/.test(str)) throw new Error("Zwischen zwei Zahlen fehlt ein Rechenzeichen (gemischte Zahlen als Bruch schreiben, z.B. 3/2).");
     const s = String(str).replace(/[−–—]/g, "-").replace(/[·×⋅•∙]/g, "*").replace(/[:÷]/g, "/").replace(/X/g, "x").replace(/,/g, ".").replace(/\s+/g, "");
     const toks = []; let i = 0;
     while (i < s.length) {
@@ -11751,7 +11757,7 @@ const GL = (function () {
         let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
         const raw = s.slice(i, j);
         if (!/^(\d+\.?\d*|\.\d+)$/.test(raw)) throw new Error("Die Zahl «" + raw + "» verstehe ich nicht.");
-        toks.push({ t: "num", v: decToF(raw) }); i = j; continue;
+        toks.push({ t: "num", v: decToF(raw), raw }); i = j; continue;
       }
       if ("+-*/()x=".includes(c)) { toks.push({ t: c }); i++; continue; }
       throw new Error("Das Zeichen «" + c + "» ist nicht erlaubt (nur x, Zahlen, + − · : und Klammern).");
@@ -11775,7 +11781,7 @@ const GL = (function () {
     function atom() {
       const p = peek();
       if (!p) throw new Error("Da fehlt etwas am Ende.");
-      if (p.t === "num") { pos++; return { t: "num", v: p.v }; }
+      if (p.t === "num") { pos++; return { t: "num", v: p.v, raw: p.raw }; }
       if (p.t === "x") { pos++; return { t: "x" }; }
       if (p.t === "(") { pos++; const e = expr(); if (!eat(")")) throw new Error("Eine Klammer «)» fehlt."); return { t: "grp", e }; }
       throw new Error("An dieser Stelle passt «" + (p.t === "*" ? "·" : p.t === "/" ? ":" : p.t) + "» nicht.");
@@ -11809,9 +11815,60 @@ const GL = (function () {
     }
     throw new Error("Unbekannter Ausdruck.");
   }
-  // Behält die Form «k · (a·x + b)», wenn so eingegeben; sonst wird zusammengefasst.
+  // Eingabe wieder als Text; mit v wird x durch den Wert ersetzt (Probe). {…}/n = Bruch mit längerem Zähler, siehe html().
+  function fmtNode(n, v = null) {
+    const wrap = m => { const t = fmtNode(m, v); return t[0] === "−" || (m.t === "div" && t.includes(" ")) ? "(" + t + ")" : t; };
+    switch (n.t) {
+      case "num": return n.raw.replace(/^\./, "0.").replace(/\.$/, "");
+      case "x": return v ? fmtF(v) : "x";
+      case "grp": return "(" + fmtNode(n.e, v) + ")";
+      case "neg": return "−" + wrap(n.e);
+      case "add": return fmtNode(n.l, v) + " + " + wrap(n.r);
+      case "sub": return fmtNode(n.l, v) + " − " + wrap(n.r);
+      case "mul": {
+        const num = m => m.t === "num" || (m.t === "neg" && num(m.e));
+        if (n.r.t === "x" && num(n.l) && !v) return fmtNode(n.l) + "x";
+        const l = fmtNode(n.l, v), r = n.r.t === "x" && v ? fmtNum(v) : wrap(n.r);
+        return (n.l.t === "x" && v ? fmtNum(v) : l) + " · " + r;
+      }
+      case "div": {
+        const l = fmtNode(n.l, v), int = /^\d+$/;
+        if (n.r.t === "num" && int.test(n.r.raw) && !/[/.(:]/.test(l.replace(/\(−\d+\)/g, ""))) {
+          return (/^(\d*x|\d+)$/.test(l) || (!v && /^−(\d*x|\d+)$/.test(l)) ? l : "{" + l + "}") + "/" + n.r.raw;
+        }
+        return (n.l.t === "x" && v ? fmtNum(v) : l) + " : " + wrap(n.r);
+      }
+    }
+    return "";
+  }
+  // Ist die Seite schon zusammengefasst (höchstens ein x-Glied und eine Zahl, in beliebiger Reihenfolge)?
+  function isTidy(n) {
+    const terms = [];
+    (function flat(m) { if (m.t === "add" || m.t === "sub") { flat(m.l); flat(m.r); } else terms.push(m); })(n);
+    const simple = m => {
+      if (m.t === "num" || m.t === "x") return true;
+      if (m.t === "neg") return m.e.t !== "neg" && simple(m.e);
+      if (m.t === "mul") return m.r.t === "x" && fZero(evalLin(m.l).a) && simple(m.l);
+      if (m.t === "div") {
+        if (m.r.t !== "num" || m.r.v.d !== 1 || !simple(m.l) || m.l.t === "div") return false;
+        const e = evalLin(m.l), c = fZero(e.a) ? e.b : e.a;
+        return c.d === 1 && m.r.v.n > 1 && gcd(c.n, m.r.v.n) === 1;
+      }
+      return false;
+    };
+    const vals = terms.map(evalLin), xs = vals.filter(e => !fZero(e.a)).length;
+    return terms.every(simple) && xs <= 1 && vals.length - xs <= 1 && (terms.length === 1 || vals.every(e => !fZero(e.a) || !fZero(e.b)));
+  }
+  // Behält die Form «k · (a·x + b)», wenn so eingegeben; sonst wird zusammengefasst gerechnet.
+  // Eine eingegebene Seite merkt sich ihren Term (ast) und Text (txt); simp = muss noch zusammengefasst werden.
   function toSide(n) {
     while (n.t === "grp") n = n.e;
+    const s = toSideForm(n);
+    let core = n;
+    if (s.k) { core = n.t === "neg" ? n.e : n.r.t === "grp" && hasX(evalLin(n.r)) ? n.r : n.l; while (core.t === "grp") core = core.e; }
+    return { ...s, ast: n, txt: fmtNode(n), simp: !isTidy(core) };
+  }
+  function toSideForm(n) {
     const bracket = (kNode, gNode) => {
       if (gNode.t !== "grp") return null;
       const K = evalLin(kNode), I = evalLin(gNode);
@@ -11824,12 +11881,16 @@ const GL = (function () {
     return mk(e.a, e.b);
   }
   function parseExpr(str) { return parseTokens(tokenize(str)); }
-  function parseEq(str) {
+  function parseEq(str, allowNoX) {
     const s = String(str || "").trim();
+    if (s.length > 80) throw new Error("Die Gleichung ist zu lang.");
     const parts = s.split("=");
     if (parts.length !== 2) throw new Error("Eine Gleichung braucht genau ein «=».");
-    const L = toSide(parseExpr(parts[0])), R = toSide(parseExpr(parts[1]));
-    if (!hasX(expand(L)) && !hasX(expand(R))) throw new Error("In der Gleichung kommt kein x vor.");
+    const [L, R] = parts.map((t, i) => {
+      try { return toSide(parseExpr(t)); } catch (e) { throw new Error((i ? "Rechts" : "Links") + " vom «=»: " + e.message); }
+    });
+    if (tooBig(L) || tooBig(R)) throw new Error("Die Zahlen sind zu gross.");
+    if (!allowNoX && !hasX(expand(L)) && !hasX(expand(R))) throw new Error("In der Gleichung kommt kein x vor.");
     return { L, R };
   }
 
@@ -11848,10 +11909,11 @@ const GL = (function () {
     return s;
   }
   function fmtK(k) { if (fEq(k, F(-1))) return "−"; return (k.d === 1 ? fmtF(k) : "(" + fmtF(k) + ")") + " · "; }
-  function fmtSide(s) { return s.k ? fmtK(s.k) + "(" + fmtLin(s.a, s.b) + ")" : fmtLin(s.a, s.b); }
+  function fmtSide(s) { return s.txt ? s.txt : s.k ? fmtK(s.k) + "(" + fmtLin(s.a, s.b) + ")" : fmtLin(s.a, s.b); }
   function fmtEq(eq) { return fmtSide(eq.L) + " = " + fmtSide(eq.R); }
   // Probe: x durch den Wert ersetzen
   function fmtSub(s, v) {
+    if (s.ast) return fmtNode(s.ast, v);
     const V = v.n < 0 || v.d !== 1 ? "(" + fmtF(v) + ")" : fmtF(v);
     const lin = (a, b) => {
       if (fZero(a)) return fmtF(b);
@@ -11862,7 +11924,13 @@ const GL = (function () {
     return s.k ? fmtK(s.k) + "(" + lin(s.a, s.b) + ")" : lin(s.a, s.b);
   }
   function fmtNum(p) { return p.n < 0 || p.d !== 1 ? "(" + fmtF(p) + ")" : fmtF(p); }
+  // Lösung mit Dezimalzahl, wenn sie abbricht: 5/2 (= 2.5)
+  function fmtSol(p) {
+    let d = p.d; while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5;
+    return fmtF(p) + (p.d > 1 && d === 1 && p.d <= 1000 ? " (= " + String(fVal(p)).replace("-", "−") + ")" : "");
+  }
   function fmtOp(op) {
+    if (op.type === "simplify") return "zusammenfassen";
     if (op.type === "add") {
       if (!fZero(op.a) && !fZero(op.b)) return "+ (" + fmtLin(op.a, op.b) + ")";
       if (!fZero(op.a)) return (op.a.n < 0 ? "− " : "+ ") + fmtCoefX(fAbs(op.a));
@@ -11876,6 +11944,7 @@ const GL = (function () {
   }
   function html(text) {
     return escapeHtml(text)
+      .replace(/\{([^{}]*)\}\/(\d+)/g, '<span class="gl-frac"><span>$1</span><span>$2</span></span>')
       .replace(/(\d*x|\d+)\/(\d+)/g, '<span class="gl-frac"><span>$1</span><span>$2</span></span>')
       .replace(/x/g, '<i class="gl-var">x</i>');
   }
@@ -11888,7 +11957,8 @@ const GL = (function () {
       if (s.k) return mk(s.a, s.b, fMul(s.k, c));
       return mk(fMul(s.a, c), fMul(s.b, c));
     }
-    if (op.type === "expand") return expand(s);
+    if (op.type === "expand") return s.k ? expand(s) : s;
+    if (op.type === "simplify") return s.simp ? mk(s.a, s.b, s.k) : s;
     return s;
   }
   function tooBig(s) { return [s.a, s.b, s.k || ONE].some(p => Math.abs(p.n) > 99999 || p.d > 9999); }
@@ -11905,11 +11975,16 @@ const GL = (function () {
     if (fZero(A)) return { kind: fZero(B) ? "all" : "none" };
     return { kind: "one", x: fDiv(B, A) };
   }
-  function isX(s) { return !s.k && fEq(s.a, ONE) && fZero(s.b); }
-  function isConst(s) { return !s.k && fZero(s.a); }
+  function isX(s) { return !s.k && !s.simp && fEq(s.a, ONE) && fZero(s.b); }
+  function isConst(s) { return !s.k && !s.simp && fZero(s.a); }
   function isSolved(eq) { return (isX(eq.L) && isConst(eq.R)) || (isX(eq.R) && isConst(eq.L)); }
   function sameSide(p, q) { const a = expand(p), b = expand(q); return fEq(a.a, b.a) && fEq(a.b, b.b); }
   function sameEq(p, q) { return sameSide(p.L, q.L) && sameSide(p.R, q.R); }
+  // Auch gleich geschrieben? (3 · (x + 2) und 3x + 6 sind gleich viel wert, aber nicht dieselbe Form)
+  function sameForm(p, q) {
+    const f = s => (s.k ? fmtF(s.k) : "") + "|" + (s.simp ? s.txt : "");
+    return sameEq(p, q) && f(p.L) === f(q.L) && f(p.R) === f(q.R);
+  }
   function equivalent(p, q) {
     const s = solve(p), t = solve(q);
     if (s.kind !== t.kind) return false;
@@ -11926,19 +12001,24 @@ const GL = (function () {
     }
     if (op.type === "div") {
       if (fEq(op.c, F(-1))) return "Beide Seiten durch (−1) teilen, damit x positiv wird.";
+      if (op.c.n < 0) return "Beide Seiten durch " + fmtNum(op.c) + " teilen. Achtung: Dabei wechseln alle Vorzeichen.";
+      if (op.c.d !== 1) return "Beide Seiten durch " + fmtNum(op.c) + " teilen.";
       return "Beide Seiten durch " + fmtNum(op.c) + " teilen: jede Seite in " + n(op.c) + " gleiche Teile aufteilen, einen Teil behalten.";
     }
     if (op.type === "mul") return "Beide Seiten mit " + fmtNum(op.c) + " multiplizieren.";
+    if (op.type === "simplify") return "Zusammenfassen: gleichartige Glieder zusammenrechnen.";
     if (op.type === "expand") return "Klammer auflösen: jeden Summanden in der Klammer multiplizieren.";
     if (op.type === "swap") return "Seiten tauschen, damit x links steht.";
     return "";
   }
   function nextStep(eq) {
     const sol = solve(eq);
+    if (eq.L.simp || eq.R.simp) return { op: { type: "simplify" } };
     for (const side of ["L", "R"]) {
       const s = eq[side], o = eq[side === "L" ? "R" : "L"];
       if (!s.k) continue;
       if (sol.kind === "one" && isConst(o) && s.k.d === 1 && fDiv(o.b, s.k).d === 1) return { op: { type: "div", c: s.k } };
+      if (sol.kind === "one" && isConst(o) && s.k.d !== 1) return { op: { type: "mul", c: F(s.k.d) } };
       return { op: { type: "expand" } };
     }
     const L = eq.L, R = eq.R;
@@ -11960,6 +12040,7 @@ const GL = (function () {
   }
 
   // ---------- Zufallsgleichungen + Code ----------
+  // Bestehende Stufen nicht ändern: sonst ergibt derselbe Klassencode auf Geräten mit alter Version eine andere Gleichung.
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const sg = v => v < 0 ? "-" + (-v) : "+" + v;
   const tx = (a, b) => (a === 1 ? "" : a) + "x" + (b ? sg(b) : "");
@@ -11998,6 +12079,13 @@ const GL = (function () {
         const sol = l * (pick() ? ri(1, 3) : -ri(1, 2)), b = ri(-6, 9), d = sol / a + b - sol / c;
         s = `x/${a}${b ? sg(b) : ""}=x/${c}${d ? sg(d) : ""}`;
       }
+    } else if (level === 7) {
+      // Minus vor dem x: b − ax = c · c = b − ax · b − ax = cx + d · −(x + b) = c · −a(x + b) = c
+      const v = r(), sol = pick() ? ri(1, 8) : -ri(1, 5), a = ri(1, 6), b = ri(1, 15), m = (a === 1 ? "" : a) + "x";
+      if (v < 0.3) s = `${b}-${m}=${b - a * sol}`;
+      else if (v < 0.5) s = `${b - a * sol}=${b}-${m}`;
+      else if (v < 0.75) { const c = ri(1, 5), d = b - (a + c) * sol; s = `${b}-${m}=${tx(c, d)}`; }
+      else { let q = nz(-8, 8); if (q === -sol) q = q === 8 ? 7 : q + 1 || 1; s = `-${a === 1 ? "" : a}(x${sg(q)})=${-a * (sol + q)}`; }
     } else {
       const a = ri(2, 6), b = nz(-8, 8);
       let sol = pick() ? ri(1, 9) : -ri(1, 5);
@@ -12010,14 +12098,14 @@ const GL = (function () {
   function makeCode(level, seed) { let s = ""; for (let i = 0; i < 5; i++) { s = ALPH[seed & 31] + s; seed >>>= 5; } return level + s; }
   function readCode(code) {
     const c = String(code || "").trim().toUpperCase();
-    if (!/^[1-6][23456789A-HJ-NP-Z]{5}$/.test(c)) return null;
+    if (!/^[1-7][23456789A-HJ-NP-Z]{5}$/.test(c)) return null;
     let seed = 0; for (const ch of c.slice(1)) seed = seed * 32 + ALPH.indexOf(ch);
     return { level: +c[0], seed };
   }
   function randomSeed() { return Math.floor(Math.random() * 32 ** 5); }
 
-  return { F, fZero, fEq, fVal, fAbs, ONE, ZERO, mk, expand, hasX, valAt, parseEq, parseExpr, evalLin, fmtF, fmtCoefX, fmtLin, fmtSide, fmtEq, fmtSub, fmtOp,
-    html, applyOp, solve, isSolved, sameEq, sameSide, equivalent, nextStep, explain, generate, makeCode, readCode, randomSeed };
+  return { F, fZero, fEq, fVal, fAbs, ONE, ZERO, mk, expand, hasX, valAt, parseEq, parseExpr, evalLin, fmtF, fmtCoefX, fmtLin, fmtSide, fmtEq, fmtSub, fmtSol, fmtOp,
+    html, applyOp, solve, isSolved, sameEq, sameForm, sameSide, equivalent, nextStep, explain, generate, makeCode, readCode, randomSeed };
 })();
 
 (function gleichungenModus() {
@@ -12026,18 +12114,21 @@ const GL = (function () {
   const LS_LEVEL = "md_gleich_level", LS_SCALE = "md_gleich_scale";
   const st = {
     mode: "auto", level: 3, source: null, start: null, rows: [], gen: 0,
-    playing: false, busy: false, probe: false, pending: null, userOp: "-",
+    playing: false, busy: false, probe: false, pending: null, userOp: "-", run: 0,
   };
-  try { st.level = Math.min(6, Math.max(1, +localStorage.getItem(LS_LEVEL) || 3)); } catch (e) {}
+  try { st.level = Math.min(7, Math.max(1, +localStorage.getItem(LS_LEVEL) || 3)); } catch (e) {}
   const wait = ms => new Promise(res => setTimeout(res, ms));
   const dur = () => +$("glSpeed").value || 1600;
   const cur = () => st.rows[st.rows.length - 1].eq;
+
+  const isForm = op => op.type === "swap" || op.type === "expand" || op.type === "simplify";   // ändert nur die Schreibweise
+  function resetSide() { document.querySelector('input[name="glSide"][value="both"]').checked = true; }
 
   // ---------- Gleichung laden ----------
   function load(eq, source) {
     st.gen++; st.playing = false; st.busy = false; st.probe = false; st.pending = null;
     st.start = eq; st.source = source; st.rows = [{ eq, op: null }];
-    setCaption(""); setFeedback("", ""); hideMsg();
+    setCaption(""); setFeedback("", ""); hideMsg(); resetSide();
     $("glOhneOp").value = ""; $("glOhneEq").value = ""; $("glOpInput").value = "";
     renderAll();
   }
@@ -12048,8 +12139,9 @@ const GL = (function () {
   function loadInput(text) {
     const c = GL.readCode(text);
     if (c) { st.level = c.level; load(GL.generate(c.level, c.seed), { type: "code", code: GL.makeCode(c.level, c.seed) }); return; }
+    if (/^[0-9a-z]{3,8}$/i.test(String(text).trim()) && !/^\d*x?\d*$/i.test(String(text).trim())) throw new Error("Diesen Code gibt es nicht. Ein Code hat 6 Zeichen, z.B. 3K7Q2X.");
     const eq = GL.parseEq(text);
-    load(eq, { type: "eq", text: GL.fmtEq(eq).replace(/−/g, "-").replace(/ · /g, "*").replace(/ /g, "") });
+    load(eq, { type: "eq", text: String(text).replace(/\s+/g, "") });
   }
 
   // ---------- Wippe ----------
@@ -12063,7 +12155,7 @@ const GL = (function () {
         for (let i = 0; i < whole; i++) out.push({ kind: "x", neg: a.n < 0 });
         for (let i = 0; i < part; i++) out.push({ kind: "xf", neg: a.n < 0, q: a.d });
       }
-      else out.push({ kind: "xbig", neg: a.n < 0, label: GL.fmtCoefX(GL.fAbs(a)) });
+      else out.push({ kind: "xbig", neg: a.n < 0, a, label: GL.fmtCoefX(GL.fAbs(a)) });
     }
     if (!GL.fZero(b)) {
       const neg = b.n < 0;
@@ -12077,33 +12169,54 @@ const GL = (function () {
     }
     return out;
   }
-  // Zehner in Einer aufbrechen, bis mindestens `need` Einer da sind (z.B. 11 − 3)
-  function breakTens(list, need) {
-    let ones = list.filter(t => t.kind === "1").length;
-    while (ones < need) {
-      const i = list.findIndex(t => t.kind === "10");
-      if (i < 0) break;
-      const neg = list[i].neg;
-      list.splice(i, 1);
-      for (let j = 0; j < 10; j++) list.push({ kind: "1", neg });
-      ones += 10;
+  // Nimmt den Betrag m aus den Zahlen-Kacheln weg (grösste zuerst); Hunderter/Zehner werden wenn nötig aufgebrochen
+  const TILE_VAL = { "100": 100, "10": 10, "1": 1 };
+  function takeValue(list, neg, m) {
+    const free = t => TILE_VAL[t.kind] && t.neg === neg && !t.leave;
+    while (m > 0) {
+      let hit = null;
+      for (const t of list) if (free(t) && TILE_VAL[t.kind] <= m && (!hit || TILE_VAL[t.kind] >= TILE_VAL[hit.kind])) hit = t;
+      if (hit) { hit.leave = true; m -= TILE_VAL[hit.kind]; continue; }
+      let i = list.findIndex(t => free(t) && t.kind === "10");
+      if (i < 0) i = list.findIndex(t => free(t) && t.kind === "100");
+      if (i < 0) return;
+      const big = list[i];
+      list.splice(i, 1, ...Array.from({ length: 10 }, () => ({ kind: big.kind === "100" ? "10" : "1", neg, enter: big.enter })));
     }
-    return list;
   }
-  function markFromEnd(list, kind, neg, count) {
-    let left = count;
-    for (let i = list.length - 1; i >= 0 && left > 0; i--) if (list[i].kind === kind && list[i].neg === neg) { list[i].leave = true; left--; }
-    return left === 0;
+  function takeX(list, neg, m) {
+    for (let i = list.length - 1; i >= 0 && m > 0; i--) if (list[i].kind === "x" && list[i].neg === neg && !list[i].leave) { list[i].leave = true; m--; }
   }
+  const MAX_TILES = 48;
+  // Umformung «± …» zeigen: wegnehmen, was da ist – sonst neue Kacheln dazulegen; +1 und −1 heben sich als Nullpaar auf
+  function animAdd(list, e, op) {
+    const out = list.slice();
+    const part = (p, q, tiles, take) => {
+      if (q.n === 0 || p.d !== 1 || q.d !== 1) return;
+      const opp = p.n * q.n < 0;
+      if (opp && q.n < 0 && p.n >= -q.n) { take(out, false, -q.n); return; }
+      out.push(...tiles.map(t => ({ ...t, enter: true })));
+      if (opp) { const m = Math.min(Math.abs(p.n), Math.abs(q.n)); take(out, p.n < 0, m); take(out, q.n < 0, m); }
+    };
+    if (Math.abs(e.a.n) <= 10 && Math.abs(op.a.n) <= 10) part(e.a, op.a, tileList(op.a, GL.ZERO), takeX);
+    if (Math.abs(e.b.n) <= 999 && Math.abs(op.b.n) <= 999) part(e.b, op.b, tileList(GL.ZERO, op.b), takeValue);
+    return out.length <= MAX_TILES ? xFirst(out) : list;
+  }
+  const xFirst = list => [...list.filter(t => t.kind[0] === "x"), ...list.filter(t => t.kind[0] !== "x")];
   function tileHtml(t, probe) {
-    const lab = t.kind === "x" ? (probe ? GL.fmtF(probe) : "<span>x</span>") : t.kind === "1" ? (t.neg ? "−1" : "1") : t.kind === "10" ? (t.neg ? "−10" : "10")
-      : t.kind === "100" ? (t.neg ? "−100" : "100") : escapeHtml((t.neg ? "−" : "") + t.label);
-    const negX = t.kind === "x" && t.neg && !probe ? "<span>−x</span>" : null;
-    if (t.kind === "xf") {
-      const inner = probe ? GL.html(GL.fmtF(GL.F(probe.n, probe.d * t.q))) : GL.html((t.neg ? "−" : "") + "x/" + t.q);
-      return `<div class="gl-tile gl-t-xf${t.neg ? " neg" : ""}${t.leave ? " leave" : ""}${probe ? " probe" : ""}">${inner}</div>`;
-    }
-    return `<div class="gl-tile gl-t-${t.kind}${t.neg ? " neg" : ""}${t.leave ? " leave" : ""}${t.keep ? " keep" : ""}${probe && t.kind === "x" ? " probe" : ""}">${negX || lab}</div>`;
+    const isX = t.kind[0] === "x", sign = t.neg ? "−" : "";
+    let lab;
+    if (isX && probe) {   // Wert von x einsetzen, Vorzeichen der Kachel beachten
+      const f = t.kind === "xbig" ? t.a : GL.F(t.neg ? -1 : 1, t.q || 1);
+      lab = GL.html(GL.fmtF(GL.F(f.n * probe.n, f.d * probe.d)));
+    } else if (t.kind === "x") lab = `<span>${sign}x</span>`;
+    else if (t.kind === "xf") lab = GL.html(sign + "x/" + t.q);
+    else lab = GL.html(sign + (t.label || t.kind));
+    const cls = ["gl-tile", "gl-t-" + t.kind];
+    if (t.neg && !(isX && probe)) cls.push("neg");
+    if (isX && probe) cls.push("probe");
+    for (const c of ["enter", "leave", "keep"]) if (t[c]) cls.push(c);
+    return `<div class="${cls.join(" ")}">${lab}</div>`;
   }
   // Inhalt einer Waagschale; op = gerade hervorgehobene Umformung (Animation)
   function panHtml(s, op, probe) {
@@ -12122,16 +12235,13 @@ const GL = (function () {
     const e = GL.expand(s);
     let list = tileList(e.a, e.b);
     if (op && op.type === "add") {
-      if (GL.fZero(op.a) && op.b.d === 1 && e.b.d === 1 && op.b.n * e.b.n < 0 && Math.abs(e.b.n) >= Math.abs(op.b.n) && Math.abs(e.b.n) <= 99) {
-        list = breakTens(list, Math.abs(op.b.n));
-        markFromEnd(list, "1", e.b.n < 0, Math.abs(op.b.n));
-      } else if (GL.fZero(op.b) && op.a.d === 1 && e.a.d === 1 && op.a.n * e.a.n < 0 && Math.abs(e.a.n) >= Math.abs(op.a.n)) {
-        markFromEnd(list, "x", e.a.n < 0, Math.abs(op.a.n));
-      }
+      list = animAdd(list, e, op);
+    } else if (op && op.type === "mul" && op.c.d === 1 && op.c.n >= 2 && op.c.n * list.length <= MAX_TILES) {
+      list = xFirst(Array.from({ length: op.c.n }, (_, i) => tileList(e.a, e.b).map(t => ({ ...t, enter: i > 0 }))).flat());
     } else if (op && (op.type === "div" || op.type === "mul")) {
       const k = op.type === "div" ? op.c : GL.F(op.c.d, op.c.n);
       if (k.d === 1 && k.n > 1 && e.a.d === 1 && e.b.d === 1 && e.a.n % k.n === 0 && e.b.n % k.n === 0 && Math.abs(e.b.n) <= 60) {
-        list = breakTens(list, Math.abs(e.b.n));
+        list = [...list.filter(t => t.kind[0] === "x"), ...Array.from({ length: Math.abs(e.b.n) }, () => ({ kind: "1", neg: e.b.n < 0 }))];
         let kx = Math.abs(e.a.n) / k.n, k1 = Math.abs(e.b.n) / k.n;
         for (const t of list) {
           if (t.kind === "x") { if (kx > 0) { t.keep = true; kx--; } else t.leave = true; }
@@ -12147,7 +12257,7 @@ const GL = (function () {
     let l, r;
     if (sol.kind === "one") { l = GL.fVal(GL.valAt(eq.L, sol.x)); r = GL.fVal(GL.valAt(eq.R, sol.x)); }
     else if (!GL.hasX(GL.expand(eq.L)) && !GL.hasX(GL.expand(eq.R))) { l = GL.fVal(GL.expand(eq.L).b); r = GL.fVal(GL.expand(eq.R).b); }
-    else return 0;
+    else { l = GL.fVal(GL.valAt(eq.L, GL.ONE)); r = GL.fVal(GL.valAt(eq.R, GL.ONE)); }   // keine/unendlich viele Lösungen: Unterschied ist überall gleich
     if (Math.abs(l - r) < 1e-9) return 0;
     return l > r ? -8 : 8;
   }
@@ -12161,9 +12271,20 @@ const GL = (function () {
     $("glBeam").style.transform = `rotate(${tilt}deg)`;
     $("glStand").classList.toggle("tilted", tilt !== 0);
     $("glStandSym").textContent = tilt !== 0 ? "≠" : "=";
+    $("glBeam").setAttribute("aria-label", (tilt === 0 ? "Wippe im Gleichgewicht" : "Wippe kippt nach " + (tilt < 0 ? "links" : "rechts")) + ". Links: " + GL.fmtSide(eq.L) + ". Rechts: " + GL.fmtSide(eq.R) + ".");
+    fitPans();
+  }
+  // Viele Kacheln: beide Schalen gleich stark verkleinern, bis sie in die Wippe passen
+  function fitPans() {
+    const pans = [$("glPanL"), $("glPanR")], room = $("glBeam").offsetTop;
+    if (!room) return;
+    for (let f = 1; f > 0.35; f -= 0.06) {
+      pans.forEach(p => { p.style.fontSize = f + "em"; });
+      if (Math.max(...pans.map(p => p.offsetHeight)) <= room) break;
+    }
   }
   function eqHtml(text) {
-    return GL.html(text).replace(/(\d+(?:\/\d+)?)/g, '<span class="gl-num">$1</span>');
+    return GL.html(text).replace(/(\d+(?:\.\d+)?)/g, '<span class="gl-num">$1</span>');
   }
 
   // ---------- Anzeige ----------
@@ -12180,7 +12301,7 @@ const GL = (function () {
       if (op && op.type === "free") op = null;
       const cls = (isLast && newRow ? " gl-row-new" : "") + (isLast && solvedNow ? " gl-solved" : "");
       h += `<span class="gl-l${cls}">${GL.html(GL.fmtSide(row.eq.L))}</span><span class="${cls.trim()}">=</span><span class="gl-r${cls}">${GL.html(GL.fmtSide(row.eq.R))}</span>`;
-      h += `<span class="gl-op${!row.op && op ? " pending" : ""}">${op ? (op.type === "expand" || op.type === "swap" ? "| " + GL.fmtOp(op) : "| " + GL.html(GL.fmtOp(op))) : ""}</span>`;
+      h += `<span class="gl-op${!row.op && op ? " pending" : ""}">${op ? (isForm(op) ? "| " + GL.fmtOp(op) : "| " + GL.html(GL.fmtOp(op))) : ""}</span>`;
     });
     const sp = $("glSpur");
     sp.innerHTML = h;
@@ -12189,7 +12310,7 @@ const GL = (function () {
     const sol = GL.solve(st.start);
     if (st.probe && sol.kind === "one") {
       const l = GL.valAt(st.start.L, sol.x), r = GL.valAt(st.start.R, sol.x);
-      $("glProbe").innerHTML = `<div class="gl-probe">Probe mit <b>${GL.html("x = " + GL.fmtF(sol.x))}</b> in der Ausgangsgleichung:<br>
+      $("glProbe").innerHTML = `<div class="gl-probe">Probe mit <b>${GL.html("x = " + GL.fmtSol(sol.x))}</b> in der Ausgangsgleichung:<br>
         <b>${GL.html(GL.fmtSub(st.start.L, sol.x))} = ${GL.html(GL.fmtSub(st.start.R, sol.x))}</b><br>
         <b>${GL.html(GL.fmtF(l))} = ${GL.html(GL.fmtF(r))}</b> ✓ Beide Seiten sind gleich schwer.</div>`;
     } else $("glProbe").innerHTML = "";
@@ -12211,7 +12332,9 @@ const GL = (function () {
     $("glCommonRow").classList.toggle("hidden", st.mode === "auto");
     $("glAutoPlay").textContent = st.playing ? "⏸ Pause" : "▶ Abspielen";
     const e = cur();
-    $("glExpandBtn").classList.toggle("hidden", !e.L.k && !e.R.k);
+    const simp = e.L.simp || e.R.simp;
+    $("glExpandBtn").classList.toggle("hidden", !simp && !e.L.k && !e.R.k);
+    $("glExpandBtn").textContent = simp ? "Zusammenfassen" : "Klammer auflösen";
     $("glCodeChip").textContent = st.source?.type === "code" ? "Code " + st.source.code : "eigene Gleichung";
     document.querySelectorAll("[data-glop]").forEach(b => b.classList.toggle("active", b.dataset.glop === st.userOp));
     $("glOpSel").textContent = { "+": "+", "-": "−", "*": "·", "/": ":" }[st.userOp];
@@ -12219,12 +12342,13 @@ const GL = (function () {
   function renderAll(newRow) {
     renderControls(); renderSpur(newRow); renderEqText();
     const sol = GL.solve(st.start);
-    renderWippe({ probe: st.probe && sol.kind === "one" ? sol.x : null, eq: st.probe ? st.start : cur() });
+    renderWippe({ probe: st.probe && sol.kind === "one" ? sol.x : null, eq: st.probe ? st.start : cur(), tilt: noXLeft(cur()) ? tiltFor(cur()) : 0 });
   }
+  const noXLeft = eq => !GL.hasX(eq.L) && !GL.hasX(eq.R);   // z.B. 3 = 5: kippt
   function finishMessage() {
     const e = cur();
     const sol = GL.solve(e);
-    if (GL.isSolved(e) && sol.kind === "one") return "Lösung: x = " + GL.fmtF(sol.x);
+    if (GL.isSolved(e) && sol.kind === "one") return "Lösung: x = " + GL.fmtSol(sol.x);
     if (sol.kind === "none") return "Keine Lösung: " + GL.fmtEq(e) + " stimmt für kein x.";
     if (sol.kind === "all") return "Unendlich viele Lösungen: " + GL.fmtEq(e) + " stimmt für jedes x.";
     return "";
@@ -12263,14 +12387,20 @@ const GL = (function () {
   }
   async function play() {
     if (st.playing) { st.playing = false; renderControls(); return; }
+    const run = ++st.run;   // eine ältere, noch laufende Schleife hört damit auf
     if (GL.nextStep(cur()).done) resetRows();
     st.playing = true; renderControls();
-    while (st.playing) { const ok = await autoStep(false); if (!ok) break; }
-    st.playing = false; renderControls();
+    while (st.playing && run === st.run) {
+      if (st.busy) { await wait(60); continue; }
+      if (!await autoStep(false)) break;
+    }
+    if (run === st.run) { st.playing = false; renderControls(); }
   }
   function resetRows() { st.gen++; st.busy = false; st.probe = false; st.pending = null; st.rows = [{ eq: st.start, op: null }]; setCaption(""); hideMsg(); renderAll(); }
   function stepBack() {
+    const running = st.pending;
     st.gen++; st.playing = false; st.busy = false; st.pending = null; hideMsg();
+    if (running) { setCaption(""); renderAll(); return; }   // nur den angefangenen Schritt abbrechen
     if (st.probe) { st.probe = false; renderAll(); return; }
     if (st.rows.length > 1) { st.rows.pop(); st.rows[st.rows.length - 1].op = null; }
     setCaption(""); setFeedback("", "");
@@ -12285,10 +12415,12 @@ const GL = (function () {
 
   // ---------- Modus «Ich rechne» ----------
   function readOperand() {
-    const raw = $("glOpInput").value.trim();
+    let raw = $("glOpInput").value.trim(), o = st.userOp;
     if (!raw) throw new Error("Gib eine Zahl ein (z.B. 3) oder einen x-Term (z.B. 2x).");
+    // Rechenzeichen mitgetippt («−3» bei gewähltem −): gilt als Umformung, nicht als doppeltes Minus
+    if (/^[*·×:÷/]/.test(raw)) { o = /^[*·×]/.test(raw) ? "*" : "/"; raw = raw.slice(1); }
+    else if ((o === "+" || o === "-") && /^[+\-−–]/.test(raw)) o = "+";
     const t = GL.evalLin(GL.parseExpr(raw));
-    const o = st.userOp;
     if (o === "+" || o === "-") {
       const s = o === "+" ? 1 : -1;
       if (GL.fZero(t.a) && GL.fZero(t.b)) throw new Error("0 dazuzählen oder wegnehmen ändert nichts.");
@@ -12302,18 +12434,19 @@ const GL = (function () {
     if (st.busy) return;
     const side = (document.querySelector('input[name="glSide"]:checked') || {}).value || "both";
     let next;
-    try { next = GL.applyOp(cur(), op, op.type === "swap" || op.type === "expand" ? "both" : side); } catch (e) { setFeedback(e.message, "err"); return; }
+    try { next = GL.applyOp(cur(), op, isForm(op) ? "both" : side); } catch (e) { setFeedback(e.message, "err"); return; }
     const gen = ++st.gen;
     st.busy = true; st.probe = false; hideMsg(); setFeedback("", "");
-    if (side !== "both" && op.type !== "swap" && op.type !== "expand") {
+    if (side !== "both" && !isForm(op)) {
       // Unzulässig: nur eine Seite → Wippe kippt, dann zurück
-      renderWippe({ eq: next, tilt: tiltFor(next) || (side === "L" ? -8 : 8) });
-      $("glEqText").innerHTML = eqHtml(GL.fmtSide(next.L) + " ≠ " + GL.fmtSide(next.R));
-      showMsg("Die Waage ist aus dem Gleichgewicht – mach auf beiden Seiten dasselbe!", "warn");
+      const tilt = tiltFor(next);   // 0 nur im Sonderfall: 0 · 3 oder 0 : 3 bleibt 0
+      renderWippe({ eq: next, tilt });
+      $("glEqText").innerHTML = eqHtml(GL.fmtSide(next.L) + (tilt ? " ≠ " : " = ") + GL.fmtSide(next.R));
+      showMsg(tilt ? "Die Waage ist aus dem Gleichgewicht – mach auf beiden Seiten dasselbe!" : "Hier kippt sie nur nicht, weil die Seite 0 wert ist – mach immer auf beiden Seiten dasselbe!", "warn");
       setFeedback("Nur " + (side === "L" ? "links" : "rechts") + " «" + GL.fmtOp(op) + "» – das ist keine erlaubte Umformung.", "err");
       await wait(2600);
       if (gen !== st.gen) return;
-      document.querySelector('input[name="glSide"][value="both"]').checked = true;
+      resetSide();
       st.busy = false; hideMsg(); renderAll();
       return;
     }
@@ -12332,12 +12465,12 @@ const GL = (function () {
     const sol = GL.solve(e);
     if (GL.isSolved(e) && sol.kind === "one") {
       st.probe = true; renderAll(true);
-      showMsg("🎉 Super! x = " + GL.fmtF(sol.x) + " – die Probe zeigt: beide Seiten gleich schwer.", "ok");
+      showMsg("🎉 Super! x = " + GL.fmtSol(sol.x) + " – die Probe zeigt: beide Seiten gleich schwer.", "ok");
       setFeedback("Gelöst! Neue Gleichung mit 🎲.", "ok");
       return;
     }
     renderAll(true);
-    if (!GL.hasX(GL.expand(e.L)) && !GL.hasX(GL.expand(e.R))) setFeedback(finishMessage(), "info");
+    if (noXLeft(e)) setFeedback(finishMessage(), "info");
   }
   function undo() {
     st.gen++; st.busy = false; st.probe = false; hideMsg();
@@ -12357,17 +12490,20 @@ const GL = (function () {
     if (!s) return null;
     const c = s[0];
     if (!"+-*:".includes(c)) throw new Error("Die Umformung beginnt mit + − · oder : (z.B. −3 oder :2).");
-    const t = GL.evalLin(GL.parseExpr(s.slice(1)));
-    if (c === "+" || c === "-") { const k = c === "+" ? 1 : -1; return { type: "add", a: GL.F(k * t.a.n, t.a.d), b: GL.F(k * t.b.n, t.b.d) }; }
+    const t = GL.evalLin(GL.parseExpr(c === "+" || c === "-" ? s : s.slice(1)));
+    if (c === "+" || c === "-") {
+      if (GL.fZero(t.a) && GL.fZero(t.b)) throw new Error("0 dazuzählen oder wegnehmen ändert nichts.");
+      return { type: "add", a: t.a, b: t.b };
+    }
     if (!GL.fZero(t.a) || GL.fZero(t.b)) throw new Error("Multiplizieren und Teilen nur mit einer Zahl ungleich 0.");
     return { type: c === "*" ? "mul" : "div", c: t.b };
   }
   function checkOhne() {
     let op = null, eq;
     try { op = parseOpText($("glOhneOp").value); } catch (e) { setFeedback(e.message, "err"); return; }
-    try { eq = GL.parseEq($("glOhneEq").value); } catch (e) { setFeedback(e.message, "err"); return; }
+    try { eq = GL.parseEq($("glOhneEq").value, true); } catch (e) { setFeedback(e.message, "err"); return; }
     const before = cur();
-    if (GL.sameEq(eq, before) && !op) { setFeedback("Das ist dieselbe Gleichung wie oben – forme sie um.", "info"); return; }
+    if (GL.sameForm(eq, before)) { setFeedback("Das ist dieselbe Gleichung wie oben – forme sie um.", "info"); return; }
     if (!GL.equivalent(before, eq)) {
       let hint = "Diese Gleichung hat eine andere Lösung. Hast du auf beiden Seiten dasselbe gemacht?";
       if (op) {
@@ -12382,6 +12518,10 @@ const GL = (function () {
       return;
     }
     let note = "✓ Richtig umgeformt.";
+    if (GL.sameEq(eq, before)) {   // nur anders geschrieben: die eingetragene Umformung wurde nicht ausgeführt
+      note = "✓ Richtig vereinfacht." + (op ? " «" + GL.fmtOp(op) + "» hast du dabei noch nicht gerechnet." : "");
+      op = null;
+    }
     if (op) {
       try {
         const exp = GL.applyOp(before, op);
@@ -12394,10 +12534,11 @@ const GL = (function () {
     const sol = GL.solve(eq);
     if (GL.isSolved(eq) && sol.kind === "one") {
       st.probe = true; renderAll(true);
-      setFeedback("🎉 Gelöst: x = " + GL.fmtF(sol.x) + ". Die Probe steht unter der Rechenspur.", "ok");
+      setFeedback("🎉 Gelöst: x = " + GL.fmtSol(sol.x) + ". Die Probe steht unter der Rechenspur.", "ok");
       return;
     }
     renderAll(true);
+    if (noXLeft(eq)) { setFeedback(finishMessage(), "info"); return; }
     setFeedback(note, "ok");
     $("glOhneOp").focus();
   }
@@ -12421,7 +12562,7 @@ const GL = (function () {
   document.querySelectorAll("[data-glmode]").forEach(b => b.addEventListener("click", () => {
     st.gen++; st.playing = false; st.busy = false; st.mode = b.dataset.glmode;
     st.rows = [{ eq: st.start, op: null }]; st.probe = false; st.pending = null;
-    setCaption(""); setFeedback("", ""); hideMsg(); renderAll();
+    setCaption(""); setFeedback("", ""); hideMsg(); resetSide(); renderAll();
   }));
   document.querySelectorAll("[data-gllevel]").forEach(b => b.addEventListener("click", () => {
     st.level = +b.dataset.gllevel;
@@ -12446,7 +12587,7 @@ const GL = (function () {
     if (e.key === "Enter") { e.preventDefault(); $("glOpGo").click(); return; }
   });
   $("glXKey").addEventListener("click", () => { $("glOpInput").value += "x"; $("glOpInput").focus(); });
-  $("glExpandBtn").addEventListener("click", () => userOp({ type: "expand" }));
+  $("glExpandBtn").addEventListener("click", () => userOp({ type: cur().L.simp || cur().R.simp ? "simplify" : "expand" }));
   $("glSwapBtn").addEventListener("click", () => userOp({ type: "swap" }));
   $("glUndoBtn").addEventListener("click", undo);
   $("glTipBtn").addEventListener("click", tip);
@@ -12462,16 +12603,18 @@ const GL = (function () {
   });
   let scale = 1;
   try { scale = Math.min(1.8, Math.max(0.7, +localStorage.getItem(LS_SCALE) || 1)); } catch (e) {}
-  function setScale(s) { scale = Math.round(Math.min(1.8, Math.max(0.7, s)) * 10) / 10; view.style.setProperty("--gls", scale); try { localStorage.setItem(LS_SCALE, String(scale)); } catch (e) {} }
+  function setScale(s) { scale = Math.round(Math.min(1.8, Math.max(0.7, s)) * 10) / 10; view.style.setProperty("--gls", scale); fitPans(); try { localStorage.setItem(LS_SCALE, String(scale)); } catch (e) {} }
   setScale(scale);
   $("glZoomIn").addEventListener("click", () => setScale(scale + 0.1));
   $("glZoomOut").addEventListener("click", () => setScale(scale - 0.1));
   $("glBeamerBtn").addEventListener("click", () => {
     const on = !view.classList.contains("gl-beamer");
     view.classList.toggle("gl-beamer", on);
+    resetSide(); fitPans();   // «nur links/rechts» ist im Beamer-Modus ausgeblendet
     $("glBeamerBtn").classList.toggle("active", on);
     $("glBeamerBtn").setAttribute("aria-pressed", String(on));
   });
+  window.addEventListener("resize", fitPans);
   const fsReq = view.requestFullscreen || view.webkitRequestFullscreen;
   if (!fsReq) $("glFullBtn").classList.add("hidden");
   $("glFullBtn").addEventListener("click", () => {
@@ -12480,13 +12623,14 @@ const GL = (function () {
     else fsReq.call(view);
   });
   $("glBackBtn").addEventListener("click", () => {
-    st.gen++; st.playing = false; st.busy = false;
+    st.gen++; st.playing = false; st.busy = false; st.pending = null; setCaption(""); hideMsg();
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
     if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   });
   document.addEventListener("keydown", e => {
     if (view.classList.contains("hidden") || st.mode !== "auto") return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !$("glShareModal").classList.contains("hidden")) return;
+    if (e.key === " " && /^(BUTTON|SUMMARY|A)$/.test(e.target.tagName)) return;   // Leertaste bedient den fokussierten Knopf
     if (e.key === " ") { e.preventDefault(); play(); }
     else if (e.key === "ArrowRight") { e.preventDefault(); $("glAutoNext").click(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
@@ -12494,8 +12638,8 @@ const GL = (function () {
 
   function open(mode) {
     if (mode) st.mode = mode;
+    showView("gleich");   // zuerst sichtbar machen, sonst kann fitPans nicht messen
     if (!st.start) newRandom(); else renderAll();
-    showView("gleich");
   }
   document.getElementById("goGleichBtn").addEventListener("click", () => open());
 
@@ -12508,8 +12652,10 @@ const GL = (function () {
     const m = p.get("modus");
     history.replaceState(null, "", location.pathname);
     if (["auto", "ich", "ohne"].includes(m)) st.mode = m;
-    try { loadInput(g); } catch (e) { newRandom(); }
+    let err = "";
+    try { loadInput(g); } catch (e) { err = e.message; newRandom(); }
     open();
+    if (err) setFeedback("Der Link enthält keine gültige Gleichung – hier ist eine zufällige.", "err");
   })();
 })();
 

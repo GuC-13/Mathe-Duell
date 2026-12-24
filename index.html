@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.8</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.9</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2491,9 +2491,26 @@ function lcmFn(a, b) { return (a * b) / gcdFn(a, b); }
 function isPrime(n) { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
 function countDivisors(n) { let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; return c; }
 
+// Übungen, die mit einer gleichen zusammengelegt wurden: alte ID → heutige ID (Links aus Matheo, Lernstand, Klassenduell-Räume)
+const EX_ID_ERSATZ = { "m2-8-kegel": "m3-5a-kegel", "m2-8-kugel-vol": "m3-5a-kugel", "m2-8-kugel-surf": "m3-5a-kugel-ober" };
+
 /* ================= Lernstand (nur lokal auf diesem Gerät, keine Namen) ================= */
 const PROGRESS_KEY = "md_progress_v1";
-function loadProgress() { try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; } }
+function loadProgress() {
+  let p;
+  try { p = JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; }
+  for (const alt in EX_ID_ERSATZ) {
+    const a = p[alt], neu = EX_ID_ERSATZ[alt], b = p[neu];
+    if (!a) continue;
+    if (!b) p[neu] = a;
+    else {
+      const [frueher, spaeter] = (a.t || 0) <= (b.t || 0) ? [a, b] : [b, a];
+      p[neu] = { n: (a.n || 0) + (b.n || 0), recent: (frueher.recent || []).concat(spaeter.recent || []).slice(-20), t: spaeter.t };
+    }
+    delete p[alt];
+  }
+  return p;
+}
 function saveProgress(p) { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (e) {} }
 // Pro Übung: n = bearbeitete Aufgaben, ok = im ersten Versuch richtig (gleitend über die letzten 20)
 function recordExerciseProgress(task, firstTryOk) {
@@ -2847,7 +2864,7 @@ const SHAPES = [
   { name: "gleichschenkliges Dreieck", axis: 1, rot: 1, why: "Nur die Linie durch die Spitze und die Mitte der Grundseite ist eine Achse: 1 Achse.", points: "100,40 50,160 150,160" },
   { name: "ungleichseitiges Dreieck", axis: 0, rot: 1, why: "Alle drei Seiten sind verschieden lang, keine Hälfte passt auf die andere: 0 Achsen.", points: "25,150 175,150 60,80" },
   { name: "Rhombus", axis: 2, rot: 2, why: "Beide Diagonalen sind Achsen: 2 Achsen.", points: "100,30 140,100 100,170 60,100" },
-  { name: "Parallelogramm", axis: 0, rot: 2, points: "60,50 170,50 140,150 30,150", why: "Keine Faltlinie bringt beide Hälften zur Deckung, auch die Diagonalen nicht: 0 Achsen." },
+  { name: "Parallelenviereck", axis: 0, rot: 2, points: "60,50 170,50 140,150 30,150", why: "Keine Faltlinie bringt beide Hälften zur Deckung, auch die Diagonalen nicht: 0 Achsen." },
   { name: "Drachenviereck", axis: 1, rot: 1, points: "100,25 145,75 100,175 55,75", why: "Nur die Diagonale durch die Spitzen oben und unten ist eine Achse: 1 Achse." },
   { name: "gleichschenkliges Trapez", axis: 1, rot: 1, points: "70,55 130,55 165,145 35,145", why: "Nur die Linie durch die Mitten der beiden parallelen Seiten ist eine Achse: 1 Achse." },
   ...[3, 4, 5, 6].map(n => ({ name: `Windrad mit ${n} Flügeln`, axis: 0, rot: n, svg: Array.from({ length: n }, (_, i) => `<polygon points="100,100 100,22 ${n < 5 ? 138 : 130},45" transform="rotate(${i * 360 / n} 100 100)" fill="#dbeafe" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>`).join("") })),
@@ -2896,8 +2913,8 @@ function axisSolution(s) {
 function generateAxisSymmetry() { const s = pickShape(SHAPES); return { visual: shapeSVG(s), prompt: `Wie viele Symmetrieachsen hat diese Figur (${s.name})?`, answerType: "number", correct: s.axis, solution: axisSolution(s) }; }
 // Kleinster Drehwinkel wie im Skript M1 K1 (360° : Anzahl Deckungen), nur drehsymmetrische Figuren mit ganzzahligem Winkel
 function generateRotSymmetry() { const pool = SHAPES.filter(f => f.rot >= 2 && 360 % f.rot === 0 && f.rot <= 12); const s = pickShape(pool); return { visual: shapeSVG(s), prompt: `Diese Figur (${s.name}) ist drehsymmetrisch. Wie gross ist der kleinste Drehwinkel (in °)?`, answerType: "number", correct: 360 / s.rot, solution: `Die Figur deckt sich bei einer vollen Drehung ${s.rot}-mal mit sich selbst.\nKleinster Drehwinkel: 360° : ${s.rot} = ${360 / s.rot}°` }; }
-function generateAxisReflectionX() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} an der x-Achse. Wie lautet die y-Koordinate des Bildpunkts P'?`, answerType: "number", correct: -y, solution: `An der x-Achse: x bleibt, y wechselt das Vorzeichen.\nP'${pkt(x, -y)} → y = ${-y}` }; }
-function generateAxisReflectionY() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} an der y-Achse. Wie lautet die x-Koordinate des Bildpunkts P'?`, answerType: "number", correct: -x, solution: `An der y-Achse: y bleibt, x wechselt das Vorzeichen.\nP'${pkt(-x, y)} → x = ${-x}` }; }
+function generateAxisReflectionX() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} an der x-Achse. Wie lautet die y-Koordinate des Bildpunkts P'?`, answerType: "number", correct: -y, solution: `An der x-Achse: x bleibt, y wechselt das Vorzeichen.\nP'${pkt(x, -y)} → y = ${nm(-y)}` }; }
+function generateAxisReflectionY() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} an der y-Achse. Wie lautet die x-Koordinate des Bildpunkts P'?`, answerType: "number", correct: -x, solution: `An der y-Achse: y bleibt, x wechselt das Vorzeichen.\nP'${pkt(-x, y)} → x = ${nm(-x)}` }; }
 function generatePointReflection() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} am Nullpunkt O. Wie lautet der Bildpunkt P'?`, answerType: "pair", pairStyle: "coordinate", correct: [-x, -y], solution: `Am Nullpunkt wechseln beide Koordinaten das Vorzeichen:\nP${pkt(x, y)} → P'${pkt(-x, -y)}` }; }
 function generatePowerCalc() { const base = rnd(2, 9), exp = rnd(2, 4); return { visual: null, prompt: `Berechne: ${base}^${exp} =`, answerType: "number", correct: Math.pow(base, exp) }; }
 function generatePowerRule() { const base = rnd(2, 9), e1 = rnd(2, 5), e2 = rnd(2, 5); return { visual: null, prompt: `Schreibe als eine einzige Potenz: ${base}^${e1} · ${base}^${e2} = ${base}ⁿ\nn = ?`, answerType: "number", correct: e1 + e2, solution: `${base}^${e1} sind ${e1} Faktoren ${base}, ${base}^${e2} sind ${e2} Faktoren ${base}.\nZusammen: ${e1} + ${e2} = ${e1 + e2} Faktoren → ${base}^${e1 + e2}` }; }
@@ -3911,8 +3928,6 @@ function generateCreditRate() {
   const k = rnd(5, 80) * 100, months = pickOne([6, 12, 18, 24, 36]), kosten = Math.round(k * rnd(3, 15) / 100), s = k + kosten, r = round5(s / months);
   return { visual: null, prompt: `Ein Kredit über CHF ${k} wird in ${months} gleichen Monatsraten zurückbezahlt. Dazu kommen Zinsen und Kosten von CHF ${kosten}. Wie hoch ist die monatliche Rate (in CHF)? (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Alles zusammen: ${k} + ${kosten} = ${s}\n${s} : ${months} ${caRel(s / months, exact4(s / months))} ${exact4(s / months)} → CHF ${chf(r)}` };
 }
-function nGonAntiprismSolid(n) { return { name: `ein Antiprisma mit zwei parallelen ${NGON_CAP[n]}en und lauter Dreiecken als Seitenflächen`, faces: 2 * n + 2, edges: 4 * n, vertices: 2 * n,
-  why: { faces: `2 ${NGON_CAP[n]}e und 2 · ${n} = ${2 * n} Dreiecke: ${2 * n + 2}`, edges: `${n} Kanten unten, ${n} oben, ${2 * n} im Zickzack dazwischen: ${4 * n}`, vertices: `${n} Ecken unten, ${n} oben: ${2 * n}` } }; }
 const PLATONIC_SOLIDS = [
   ...[["ein Tetraeder", 4, 3, 3], ["ein Würfel (Hexaeder)", 6, 4, 3], ["ein Oktaeder", 8, 3, 4], ["ein Dodekaeder", 12, 5, 3], ["ein Ikosaeder", 20, 3, 5]].map(([name, f, n, q]) => {
     // f Flächen mit je n Ecken, in jeder Ecke treffen q Flächen zusammen
@@ -3922,8 +3937,7 @@ const PLATONIC_SOLIDS = [
       edges: `${f} Flächen mit je ${n} Seiten, jede Kante gehört zu 2 Flächen:\n${f} · ${n} : 2 = ${k}`,
       vertices: `${f} Flächen mit je ${n} Ecken, in jeder Ecke treffen sich ${q} Flächen:\n${f} · ${n} : ${q} = ${e}` } };
   }),
-  ...[3, 5, 6, 7, 8, 9, 10, 12].map(nGonPrismSolid),
-  ...[3, 4, 5, 6, 7, 8].map(nGonAntiprismSolid)
+  ...[3, 5, 6, 7, 8, 9, 10, 12].map(nGonPrismSolid)
 ];
 function generatePlatonicFaces() { const s = pickOne(PLATONIC_SOLIDS); return { visual: null, prompt: `Wie viele Flächen hat ${s.name}?`, answerType: "number", correct: s.faces, solution: s.why.faces }; }
 function generatePlatonicEdges() { const s = pickOne(PLATONIC_SOLIDS); return { visual: null, prompt: `Wie viele Kanten hat ${s.name}?`, answerType: "number", correct: s.edges, solution: s.why.edges }; }
@@ -4153,7 +4167,7 @@ function reflectPointAcrossLine(P, L1, L2) {
 const IMAGE_POINT_FIGURES = [
   { name: "Dreieck", art: "Das", verts: ["A", "B", "C"], points: { A: { x: 20, y: 150 }, B: { x: 70, y: 158 }, C: { x: 35, y: 105 } } },
   { name: "Drachenviereck", art: "Das", verts: ["A", "B", "C", "D"], points: { A: { x: 45, y: 158 }, B: { x: 70, y: 120 }, C: { x: 45, y: 65 }, D: { x: 20, y: 120 } } },
-  { name: "Parallelogramm", art: "Das", verts: ["A", "B", "C", "D"], points: { A: { x: 15, y: 155 }, B: { x: 70, y: 155 }, C: { x: 85, y: 110 }, D: { x: 30, y: 110 } } },
+  { name: "Parallelenviereck", art: "Das", verts: ["A", "B", "C", "D"], points: { A: { x: 15, y: 155 }, B: { x: 70, y: 155 }, C: { x: 85, y: 110 }, D: { x: 30, y: 110 } } },
   { name: "Rhombus", art: "Der", verts: ["A", "B", "C", "D"], points: { A: { x: 45, y: 158 }, B: { x: 70, y: 115 }, C: { x: 45, y: 72 }, D: { x: 20, y: 115 } } }
 ];
 function figurePolySVG(fig, color) {
@@ -4375,7 +4389,7 @@ function triMiniSVG(pts) {
 // Alle bekannten Formen als kleine Vorlage, jeweils oben links platziert -
 // eine zufällige Verschiebung (jx/jy) sorgt dafür, dass die Figur nicht immer an
 // derselben Stelle startet.
-// Nur Figuren ohne Symmetrie: Bei Quadrat oder Parallelogramm sähen mehrere Antworten gleich aus.
+// Nur Figuren ohne Symmetrie: Bei Quadrat oder Parallelenviereck sähen mehrere Antworten gleich aus.
 const DOUBLE_REFLECT_SHAPES = [
   [{ x: 30, y: 35 }, { x: 82, y: 35 }, { x: 30, y: 65 }],
   [{ x: 30, y: 30 }, { x: 48, y: 30 }, { x: 48, y: 66 }, { x: 80, y: 66 }, { x: 80, y: 84 }, { x: 30, y: 84 }],
@@ -4845,9 +4859,9 @@ function generateLineChartChange() {
   if (Math.random() < 0.5) {
     const i = rnd(0, 5), d = diffs[i];
     return {
-      visual, answerType: "number", correct: d,
-      prompt: `${intro} Um wie viel °C ändert sich die Temperatur von ${DAY[labels[i]]} auf ${DAY[labels[i + 1]]}? (Zunahme positiv, Abnahme mit Minus)`,
-      solution: `${labels[i]}: ${values[i]} °C, ${labels[i + 1]}: ${values[i + 1]} °C\n${values[i + 1]} − ${values[i]} = ${d} → ${d > 0 ? "Zunahme" : "Abnahme"} um ${Math.abs(d)} °C`
+      visual, answerType: "number", correct: Math.abs(d),
+      prompt: `${intro} Um wie viel °C steigt oder fällt die Temperatur von ${DAY[labels[i]]} auf ${DAY[labels[i + 1]]}?`,
+      solution: `${labels[i]}: ${values[i]} °C, ${labels[i + 1]}: ${values[i + 1]} °C\n${Math.max(values[i], values[i + 1])} − ${Math.min(values[i], values[i + 1])} = ${Math.abs(d)} → ${d > 0 ? "Zunahme" : "Abnahme"} um ${Math.abs(d)} °C`
     };
   }
   const best = diffs.indexOf(Math.max(...diffs));
@@ -6061,9 +6075,6 @@ const EXERCISE_INFO = {
   "m2-7c-laplace": { d: "Berechne eine Wahrscheinlichkeit aus günstigen und möglichen Fällen.", g: "Laplace-Wahrscheinlichkeiten berechnen." },
   "m2-7c-pfad": { d: "Berechne die Wahrscheinlichkeit eines Pfades im Baumdiagramm.", g: "Die Pfadregel (Multiplikationsregel) anwenden." },
   "m2-8-fehlend": { d: "Berechne aus dem Volumen den Radius oder die Höhe eines Zylinders.", g: "Die Volumenformel des Zylinders umstellen." },
-  "m2-8-kegel": { d: "Berechne das Volumen eines Kegels.", g: "Das Kegelvolumen berechnen." },
-  "m2-8-kugel-vol": { d: "Berechne das Volumen einer Kugel.", g: "Das Kugelvolumen berechnen." },
-  "m2-8-kugel-surf": { d: "Berechne den Oberflächeninhalt einer Kugel.", g: "Die Kugeloberfläche berechnen." },
   "m2-9a-einheit": { d: "Rechne Geschwindigkeiten zwischen km/h und m/s um.", g: "Geschwindigkeiten zwischen m/s und km/h umrechnen." },
   "m2-9a-zeit": { d: "Berechne die Zeit aus Strecke und Geschwindigkeit.", g: "Mit der Geschwindigkeitsformel die Zeit berechnen." },
   "m3-3a-negexp-mc": { d: "Wähle die richtige Schreibweise einer Potenz mit negativem Exponenten.", g: "Potenzen mit negativem Exponenten als Bruch darstellen." },
@@ -7326,26 +7337,22 @@ const JAHR1_CHAPTERS = [
     ex("1a-symachse-mehrere", "Mehrere Symmetrieachsen einzeichnen", generateMultiSymmetryAxisHotspot, "Prüfe zwei Sorten von Linien: durch gegenüberliegende Ecken und durch gegenüberliegende Seitenmitten (beim Dreieck: Ecke und Mitte der Gegenseite). Falte in Gedanken: Liegen beide Hälften genau aufeinander, ist es eine Achse.")
   ]),
   chapter("1b", "Die Drehsymmetrie", [
-    ex("1b-1", "Kleinsten Drehwinkel bestimmen", generateRotSymmetry, "Drehe die Figur gedanklich um ihren Mittelpunkt und zähle, wie oft sie sich bei einer vollen Drehung mit sich selbst deckt. Kleinster Drehwinkel = 360° : diese Anzahl (z.B. Quadrat: 360° : 4 = 90°)."),
-    ex("1b-doppelspieg", "Verkettete Spiegelung", generateDoubleReflectionMC, "Spiegle zuerst jeden Eckpunkt der Figur an Achse 1, und spiegle das Ergebnis danach nochmals an Achse 2. Beide Schritte müssen ausgeführt werden – nicht nur einer davon. Stehen die Achsen senkrecht aufeinander, ergibt das zusammen eine Punktspiegelung am Schnittpunkt der Achsen.")
+    ex("1b-1", "Kleinsten Drehwinkel bestimmen", generateRotSymmetry, "Drehe die Figur gedanklich um ihren Mittelpunkt und zähle, wie oft sie sich bei einer vollen Drehung mit sich selbst deckt. Kleinster Drehwinkel = 360° : diese Anzahl (z.B. Quadrat: 360° : 4 = 90°).")
   ]),
   chapter("1c", "Die Achsenspiegelung", [
-    ex("1c-x", "Spiegelung an der x-Achse", generateAxisReflectionX, "An der x-Achse bleibt x gleich, y wechselt das Vorzeichen."),
-    ex("1c-y", "Spiegelung an der y-Achse", generateAxisReflectionY, "An der y-Achse bleibt y gleich, x wechselt das Vorzeichen."),
     ex("1c-bildpunkt", "Bildpunkt erkennen", generateMirrorImagePointMC, "Der Bildpunkt P' liegt auf der Senkrechten zur Spiegelachse durch P, und zwar auf der gegenüberliegenden Seite im gleichen Abstand zur Achse wie P."),
     ex("1c-bildpunkt-tippen", "Bildpunkt einzeichnen", generateImagePointHotspot, "Bei einer Spiegelung: Der Bildpunkt liegt senkrecht zur Achse auf der anderen Seite, im gleichen Abstand. Bei einer Punktspiegelung an Z: Z ist der Mittelpunkt zwischen dem Punkt und seinem Bildpunkt."),
     ex("1c-konstruktion", "Konstruktionen: Mittelsenkrechte, Winkelhalbierende, Mittelparallele", generateConstructionMixedTask, "Mittelsenkrechte: zwei Kreisbögen mit gleichem Radius (grösser als die halbe Streckenlänge) um A und B schneiden sich in zwei Punkten - diese legen zusammen die Mittelsenkrechte fest. Winkelhalbierende: ein Bogen um den Scheitelpunkt schneidet beide Schenkel, von diesen zwei Punkten aus zwei gleich grosse Bögen schneiden sich auf der Winkelhalbierenden. Mittelparallele zu zwei parallelen Geraden: Sie ist parallel zu beiden und von beiden gleich weit entfernt, geht also durch die Mitte einer senkrechten Verbindungsstrecke. Diese Konstruktionen werden auch gebraucht, um Spiegelachsen zu konstruieren.")
   ]),
   chapter("1d", "Die Punktspiegelung", [
-    ex("1d-1", "Punktspiegelung am Nullpunkt", generatePointReflection, "Bei der Punktspiegelung am Nullpunkt wechseln beide Koordinaten das Vorzeichen."),
     ex("1d-spiegelzentrum", "Spiegelzentrum finden", generatePointReflectionCenterHotspot, "Das Zentrum einer Punktspiegelung liegt immer genau in der Mitte zwischen einem Punkt und seinem Bildpunkt."),
+    ex("1b-doppelspieg", "Verkettete Spiegelung", generateDoubleReflectionMC, "Spiegle zuerst jeden Eckpunkt der Figur an Achse 1, und spiegle das Ergebnis danach nochmals an Achse 2. Beide Schritte müssen ausgeführt werden – nicht nur einer davon. Stehen die Achsen senkrecht aufeinander, ergibt das zusammen eine Punktspiegelung am Schnittpunkt der Achsen."),
     ex("1d-typ", "Abbildungstyp erkennen", generateTransformationTypeMC, "Achsenspiegelung: die Figur ist seitenverkehrt (Umlaufsinn umgekehrt). Punktspiegelung: die Figur steht auf dem Kopf (um 180° gedreht), ist aber nicht seitenverkehrt. Verschiebung: gleiche Ausrichtung, nur an anderer Stelle. Drehung: um 90° oder 270° gedreht, aber nicht spiegelverkehrt."),
     ex("1d-eigen", "Eigenschaften von Kongruenzabbildungen", generateTransformTruth, "Bei allen vier Kongruenzabbildungen (Achsenspiegelung, Punktspiegelung, Verschiebung, Drehung) bleiben Streckenlängen und Winkel erhalten – nur die Lage und manchmal die Orientierung ändern sich."),
     ex("1d-kongruent", "Kongruent oder nicht?", generateTriangleCongruentTruth, "Zwei Dreiecke sind kongruent, wenn sie in allen Seitenlängen und Winkeln übereinstimmen (z.B. in zwei Seiten und dem eingeschlossenen Winkel). Vergleiche die angegebenen Masse beider Dreiecke genau.")
   ]),
   chapter("2a", "Potenzen/Regeln und Gesetze", [
     ex("2a-berechnen", "Potenz berechnen", generatePowerCalcLimited, "aⁿ ist ein Produkt mit n gleichen Faktoren a: 2⁵ = 2 · 2 · 2 · 2 · 2 = 32. Die Basis (2) ist der Faktor, die Hochzahl (5) sagt, wie oft er vorkommt. Achtung: 2⁵ ist nicht 2 · 5."),
-    ex("2a-gesetz", "Potenzgesetz: Multiplikation", generatePowerRule, "Zähle die gleichen Faktoren: 2³ · 2⁴ = (2 · 2 · 2) · (2 · 2 · 2 · 2) = 2⁷. Bei gleicher Basis werden die Hochzahlen (Exponenten) also addiert."),
     ex("2a-reihenfolge", "Punkt vor Strich", generateOrderOfOperations, "Punkt-Rechnungen (· und :) werden vor Strich-Rechnungen (+ und −) ausgeführt. Bei Klammern: zuerst die Klammer ausrechnen."),
     ex("2a-als-potenz", "Produkt als Potenz notieren", generateProductAsPowerMC, "Zähle, wie oft der gleiche Faktor vorkommt: Der Faktor ist die Basis, die Anzahl die Hochzahl. 2 · 2 · 2 · 2 · 2 = 2⁵."),
     ex("2a-vergleich", "Grösser, kleiner oder gleich?", generatePowerCompareMC, "Rechne beide Seiten aus. Achtung: 4³ = 4 · 4 · 4 = 64, nicht 4 · 3 = 12."),
@@ -7425,6 +7432,9 @@ const JAHR1_CHAPTERS = [
     ex("6b-read", "Punkte ablesen", generateCoordinateRead, "Die erste Zahl (x) ist der Wert auf der waagrechten Achse, die zweite (y) auf der senkrechten Achse."),
     ex("6b-offset", "Punkt verschieben", generateCoordinateOffset, "Lies zuerst die Koordinaten von P ab, dann rechne die Verschiebung auf x und y separat dazu bzw. davon ab."),
     ex("6b-quad", "Quadranten bestimmen", generateQuadrant, "Der 1. Quadrant liegt oben rechts. Dann geht es im Gegenuhrzeigersinn weiter: 2. oben links, 3. unten links, 4. unten rechts."),
+    ex("1c-x", "Spiegelung an der x-Achse", generateAxisReflectionX, "An der x-Achse bleibt x gleich, y wechselt das Vorzeichen."),
+    ex("1c-y", "Spiegelung an der y-Achse", generateAxisReflectionY, "An der y-Achse bleibt y gleich, x wechselt das Vorzeichen."),
+    ex("1d-1", "Punktspiegelung am Nullpunkt", generatePointReflection, "Bei der Punktspiegelung am Nullpunkt wechseln beide Koordinaten das Vorzeichen."),
     ex("6b-massstab", "Massstabsberechnungen", generateScale, "Karte → Wirklichkeit: Kartenlänge mal Massstabszahl. Wirklichkeit → Karte: durch die Massstabszahl. Rechne beides in cm: 1 km = 100'000 cm.")
   ]),
   chapter("6c", "Grundoperationen", [
@@ -7609,10 +7619,7 @@ const JAHR2_CHAPTERS = [
   chapter("8", "Zylinder", [
     ex("m2-8-vol", "Volumen Zylinder", generateCylinderVolume, "Grundfläche mal Höhe: V = π · r² · h. Ist der Durchmesser gegeben, zuerst halbieren.", true),
     ex("m2-8-surf", "Oberflächeninhalt Zylinder", generateCylinderSurface, "Zwei Kreise und der Mantel (ein Rechteck, so lang wie der Kreisumfang): S = 2 · π · r² + 2 · π · r · h.", true),
-    ex("m2-8-fehlend", "Fehlende Grösse beim Zylinder", generateCylinderMissing, "Löse V = π · r² · h nach der gesuchten Grösse auf: r = √(V : (π · h)), bzw. h = V : (π · r²).", true),
-    ex("m2-8-kegel", "Kegelvolumen", generateConeVolume, "Ein Kegel ist ein Drittel des Zylinders mit gleicher Grundfläche und Höhe: V = π · r² · h : 3.", true),
-    ex("m2-8-kugel-vol", "Kugelvolumen", generateSphereVolume, "V = 4 · π · r³ : 3. Rechne zuerst r · r · r.", true),
-    ex("m2-8-kugel-surf", "Kugeloberfläche", generateSphereSurface, "S = 4 · π · r²: so gross wie vier Kreise mit dem gleichen Radius.", true)
+    ex("m2-8-fehlend", "Fehlende Grösse beim Zylinder", generateCylinderMissing, "Löse V = π · r² · h nach der gesuchten Grösse auf: r = √(V : (π · h)), bzw. h = V : (π · r²).", true)
   ]),
   chapter("9a", "Weg – Zeit – Geschwindigkeit", [
     ex("m2-9a-v", "Geschwindigkeit berechnen", generateSpeed, "Geschwindigkeit = Strecke : Zeit."),
@@ -7652,6 +7659,7 @@ const JAHR3_CHAPTERS = [
   ]),
   chapter("3a", "Potenzen und Wurzeln", [
     ex("m3-3a-sci", "Wissenschaftliche Schreibweise", generateScientificNotation, "Verschiebe das Komma so, dass vor dem Komma genau eine Ziffer (1–9) steht. Die Anzahl verschobener Stellen ist der Exponent von 10 (nach rechts verschoben = negativ, nach links = positiv)."),
+    ex("2a-gesetz", "Potenzgesetz: Multiplikation", generatePowerRule, "Zähle die gleichen Faktoren: 2³ · 2⁴ = (2 · 2 · 2) · (2 · 2 · 2 · 2) = 2⁷. Bei gleicher Basis werden die Hochzahlen (Exponenten) also addiert."),
     ex("m3-3a-negexp", "Potenzen mit negativen Exponenten", generateNegativeExponent, "a⁻ⁿ = 1/aⁿ. Rechne aⁿ aus, das Ergebnis kommt in den Nenner, im Zähler steht 1."),
     ex("m3-3a-negexp-mc", "Regel für negative Exponenten", generateNegExponentRuleMC, "a⁻ⁿ = 1/aⁿ. Der negative Exponent wird positiv, indem man in den Nenner eines Bruchs wechselt."),
     ex("m3-3a-kubik", "Dritte Potenz und dritte Wurzel", generateCubeRoot, "Würfel: V = a³, also a = ∛V. Suche die Zahl, die dreimal mit sich selbst multipliziert das Volumen ergibt.")
@@ -7824,6 +7832,7 @@ document.getElementById("mixedTopicStartBtn").addEventListener("click", () => {
   if (mixedModalOnConfirm) mixedModalOnConfirm(checked);
 });
 function findExerciseById(id) {
+  id = EX_ID_ERSATZ[id] || id;
   const allChapters = [...BASISWISSEN_CHAPTERS, ...JAHR1_CHAPTERS, ...JAHR2_CHAPTERS, ...JAHR3_CHAPTERS];
   for (const chapter of allChapters) {
     const ex = chapter.exercises.find(e => e.id === id);
@@ -7839,6 +7848,7 @@ function findExerciseById(id) {
 // wird für die Themenauswahl im Klassenduell-Übungsmodus gebraucht, da deren Pool
 // auch mehrere Kapitel überspannen kann (Kategorie-gemischt).
 function findRawExerciseById(id) {
+  id = EX_ID_ERSATZ[id] || id;
   const allChapters = [...BASISWISSEN_CHAPTERS, ...JAHR1_CHAPTERS, ...JAHR2_CHAPTERS, ...JAHR3_CHAPTERS];
   for (const chapter of allChapters) {
     const ex = chapter.exercises.find(e => e.id === id);
@@ -12834,7 +12844,8 @@ const GL = (function () {
    Eine ID → die Übung selbst; mehrere IDs → gemischt aus genau diesen Aufgabentypen. ---- */
 (function uebungAusLink() {
   let ids;
-  try { ids = (new URLSearchParams(location.search).get("uebung") || "").split(",").map(s => s.trim()).filter(Boolean); } catch (e) { return; }
+  try { ids = (new URLSearchParams(location.search).get("uebung") || "").split(",").map(s => s.trim()).filter(Boolean).map(id => EX_ID_ERSATZ[id] || id); } catch (e) { return; }
+  ids = [...new Set(ids)];
   if (!ids.length) return;
   const treffer = ids.map(id => SEARCH_INDEX.find(m => m.ex.id === id)).filter(Boolean);
   history.replaceState(null, "", location.pathname);   // Neuladen startet wieder normal

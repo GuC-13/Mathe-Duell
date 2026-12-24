@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.2</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.3</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3216,7 +3216,7 @@ function generatePercentBase() { const satz = rnd(5, 80); const grund = rnd(20, 
 function generatePercentRate() { const grund = rnd(20, 300); const satzZiel = rnd(5, 90); const wert = Math.round(grund * satzZiel / 100); return { visual: null, prompt: `Wie viel Prozent ist ${wert} von ${grund}? (nur Zahl, ohne %)`, answerType: "number", correct: Math.round((wert / grund) * 100 * 100) / 100, solution: `${wert} : ${grund} = ${Math.round(wert / grund * 10000) / 10000}\n· 100 = ${Math.round((wert / grund) * 100 * 100) / 100} %` }; }
 
 function generateRectArea() { const l = rnd(3, 20), b = rnd(3, 20); return { visual: null, prompt: `Berechne die Fläche eines Rechtecks mit Länge ${l} cm und Breite ${b} cm (in cm²).`, answerType: "number", correct: l * b, solution: `A = Länge · Breite = ${l} · ${b} = ${l * b} cm²` }; }
-function generateTriArea() { const g = rnd(4, 20), h = rnd(2, 16); return { visual: null, prompt: `Berechne die Fläche eines Dreiecks mit Grundseite ${g} cm und Höhe ${h} cm (in cm²).`, answerType: "number", correct: Math.round(g * h / 2 * 100) / 100, solution: `A = g · h : 2 = ${g} · ${h} : 2 = ${g * h} : 2 = ${Math.round(g * h / 2 * 100) / 100} cm²` }; }
+function generateTriArea() { const g = rnd(4, 20), h = rnd(2, 16); return { visual: null, prompt: `Berechne den Flächeninhalt eines Dreiecks mit Grundseite ${g} cm und Höhe ${h} cm (in cm²).`, answerType: "number", correct: Math.round(g * h / 2 * 100) / 100, solution: `A = g · h : 2 = ${g} · ${h} : 2 = ${g * h} : 2 = ${Math.round(g * h / 2 * 100) / 100} cm²` }; }
 function generateBoxVolume() { const l = rnd(2, 12), b = rnd(2, 12), h = rnd(2, 12); return { visual: null, prompt: `Berechne das Volumen eines Quaders mit den Kanten ${l} cm, ${b} cm und ${h} cm (in cm³).`, answerType: "number", correct: l * b * h, solution: `V = ${l} · ${b} · ${h} = ${l * b * h} cm³` }; }
 
 const NGON_NAMES = { 3: "drei", 4: "vier", 5: "fünf", 6: "sechs", 7: "sieben", 8: "acht", 9: "neun", 10: "zehn", 11: "elf", 12: "zwölf" };
@@ -3317,39 +3317,93 @@ function generateNegOpAddSub() {
   return { visual: null, prompt: `${nm(a)} ${plus ? "+" : "−"} (${nm(b)}) =`, answerType: "number", correct: r, solution: `${plus ? "Eine negative Zahl addieren = ihre Gegenzahl subtrahieren" : "Eine negative Zahl subtrahieren = ihre Gegenzahl addieren"}:\n${nm(a)} ${plus ? "−" : "+"} ${-b} = ${nm(r)}` };
 }
 
-function generateRectPerimeter() { const l = rnd(3, 25), b = rnd(3, 25); return { visual: null, prompt: `Berechne den Umfang eines Rechtecks mit Länge ${l} cm und Breite ${b} cm.`, answerType: "number", correct: 2 * (l + b), solution: `U = 2 · (${l} + ${b}) = 2 · ${l + b} = ${2 * (l + b)} cm` }; }
-function generateRectArea7a() { const l = rnd(3, 25), b = rnd(3, 25); return { visual: null, prompt: `Berechne die Fläche eines Rechtecks mit Länge ${l} cm und Breite ${b} cm (in cm²).`, answerType: "number", correct: l * b, solution: `A = Länge · Breite = ${l} · ${b} = ${l * b} cm²` }; }
+function generateRectPerimeter() { const l = rnd(3, 25), b = rnd(3, 25); return { visual: null, prompt: `Berechne den Umfang eines Rechtecks mit Länge ${l} cm und Breite ${b} cm (in cm).`, answerType: "number", correct: 2 * (l + b), solution: `U = 2 · (${l} + ${b}) = 2 · ${l + b} = ${2 * (l + b)} cm` }; }
+function generateRectArea7a() { const l = rnd(3, 25), b = rnd(3, 25); return { visual: null, prompt: `Berechne den Flächeninhalt eines Rechtecks mit Länge ${l} cm und Breite ${b} cm (in cm²).`, answerType: "number", correct: l * b, solution: `A = Länge · Breite = ${l} · ${b} = ${l * b} cm²` }; }
+// L-Figur: Rechteck L × B, oben rechts fehlt ein Stück a × b
+function lShapeSVG(L, B, a, b) {
+  const k = Math.min(170 / L, 118 / B), w = L * k, h = B * k, x0 = (240 - w) / 2, y0 = (172 - h) / 2;
+  const xi = x0 + w - a * k, yi = y0 + b * k, x1 = x0 + w, y1 = y0 + h;
+  const t = (x, y, s, anchor = "middle") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="11" font-weight="700" text-anchor="${anchor}" fill="#1e293b">${s} cm</text>`;
+  return `<svg viewBox="0 0 240 180" class="mt-shape"><rect x="${xi.toFixed(1)}" y="${y0.toFixed(1)}" width="${(a * k).toFixed(1)}" height="${(b * k).toFixed(1)}" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>
+    <polygon points="${[[x0, y0], [xi, y0], [xi, yi], [x1, yi], [x1, y1], [x0, y1]].map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+    ${t((x0 + x1) / 2, y1 + 14, L)}${t(x0 - 4, (y0 + y1) / 2 + 4, B, "end")}${t((xi + x1) / 2, y0 - 5, a)}${t(x1 + 4, (y0 + yi) / 2 + 4, b, "start")}</svg>`;
+}
 
+// Anzahl, die JEDES Viereck dieser Art mindestens hat (Sonderformen haben mehr: jedes Quadrat ist auch ein Rechteck)
 const QUAD_FACTS = [
-  { name: "Quadrat", rightAngles: 4, parallelPairs: 2, equalSidePairs: 2, symmetryAxes: 4 },
-  { name: "Rechteck", rightAngles: 4, parallelPairs: 2, equalSidePairs: 2, symmetryAxes: 2 },
-  { name: "Parallelenviereck", rightAngles: 0, parallelPairs: 2, equalSidePairs: 2, symmetryAxes: 0 },
-  { name: "Rhombus", rightAngles: 0, parallelPairs: 2, equalSidePairs: 2, symmetryAxes: 2 },
-  { name: "Trapez", rightAngles: 0, parallelPairs: 1, equalSidePairs: 0, symmetryAxes: 0 },
-  { name: "Drachen", rightAngles: 0, parallelPairs: 0, equalSidePairs: 0, symmetryAxes: 1 },
-  { name: "allgemeines Viereck", rightAngles: 0, parallelPairs: 0, equalSidePairs: 0, symmetryAxes: 0 }
+  { name: "Quadrat", jed: "jedes", rightAngles: 4, parallelPairs: 2, equalSidePairs: 2, equalAnglePairs: 2, symmetryAxes: 4 },
+  { name: "Rechteck", jed: "jedes", rightAngles: 4, parallelPairs: 2, equalSidePairs: 2, equalAnglePairs: 2, symmetryAxes: 2 },
+  { name: "Parallelenviereck", jed: "jedes", rightAngles: 0, parallelPairs: 2, equalSidePairs: 2, equalAnglePairs: 2, symmetryAxes: 0 },
+  { name: "Rhombus", jed: "jeder", rightAngles: 0, parallelPairs: 2, equalSidePairs: 2, equalAnglePairs: 2, symmetryAxes: 2 },
+  { name: "Trapez", jed: "jedes", rightAngles: 0, parallelPairs: 1, equalSidePairs: 0, equalAnglePairs: 0, symmetryAxes: 0 },
+  { name: "Drachen", jed: "jeder", rightAngles: 0, parallelPairs: 0, equalSidePairs: 0, equalAnglePairs: 1, symmetryAxes: 1 }
 ];
 const QUAD_PROPERTY_TYPES = [
   { key: "rightAngles", label: "rechte Winkel" },
   { key: "parallelPairs", label: "Paare paralleler Seiten" },
   { key: "equalSidePairs", label: "Paare gegenüberliegender, gleich langer Seiten" },
+  { key: "equalAnglePairs", label: "Paare gegenüberliegender, gleich grosser Winkel" },
   { key: "symmetryAxes", label: "Symmetrieachsen" }
 ];
 function generateQuadProperty() {
-  const q = QUAD_FACTS[rnd(0, QUAD_FACTS.length - 1)];
-  const p = QUAD_PROPERTY_TYPES[rnd(0, QUAD_PROPERTY_TYPES.length - 1)];
-  return { visual: null, prompt: `Wie viele ${p.label} hat ein ${q.name} (im Allgemeinen)?`, answerType: "number", correct: q[p.key] };
+  const q = pickOne(QUAD_FACTS), p = pickOne(QUAD_PROPERTY_TYPES), n = q[p.key];
+  const why = {
+    rightAngles: n ? "Alle vier Winkel sind 90° gross." : `Man kann ${q.jed === "jeder" ? "einen" : "ein"} ${q.name} ohne rechten Winkel zeichnen.`,
+    parallelPairs: n === 2 ? "Je zwei gegenüberliegende Seiten sind parallel." : n === 1 ? "Beim Trapez sind zwei gegenüberliegende Seiten parallel, die anderen beiden müssen es nicht sein." : "Beim Drachen muss keine Seite zu einer anderen parallel sein.",
+    equalSidePairs: n ? "Gegenüberliegende Seiten sind gleich lang." : q.name === "Drachen" ? "Beim Drachen liegen die gleich langen Seiten nebeneinander, nicht gegenüber." : "Beim Trapez können alle vier Seiten verschieden lang sein.",
+    equalAnglePairs: n === 2 ? "Gegenüberliegende Winkel sind gleich gross." : n === 1 ? "Beim Drachen sind die beiden Winkel links und rechts der Symmetrieachse gleich gross, die anderen beiden meist nicht." : "Beim Trapez können alle vier Winkel verschieden gross sein.",
+    symmetryAxes: { Quadrat: "2 Diagonalen und 2 Mittellinien", Rechteck: "2 Mittellinien (die Diagonalen sind keine Symmetrieachsen)", Rhombus: "die 2 Diagonalen", Drachen: "nur eine Diagonale", Parallelenviereck: "Das Parallelenviereck ist punktsymmetrisch, aber nicht achsensymmetrisch.", Trapez: "Nur das gleichschenklige Trapez hat eine Symmetrieachse." }[q.name]
+  }[p.key];
+  return { visual: null, prompt: `Wie viele ${p.label} hat ${q.jed} ${q.name} mindestens?`, answerType: "number", correct: n, solution: `${why}\n→ ${n}` };
 }
+// Eigenschaften, die eine Vierecksform immer hat (Tabelle im Skript M1 K7)
+const QUAD_ALWAYS = [
+  { text: "sind alle vier Seiten gleich lang", ok: ["Rhombus", "Quadrat"] },
+  { text: "sind gegenüberliegende Seiten gleich lang", ok: ["Parallelenviereck", "Rhombus", "Rechteck", "Quadrat"] },
+  { text: "bilden je zwei gleich lange Seiten eine Ecke", ok: ["Drachen", "Rhombus", "Quadrat"] },
+  { text: "sind alle vier Winkel gleich gross", ok: ["Rechteck", "Quadrat"] },
+  { text: "sind gegenüberliegende Winkel gleich gross", ok: ["Parallelenviereck", "Rhombus", "Rechteck", "Quadrat"] },
+  { text: "sind mindestens zwei Seiten parallel", ok: ["Trapez", "Parallelenviereck", "Rhombus", "Rechteck", "Quadrat"] },
+  { text: "sind je zwei gegenüberliegende Seiten parallel", ok: ["Parallelenviereck", "Rhombus", "Rechteck", "Quadrat"] },
+  { text: "sind die Diagonalen gleich lang", ok: ["Rechteck", "Quadrat"] },
+  { text: "halbieren sich die Diagonalen gegenseitig", ok: ["Parallelenviereck", "Rhombus", "Rechteck", "Quadrat"] },
+  { text: "stehen die Diagonalen senkrecht aufeinander", ok: ["Drachen", "Rhombus", "Quadrat"] },
+  { text: "beträgt die Winkelsumme 360°", ok: ["Trapez", "Drachen", "Parallelenviereck", "Rhombus", "Rechteck", "Quadrat"] }
+];
+const QUAD_IS_A = [
+  ["Quadrat", "Rechteck", 1, "Ein Quadrat hat vier rechte Winkel wie jedes Rechteck."],
+  ["Rechteck", "Quadrat", 0, "Beim Rechteck müssen nicht alle vier Seiten gleich lang sein."],
+  ["Quadrat", "Rhombus", 1, "Ein Quadrat hat vier gleich lange Seiten wie jeder Rhombus."],
+  ["Rhombus", "Quadrat", 0, "Ein Rhombus muss keine rechten Winkel haben."],
+  ["Rhombus", "Parallelenviereck", 1, "Im Rhombus sind gegenüberliegende Seiten parallel."],
+  ["Parallelenviereck", "Rhombus", 0, "Beim Parallelenviereck müssen nicht alle vier Seiten gleich lang sein."],
+  ["Rechteck", "Parallelenviereck", 1, "Im Rechteck sind gegenüberliegende Seiten parallel."],
+  ["Parallelenviereck", "Rechteck", 0, "Ein Parallelenviereck muss keine rechten Winkel haben."],
+  ["Parallelenviereck", "Trapez", 1, "Das Trapez braucht zwei parallele Seiten. Das Parallelenviereck hat sogar zwei solche Paare."],
+  ["Trapez", "Parallelenviereck", 0, "Beim Trapez muss nur ein Paar gegenüberliegender Seiten parallel sein."],
+  ["Quadrat", "Drachen", 1, "Im Quadrat bilden je zwei gleich lange Seiten eine Ecke wie beim Drachen."],
+  ["Drachen", "Rhombus", 0, "Beim Drachen können zwei Seiten kürzer sein als die anderen beiden."]
+];
 
 function generateTriangleAngleSum() { const a = rnd(20, 120), b = rnd(20, 150 - a > 20 ? 150 - a : 20); const c = 180 - a - b; return { visual: null, prompt: `In einem Dreieck sind zwei Winkel ${a}° und ${b}° gross. Wie gross ist der dritte Winkel?`, answerType: "number", correct: c, solution: `Winkelsumme im Dreieck: 180°\n180° − ${a}° − ${b}° = ${c}°` }; }
 function generateQuadAngleSum() { let a, b, c, d; do { a = rnd(40, 140); b = rnd(40, 140); c = rnd(40, 140); d = 360 - a - b - c; } while (d < 20 || d > 160); return { visual: null, prompt: `In einem Viereck sind drei Winkel ${a}°, ${b}° und ${c}° gross. Wie gross ist der vierte Winkel?`, answerType: "number", correct: d, solution: `Winkelsumme im Viereck: 360°\n360° − ${a}° − ${b}° − ${c}° = ${d}°` }; }
 
 function generateSimplifyTerms() {
-  const a = rnd(2, 15), b = rnd(2, 15);
-  if (Math.random() < 0.5) return { visual: null, prompt: `Fasse zusammen: ${a}x + ${b}x =`, answerType: "term", correct: `${a + b}x`, solution: `${a} + ${b} = ${a + b} → ${a + b}x` };
-  let big = Math.max(a, b), small = Math.min(a, b);
-  if (big === small) big++;
-  return { visual: null, prompt: `Fasse zusammen: ${big}x − ${small}x =`, answerType: "term", correct: `${big - small}x`, solution: `${big} − ${small} = ${big - small} → ${big - small}x` };
+  const kind = rnd(0, 3), T = k => `${cx(k)}x`;
+  const out = k => k === 0 ? "0" : `${k === 1 ? "" : k === -1 ? "-" : k}x`;
+  const done = (left, k, sol) => ({ visual: null, prompt: `Fasse zusammen: ${left} =`, answerType: "term", correct: out(k), solution: `${sol}\n→ ${k === 0 ? "0" : T(k)}${Math.abs(k) === 1 ? "   (den Faktor 1 schreibt man nicht)" : ""}` });
+  for (;;) {
+    if (kind === 0) { const a = rnd(1, 15), b = rnd(1, 15); return done(`${T(a)} + ${T(b)}`, a + b, `${a} + ${b} = ${a + b}`); }
+    if (kind === 1) { const a = rnd(1, 15), b = rnd(1, 15); if (a === b) continue; return done(`${T(a)} − ${T(b)}`, a - b, `${a} − ${b} = ${nm(a - b)}`); }
+    if (kind === 2) {
+      const a = rnd(1, 12), b = rndNonZero(-9, 9), c = rndNonZero(-9, 9), k = a + b + c;
+      if (k === 0) continue;
+      const t = v => `${v < 0 ? "−" : "+"} ${T(Math.abs(v))}`;
+      return done(`${T(a)} ${t(b)} ${t(c)}`, k, `${a} ${sg(b)} ${sg(c)} = ${nm(k)}`);
+    }
+    const p = rnd(2, 7), q = rnd(2, 6), r = rnd(1, 9);
+    return done(`${p} · ${q}x + ${T(r)}`, p * q + r, `Punkt vor Strich: ${p} · ${q}x = ${p * q}x\n${p * q} + ${r} = ${p * q + r}`);
+  }
 }
 // Lösungswege: lineare Gleichung ax + b = c, Bruch-Addition/-Subtraktion
 function linEqSolution(a, b, c, x) {
@@ -3365,10 +3419,9 @@ function fracAddSubSolution(A, B, add) {
   return s;
 }
 function generateLinearEquation() {
-  const a = rnd(2, 9), x = rnd(-10, 10), b = rnd(-20, 20);
+  const a = rnd(2, 9), x = rnd(-10, 10), b = rndNonZero(-20, 20);
   const c = a * x + b;
-  const sign = b >= 0 ? "+" : "−";
-  return { visual: null, prompt: `Löse die Gleichung: ${a}x ${sign} ${Math.abs(b)} = ${c}. Wie gross ist x?`, answerType: "number", correct: x, solution: linEqSolution(a, b, c, x) };
+  return { visual: null, prompt: `Löse die Gleichung: ${a}x ${sg(b)} = ${nm(c)}\nx = ?`, answerType: "number", correct: x, solution: `${linEqSolution(a, b, c, x)}\nProbe: ${a} · ${kl(x)} ${sg(b)} = ${nm(c)}` };
 }
 
 /* ---- Vierecke & Dreiecke im Würfel (Jahr 1, Kapitel 9a) ---- */
@@ -3393,40 +3446,62 @@ function cubeShapeSVG(vertices, color) {
   vertices.forEach(k => { const p = CUBE_V[k]; s += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#1e293b"/>`; });
   return `<svg viewBox="0 0 240 246" class="mt-shape">${s}</svg>`;
 }
-const CUBE_SHAPES = [
-  { vertices: ["E", "F", "H", "G"], name: "Quadrat", sides: 4, rightAngles: 4, equalSides: true, color: "#2563eb" },
-  { vertices: ["A", "B", "F"], name: "rechtwinklig-gleichschenkliges Dreieck", sides: 3, rightAngles: 1, equalSides: false, color: "#16a34a" },
-  { vertices: ["B", "C", "E"], name: "gleichseitiges Dreieck", sides: 3, rightAngles: 0, equalSides: true, color: "#f59e0b" },
-  { vertices: ["A", "B", "H", "G"], name: "Rechteck", sides: 4, rightAngles: 4, equalSides: false, color: "#db2777" },
-  { vertices: ["B", "C", "F"], name: "rechtwinklig-ungleichschenkliges Dreieck", sides: 3, rightAngles: 1, equalSides: false, color: "#0891b2" },
-  { vertices: ["B", "D", "E"], name: "rechtwinklig-ungleichschenkliges Dreieck", sides: 3, rightAngles: 1, equalSides: false, color: "#7c3aed" }
-];
-const CUBE_SHAPE_NAMES = ["Quadrat", "Rechteck", "gleichseitiges Dreieck", "rechtwinklig-gleichschenkliges Dreieck", "rechtwinklig-ungleichschenkliges Dreieck"];
-function pickCubeShape() { return CUBE_SHAPES[rnd(0, CUBE_SHAPES.length - 1)]; }
+// Alle Drei- und Vierecke aus Würfelecken (Form aus den Seitenlängen berechnet), ohne solche, die in der Zeichnung zu schmal werden
+const CUBE_SHAPES = (() => {
+  const P = { A: [0, 0, 0], B: [1, 0, 0], C: [0, 1, 0], D: [1, 1, 0], E: [0, 0, 1], F: [1, 0, 1], G: [0, 1, 1], H: [1, 1, 1] };
+  const d2 = (p, q) => P[p].reduce((s, v, i) => s + (v - P[q][i]) ** 2, 0); // 1 = Kante, 2 = Flächendiagonale, 3 = Raumdiagonale
+  const area = v => Math.abs(v.reduce((s, k, i) => { const n = CUBE_V[v[(i + 1) % v.length]], p = CUBE_V[k]; return s + p.x * n.y - n.x * p.y; }, 0)) / 2;
+  const keys = Object.keys(P), colors = ["#2563eb", "#16a34a", "#f59e0b", "#db2777", "#0891b2", "#7c3aed"], list = [];
+  for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) for (let k = j + 1; k < 8; k++) {
+    const v = [keys[i], keys[j], keys[k]], s = [d2(v[0], v[1]), d2(v[1], v[2]), d2(v[2], v[0])].sort();
+    if (area(v) < 700) continue;
+    list.push(s[0] === s[2] ? { vertices: v, name: "gleichseitiges Dreieck", sides: 3, rightAngles: 0, equalSides: true, lengths: s }
+      : { vertices: v, name: s[0] === s[1] ? "rechtwinkliges gleichschenkliges Dreieck" : "rechtwinkliges ungleichseitiges Dreieck", sides: 3, rightAngles: 1, equalSides: false, lengths: s });
+  }
+  const quads = ["ABDC", "EFHG", "ABFE", "CDHG", "ACGE", "BDHF", "ABHG", "CDFE", "ACHF", "BDGE", "ADHE", "BCGF"];
+  for (const q of quads) {
+    const v = [...q], s = [d2(v[0], v[1]), d2(v[1], v[2])].sort();
+    if (area(v) < 700) continue;
+    const eq = s[0] === s[1];
+    for (let n = 0; n < 3; n++) list.push({ vertices: v, name: eq ? "Quadrat" : "Rechteck", sides: 4, rightAngles: 4, equalSides: eq, lengths: s });
+  }
+  return list.map((o, i) => ({ ...o, color: colors[i % colors.length] }));
+})();
+const CUBE_SHAPE_NAMES = ["Quadrat", "Rechteck", "gleichseitiges Dreieck", "rechtwinkliges gleichschenkliges Dreieck", "rechtwinkliges ungleichseitiges Dreieck"];
+function pickCubeShape() { const n = pickOne(CUBE_SHAPE_NAMES); return pickOne(CUBE_SHAPES.filter(s => s.name === n)); }
 // qType: 0 = Form, 1 = Ecken, 2 = rechte Winkel, 3 = Seitenlängen; ohne Angabe zufällig.
 function generateCubeShapeProperty(qTypeArg) {
   const shp = pickCubeShape();
   const qType = qTypeArg == null ? rnd(0, 3) : qTypeArg;
+  const visual = cubeShapeSVG(shp.vertices, shp.color);
+  const LEN = { 1: "Würfelkante", 2: "Flächendiagonale", 3: "Raumdiagonale" };
+  const sides = shp.sides === 4
+    ? (shp.equalSides ? "Alle vier Seiten sind Würfelkanten, also gleich lang." : "Zwei Seiten sind Würfelkanten, zwei sind Flächendiagonalen (länger).")
+    : shp.equalSides ? "Alle drei Seiten sind Flächendiagonalen, also gleich lang."
+    : `Die Seiten: ${shp.lengths.map(l => LEN[l]).join(", ")}.`;
+  const right = shp.sides === 4 ? "Kante und Flächendiagonale bzw. Kante und Kante stehen hier senkrecht aufeinander: 4 rechte Winkel."
+    : shp.rightAngles ? "Eine Würfelkante steht senkrecht auf der Fläche, die sie trifft: genau 1 rechter Winkel." : "Im gleichseitigen Dreieck sind alle Winkel 60° gross: kein rechter Winkel.";
   if (qType === 0) {
-    // Es gibt nur 4 Auswahlknöpfe: richtige Form + 3 andere (vorher 5 Namen, der 5. war unsichtbar
-    // - in jeder 5. Aufgabe fehlte so die richtige Antwort)
-    const others = CUBE_SHAPE_NAMES.filter(n => n !== shp.name).sort(() => Math.random() - 0.5).slice(0, 3);
-    const options = [shp.name, ...others].sort(() => Math.random() - 0.5);
-    return { visual: cubeShapeSVG(shp.vertices, shp.color), prompt: `Welche Form hat die markierte Fläche im Würfel?`, answerType: "mc", options, correct: shp.name };
+    // Es gibt nur 4 Auswahlknöpfe: richtige Form + 3 andere
+    const others = shuffleArr(CUBE_SHAPE_NAMES.filter(n => n !== shp.name)).slice(0, 3);
+    return { visual, prompt: `Welche Form hat die markierte Fläche im Würfel?`, answerType: "mc", options: shuffleArr([shp.name, ...others]), correct: shp.name, solution: `${sides}\n${right}\n→ ${shp.name}` };
   }
-  if (qType === 1) return { visual: cubeShapeSVG(shp.vertices, shp.color), prompt: `Wie viele Ecken hat die markierte Fläche im Würfel?`, answerType: "number", correct: shp.sides };
-  if (qType === 2) return { visual: cubeShapeSVG(shp.vertices, shp.color), prompt: `Wie viele rechte Winkel hat die markierte Fläche im Würfel?`, answerType: "number", correct: shp.rightAngles };
-  return { visual: cubeShapeSVG(shp.vertices, shp.color), prompt: `Sind alle Seiten der markierten Fläche gleich lang?`, answerType: "boolean", correct: shp.equalSides ? 1 : 0 };
+  if (qType === 1) return { visual, prompt: `Wie viele Ecken hat die markierte Fläche im Würfel?`, answerType: "number", correct: shp.sides, solution: `Die Fläche hat ${shp.sides} markierte Eckpunkte: ein ${shp.sides === 3 ? "Dreieck" : "Viereck"}.` };
+  if (qType === 2) return { visual, prompt: `Wie viele rechte Winkel hat die markierte Fläche im Würfel?`, answerType: "number", correct: shp.rightAngles, solution: `${right}\nAchtung: In der schrägen Zeichnung sehen rechte Winkel nicht wie 90° aus.` };
+  return { visual, prompt: `Sind alle Seiten der markierten Fläche gleich lang?`, answerType: "boolean", correct: shp.equalSides ? 1 : 0, solution: sides };
 }
 
-function generateCubeVolume() { const a = rnd(2, 25); return { visual: null, prompt: `Berechne das Volumen eines Würfels mit Kantenlänge ${a} cm (in cm³).`, answerType: "number", correct: a * a * a, solution: `V = a · a · a = ${a} · ${a} · ${a} = ${a * a * a} cm³` }; }
+function generateCubeVolume() { const a = rnd(2, 25); return { visual: null, prompt: `Berechne das Volumen eines Würfels mit Kantenlänge ${a} cm (in cm³).`, answerType: "number", correct: a * a * a, solution: `V = a · a · a = ${a} · ${a} · ${a} = ${fmtK3(a * a * a)} cm³` }; }
 function generateCubeSurface() { const a = rnd(2, 25); return { visual: null, prompt: `Berechne den Oberflächeninhalt eines Würfels mit Kantenlänge ${a} cm (in cm²).`, answerType: "number", correct: 6 * a * a, solution: `Eine Fläche: ${a} · ${a} = ${a * a} cm²\n6 Flächen: 6 · ${a * a} = ${6 * a * a} cm²` }; }
 function generateCubeFormulaMC() {
-  const askVolume = Math.random() < 0.5;
-  const correct = askVolume ? "a · a · a" : "6 · a · a";
-  const wrongs = askVolume ? ["6 · a · a", "4 · a", "a · a"] : ["a · a · a", "4 · a · a", "12 · a"];
-  const options = [correct, ...wrongs].sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Welche Formel berechnet ${askVolume ? "das Volumen" : "den Oberflächeninhalt"} eines Würfels mit Kantenlänge a?`, answerType: "mc", options, correct };
+  // Würfel (Kante a) oder Quader (l, b, h), Volumen oder Oberflächeninhalt
+  const [body, what, correct, wrongs, why] = pickOne([
+    ["eines Würfels mit Kantenlänge a", "das Volumen", "a · a · a", ["6 · a · a", "12 · a", "a · a"], "Volumen = Länge · Breite · Höhe, beim Würfel sind alle drei a: a · a · a (= a^3)."],
+    ["eines Würfels mit Kantenlänge a", "den Oberflächeninhalt", "6 · a · a", ["a · a · a", "4 · a · a", "12 · a"], "Der Würfel hat 6 Quadrate mit je a · a: 6 · a · a (= 6 · a^2)."],
+    ["eines Quaders mit Länge l, Breite b und Höhe h", "das Volumen", "l · b · h", ["l + b + h", "2 · (l · b + l · h + b · h)", "4 · (l + b + h)"], "In einer Schicht liegen l · b Einheitswürfel, es sind h Schichten: l · b · h."],
+    ["eines Quaders mit Länge l, Breite b und Höhe h", "den Oberflächeninhalt", "2 · (l · b + l · h + b · h)", ["l · b · h", "l · b + l · h + b · h", "4 · (l + b + h)"], "Drei verschiedene Rechtecke l · b, l · h und b · h, jedes kommt zweimal vor."]
+  ]);
+  return { visual: null, prompt: `Mit welcher Formel berechnet man ${what} ${body}?`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: why };
 }
 
 /* ---- Mathematik 2. Jahr: Generatoren ---- */
@@ -4303,7 +4378,8 @@ function generateParallelogramMissingVertexHotspot() {
     hotspotMode: "point",
     viewBox: "0 0 200 200",
     target: { x: D.x, y: D.y },
-    tolerance: 17
+    tolerance: 17,
+    solution: "AD ist parallel zu BC und gleich lang.\nGehe von A aus gleich weit in die gleiche Richtung wie von B nach C: Dort liegt D."
   };
 }
 
@@ -5052,30 +5128,51 @@ function generateScale() {
 }
 
 const QUAD_CLUES = [
-  { text: "Ein Viereck mit vier rechten Winkeln und paarweise gleich langen, aber nicht allen gleich langen Seiten.", answer: "Rechteck" },
-  { text: "Ein Viereck mit vier gleich langen Seiten und vier rechten Winkeln.", answer: "Quadrat" },
-  { text: "Ein Viereck mit zwei Paaren paralleler Seiten, aber ohne rechte Winkel.", answer: "Parallelenviereck" },
-  { text: "Ein Viereck mit vier gleich langen Seiten, aber ohne rechte Winkel.", answer: "Rhombus" },
-  { text: "Ein Viereck mit genau einem Paar paralleler Seiten.", answer: "Trapez" },
-  { text: "Ein Viereck mit zwei Paaren gleich langer, benachbarter Seiten, dessen Diagonalen senkrecht aufeinander stehen, aber nicht parallel zu den Seiten sind.", answer: "Drachen" }
+  { text: "Vier rechte Winkel, aber nicht alle Seiten sind gleich lang.", answer: "Rechteck" },
+  { text: "Die Diagonalen sind gleich lang und halbieren sich, stehen aber nicht senkrecht aufeinander.", answer: "Rechteck" },
+  { text: "Genau zwei Symmetrieachsen, sie verlaufen durch die Seitenmitten.", answer: "Rechteck" },
+  { text: "Vier gleich lange Seiten und vier rechte Winkel.", answer: "Quadrat" },
+  { text: "Genau vier Symmetrieachsen.", answer: "Quadrat" },
+  { text: "Die Diagonalen sind gleich lang, halbieren sich und stehen senkrecht aufeinander.", answer: "Quadrat" },
+  { text: "Gegenüberliegende Seiten sind parallel. Es gibt keine rechten Winkel, und nicht alle Seiten sind gleich lang.", answer: "Parallelenviereck" },
+  { text: "Punktsymmetrisch, aber ohne Symmetrieachse.", answer: "Parallelenviereck" },
+  { text: "Die Winkel sind der Reihe nach 118°, 62°, 118° und 62°. Die Seiten sind 5 cm, 3 cm, 5 cm und 3 cm lang.", answer: "Parallelenviereck" },
+  { text: "Vier gleich lange Seiten, aber keine rechten Winkel.", answer: "Rhombus" },
+  { text: "Genau zwei Symmetrieachsen, es sind die beiden Diagonalen.", answer: "Rhombus" },
+  { text: "Genau ein Paar gegenüberliegender Seiten ist parallel.", answer: "Trapez" },
+  { text: "Die Winkel sind der Reihe nach 70°, 110°, 95° und 85°.", answer: "Trapez" },
+  { text: "Je zwei gleich lange Seiten bilden eine Ecke, aber nicht alle vier Seiten sind gleich lang.", answer: "Drachen" },
+  { text: "Genau eine Symmetrieachse, sie verläuft durch zwei Ecken.", answer: "Drachen" }
 ];
 function generateQuadFromClueMC() {
-  const c = QUAD_CLUES[rnd(0, QUAD_CLUES.length - 1)];
-  const allNames = ["Rechteck", "Quadrat", "Parallelenviereck", "Rhombus", "Trapez", "Drachen"];
-  const options = [c.answer];
-  while (options.length < 4) { const cand = allNames[rnd(0, allNames.length - 1)]; if (!options.includes(cand)) options.push(cand); }
-  options.sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `${c.text} Um welches Viereck handelt es sich?`, answerType: "mc", options, correct: c.answer };
+  const c = pickOne(QUAD_CLUES);
+  const WHY = {
+    Rechteck: "Rechteck: vier rechte Winkel, gleich lange Diagonalen, 2 Symmetrieachsen (Mittellinien).",
+    Quadrat: "Quadrat: vier rechte Winkel und vier gleich lange Seiten, 4 Symmetrieachsen.",
+    Parallelenviereck: "Parallelenviereck: gegenüberliegende Seiten parallel und gleich lang, punktsymmetrisch, keine Symmetrieachse.",
+    Rhombus: "Rhombus: vier gleich lange Seiten, die Diagonalen stehen senkrecht aufeinander und sind Symmetrieachsen.",
+    Trapez: c.text.includes("°") ? "70° + 110° = 180°, also sind zwei Seiten parallel: ein Trapez." : "Trapez: zwei gegenüberliegende Seiten sind parallel.",
+    Drachen: "Drachen: je zwei gleich lange Seiten bilden eine Ecke, 1 Diagonale ist Symmetrieachse."
+  };
+  const others = shuffleArr(Object.keys(WHY).filter(n => n !== c.answer)).slice(0, 3);
+  return { visual: null, prompt: `Welcher Name passt am genauesten zu diesem Viereck?\n${c.text}`, answerType: "mc", options: shuffleArr([c.answer, ...others]), correct: c.answer, solution: WHY[c.answer] };
 }
-function generateKiteArea() { const e = rnd(4, 30), f = rnd(4, 30); return { visual: null, prompt: `Ein Drachen hat die Diagonalen e = ${e} cm und f = ${f} cm. Berechne den Flächeninhalt (in cm²): A = e · f : 2.`, answerType: "number", correct: Math.round(e * f / 2 * 100) / 100 }; }
+function generateKiteArea() {
+  const e = rnd(4, 30), f = rnd(4, 30), A = e * f / 2;
+  const name = Math.random() < 0.7 ? "Drachen" : "Rhombus";
+  return { visual: null, prompt: `Ein ${name} hat die Diagonalen e = ${e} cm und f = ${f} cm. Berechne den Flächeninhalt (in cm²).`, answerType: "number", correct: A, solution: `Die Diagonalen stehen senkrecht aufeinander. Der ${name} ist halb so gross wie das Rechteck e · f:\nA = ${e} · ${f} : 2 = ${e * f} : 2 = ${A} cm²` };
+}
 function generateQuadPerimeterGeneral() {
-  if (Math.random() < 0.5) { const a = rnd(3, 25); return { visual: null, prompt: `Berechne den Umfang eines Rhombus mit Seitenlänge ${a} cm.`, answerType: "number", correct: 4 * a }; }
-  const a = rnd(3, 25), b = rnd(3, 25);
-  return { visual: null, prompt: `Berechne den Umfang eines Parallelenvierecks mit den Seitenlängen ${a} cm und ${b} cm.`, answerType: "number", correct: 2 * (a + b) };
+  const a = rnd(3, 25), kind = rnd(0, 2);
+  let b; do { b = rnd(3, 25); } while (b === a);
+  if (kind === 0) return { visual: null, prompt: `Berechne den Umfang eines Rhombus mit Seitenlänge ${a} cm (in cm).`, answerType: "number", correct: 4 * a, solution: `Alle vier Seiten sind gleich lang:\nU = 4 · ${a} = ${4 * a} cm` };
+  const [name, why] = kind === 1 ? ["Parallelenvierecks", "Gegenüberliegende Seiten sind gleich lang"] : ["Drachens", "Je zwei gleich lange Seiten bilden eine Ecke"];
+  return { visual: null, prompt: `Berechne den Umfang eines ${name} mit den Seitenlängen ${a} cm und ${b} cm (in cm).`, answerType: "number", correct: 2 * (a + b), solution: `${why}, jede Länge kommt also zweimal vor:\nU = 2 · (${a} + ${b}) = 2 · ${a + b} = ${2 * (a + b)} cm` };
 }
 function generateRegularPolygonAngle() {
-  const n = rnd(3, 12);
-  return { visual: null, prompt: `Wie gross ist ein Innenwinkel eines regelmässigen ${n}-Ecks (${NGON_NAMES[n]}eck)? (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round((180 - 360 / n) * 100) / 100 };
+  const n = rnd(3, 12), sum = (n - 2) * 180, exact = sum % n === 0, w = Math.round(sum / n * 100) / 100;
+  if (Math.random() < 0.3) return { visual: null, prompt: `Wie gross ist die Summe aller Innenwinkel in einem ${NGON_CAP[n]} (in Grad)?`, answerType: "number", correct: sum, solution: `Von einer Ecke aus lässt sich das ${NGON_CAP[n]} in ${n - 2} ${n === 3 ? "Dreieck" : "Dreiecke"} zerlegen:\n${n - 2} · 180° = ${fmtThousands(sum)}°` };
+  return { visual: null, prompt: `Wie gross ist ein Innenwinkel eines regelmässigen ${NGON_CAP[n]}s (in Grad)?${exact ? "" : " (auf 2 Nachkommastellen runden)"}`, answerType: "number", correct: w, solution: `Winkelsumme (${n - 2} ${n === 3 ? "Dreieck" : "Dreiecke"}): ${n - 2} · 180° = ${fmtThousands(sum)}°\nAlle ${n} Winkel sind gleich gross: ${fmtThousands(sum)}° : ${n} ${exact ? "=" : "≈"} ${w}°` };
 }
 
 function formatLinearTerm(coefX, constant) {
@@ -5085,28 +5182,29 @@ function formatLinearTerm(coefX, constant) {
   return s === "" ? "0" : s;
 }
 function generateEquivalentTermMC() {
-  const a = rnd(2, 9), b = rnd(1, 9);
+  let a, b;
+  do { a = rnd(2, 9); b = rndNonZero(-9, 9); } while (a + b === a * b);
   const correct = formatLinearTerm(a, a * b);
-  let wrongs = [formatLinearTerm(a, b), formatLinearTerm(a + b, 0), formatLinearTerm(a, -a * b)];
-  wrongs = [...new Set(wrongs)].filter(w => w !== correct);
-  while (wrongs.length < 3) wrongs.push(formatLinearTerm(a, a * b + wrongs.length + 1));
-  const options = [correct, ...wrongs.slice(0, 3)].sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Welcher Term ist gleichwertig zu ${a}(x + ${b})?`, answerType: "mc", options, correct };
+  // Typische Fehler: zweites Glied nicht multipliziert, x mit der Zahl verrechnet, Vorzeichen, addiert statt multipliziert
+  const cands = [formatLinearTerm(a, b), formatLinearTerm(a, -a * b), formatLinearTerm(a, a + b), formatLinearTerm(1, a * b), `${nm(a + Math.abs(a * b))}x`];
+  const wrongs = [cands[0], ...shuffleArr(cands.slice(1))].filter((w, i, l) => w !== correct && l.indexOf(w) === i).slice(0, 3);
+  return { visual: null, prompt: `Welcher Term ist gleichwertig zu ${a}(x ${sg(b)})?`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: `Jedes Glied in der Klammer mit ${a} multiplizieren:\n${a} · x = ${a}x\n${a} · ${kl(b)} = ${nm(a * b)}\n→ ${correct}` };
 }
 function generateTermSimplifyTruth() {
-  const a = rnd(2, 12), b = rnd(2, 12);
-  const isSub = Math.random() < 0.5;
-  const trueResult = isSub ? a - b : a + b;
-  const makeCorrect = Math.random() < 0.5;
-  let shownResult = trueResult;
-  if (!makeCorrect) {
-    shownResult = Math.random() < 0.5 ? a * b : (isSub ? b - a : -(a + b));
-    if (shownResult === trueResult) shownResult = trueResult + 1;
-  }
-  return { visual: null, prompt: `Stimmt diese Umformung: ${a}x ${isSub ? "−" : "+"} ${b}x = ${shownResult}x ?`, answerType: "boolean", correct: shownResult === trueResult ? 1 : 0 };
+  const T = k => k === 0 ? "0" : `${cx(k)}x`;
+  const kind = rnd(0, 5), ok = Math.random() < 0.5;
+  let left, right, wrong, why;
+  let a = rnd(2, 12), b; do { b = rnd(2, 12); } while (b === a);
+  if (kind === 0) { left = `${a}x + ${b}x`; right = T(a + b); wrong = pickOne([T(a * b), `${a + b}x^2`]); why = `${a} + ${b} = ${a + b}`; }
+  else if (kind === 1) { left = `${a}x − ${b}x`; right = T(a - b); wrong = pickOne([T(b - a), nm(a - b)]); why = `${a} − ${b} = ${nm(a - b)}`; }
+  else if (kind === 2) { left = `${a}x + ${b}`; right = `${b} + ${a}x`; wrong = T(a + b); why = `${a}x und ${b} sind nicht gleichartig: Man darf sie nur vertauschen, nicht zusammenfassen.`; }
+  else if (kind === 3) { left = `${a} · ${b}x`; right = T(a * b); wrong = pickOne([T(a + b), `${a}x · ${b}x`]); why = `Nur die Zahlen multiplizieren: ${a} · ${b} = ${a * b}`; }
+  else if (kind === 4) { left = `${a}x − x`; right = T(a - 1); wrong = String(a); why = `x bedeutet 1x: ${a} − 1 = ${a - 1}`; }
+  else { const n = rnd(3, 5); left = Array(n).fill("x").join(" + "); right = T(n); wrong = `x^${n}`; why = `${n}-mal der Summand x ergibt ${n} · x. (x · x · … wäre eine Potenz.)`; }
+  return { visual: null, prompt: `Stimmt diese Umformung?\n${left} = ${ok ? right : wrong}`, answerType: "boolean", correct: ok ? 1 : 0, solution: `${why}\nRichtig: ${left} = ${right}` };
 }
 
-function generateCuboidSurface() { const a = rnd(2, 20), b = rnd(2, 20), c = rnd(2, 20); return { visual: null, prompt: `Berechne die Oberfläche eines Quaders mit den Kanten ${a} cm, ${b} cm und ${c} cm (in cm²).`, answerType: "number", correct: 2 * (a * b + a * c + b * c) }; }
+function generateCuboidSurface() { const a = rnd(2, 20), b = rnd(2, 20), c = rnd(2, 20), s = a * b + a * c + b * c; return { visual: null, prompt: `Berechne den Oberflächeninhalt eines Quaders mit den Kanten ${a} cm, ${b} cm und ${c} cm (in cm²).`, answerType: "number", correct: 2 * s, solution: `Drei verschiedene Flächen, jede kommt zweimal vor:\n${a} · ${b} = ${a * b}, ${a} · ${c} = ${a * c}, ${b} · ${c} = ${b * c}\nS = 2 · (${a * b} + ${a * c} + ${b * c}) = 2 · ${s} = ${2 * s} cm²` }; }
 
 /* ---- Mathematik 2. Jahr: Ergänzungs-Generatoren ---- */
 function generateFractionSub() {
@@ -5772,7 +5870,7 @@ const EXERCISE_INFO = {
   "6c-div": { d: "Dividiere ganze Zahlen mit Vorzeichen.", g: "Vorzeichenregeln bei der Division anwenden." },
   "7a-umfang": { d: "Berechne den Umfang eines Rechtecks.", g: "Umfangsformel des Rechtecks anwenden." },
   "7a-flaeche": { d: "Berechne die Fläche eines Rechtecks.", g: "Flächenformel des Rechtecks anwenden." },
-  "7b-1": { d: "Bestimme eine Eigenschaft (rechte Winkel, parallele Seiten, gleich lange Seiten oder Symmetrieachsen) eines Vierecks.", g: "Eigenschaften verschiedener Vierecksformen kennen." },
+  "7b-1": { d: "Bestimme, wie viele rechte Winkel, parallele oder gleich lange Seiten, gleich grosse Winkel oder Symmetrieachsen eine Vierecksform immer hat.", g: "Eigenschaften verschiedener Vierecksformen kennen." },
   "7b-2": { d: "Beurteile, ob eine Aussage über die Eigenschaften eines Vierecks stimmt.", g: "Eigenschaften verschiedener Vierecksformen sicher kennen." },
   "7c-1": { d: "Berechne den fehlenden Winkel in einem Dreieck.", g: "Winkelsumme im Dreieck (180°) anwenden." },
   "8a-1": { d: "Fasse gleichartige Terme zusammen.", g: "Termumformungen mit Variablen durchführen können." },
@@ -5934,9 +6032,9 @@ const EXERCISE_INFO = {
   "5-relfreq-vgl": { d: "Vergleiche die Trefferquoten zweier Personen.", g: "Relative Häufigkeiten berechnen und vergleichen." },
   "6b-massstab": { d: "Rechne mit dem Massstab zwischen Karte und Wirklichkeit um oder bestimme den Massstab.", g: "Mit dem Massstab zwischen Karte und Wirklichkeit umrechnen." },
   "7b-clue": { d: "Erkenne die Vierecksform anhand ihrer Eigenschaften.", g: "Vierecksformen an ihren Eigenschaften erkennen." },
-  "7b-drachen": { d: "Berechne den Flächeninhalt eines Drachens aus den Diagonalen.", g: "Den Flächeninhalt von Drachen (und Rhomben) berechnen." },
-  "7b-umfang": { d: "Berechne den Umfang von Rhombus und Parallelenviereck.", g: "Den Umfang verschiedener Vierecke berechnen." },
-  "7b-innenwinkel": { d: "Berechne einen Innenwinkel eines regelmässigen Vielecks.", g: "Innenwinkel regelmässiger Vielecke berechnen." },
+  "7b-drachen": { d: "Berechne den Flächeninhalt eines Drachens oder Rhombus aus den Diagonalen.", g: "Den Flächeninhalt von Drachen (und Rhomben) berechnen." },
+  "7b-umfang": { d: "Berechne den Umfang von Rhombus, Parallelenviereck und Drachen.", g: "Den Umfang verschiedener Vierecke berechnen." },
+  "7b-innenwinkel": { d: "Berechne die Winkelsumme eines Vielecks oder einen Innenwinkel eines regelmässigen Vielecks.", g: "Innenwinkel regelmässiger Vielecke berechnen." },
   "7b-parallelo-tap": { d: "Tippe den fehlenden Eckpunkt eines Parallelenvierecks an.", g: "Eigenschaften des Parallelenvierecks nutzen." },
   "8a-gleichwertig": { d: "Wähle den Term, der zum gegebenen Term gleichwertig ist.", g: "Gleichwertige Terme erkennen." },
   "8a-beurteilen": { d: "Entscheide, ob eine Termumformung richtig ist.", g: "Termumformungen überprüfen." },
@@ -6233,14 +6331,14 @@ function generateEquationWithBrackets() {
     const d = a * (x + b) - c * x;
     const rhs = d === 0 ? `${cx(c)}x` : `${cx(c)}x ${sg(d)}`;
     const k = a - c, r = d - a * b;
-    return { visual: null, prompt: `Löse die Gleichung: ${a}(x ${sg(b)}) = ${rhs}\nx = ?`, answerType: "number", correct: x, solution: `Klammer ausmultiplizieren: ${a}x ${sg(a * b)} = ${rhs}\n${c < 0 ? "+" : "−"} ${cx(Math.abs(c))}x: ${cx(k)}x ${sg(a * b)} = ${nm(d)}\n${a * b >= 0 ? "−" : "+"} ${Math.abs(a * b)}: ${cx(k)}x = ${nm(r)}\n${k === 1 ? "" : `: ${k}: `}x = ${nm(x)}` };
+    return { visual: null, prompt: `Löse die Gleichung: ${a}(x ${sg(b)}) = ${rhs}\nx = ?`, answerType: "number", correct: x, solution: `Klammer ausmultiplizieren: ${a}x ${sg(a * b)} = ${rhs}\n${c < 0 ? "+" : "−"} ${cx(Math.abs(c))}x: ${cx(k)}x ${sg(a * b)} = ${nm(d)}\n${a * b >= 0 ? "−" : "+"} ${Math.abs(a * b)}: ${cx(k)}x = ${nm(r)}${k === 1 ? "" : `\n: ${k}: x = ${nm(x)}`}` };
   }
 }
 function generateExpandBrackets() {
   let a; do { a = rndNonZero(-5, 6); } while (a === 1);
   const b = rnd(1, 5), c = rndNonZero(-9, 9);
-  const inner = `${b === 1 ? "" : b}x ${sg(c)}`;
-  return { visual: null, prompt: `Multipliziere die Klammer aus: ${cx(a)}(${inner})`, answerType: "pair", pairStyle: "linear", correct: [a * b, a * c], solution: `Die Zahl vor der Klammer mit JEDEM Glied multiplizieren:\n${nm(a)} · ${b === 1 ? "" : b}x = ${nm(a * b)}x\n${nm(a)} · (${nm(c)}) = ${nm(a * c)}\n→ ${formatLinearTerm(a * b, a * c)}` };
+  const inner = `${cx(b)}x ${sg(c)}`;
+  return { visual: null, prompt: `Multipliziere die Klammer aus: ${cx(a)}(${inner})`, answerType: "pair", pairStyle: "linear", correct: [a * b, a * c], solution: `${a === -1 ? "Minus vor der Klammer heisst mal (−1). " : ""}Jedes Glied in der Klammer multiplizieren:\n${nm(a)} · ${cx(b)}x = ${cx(a * b)}x\n${nm(a)} · ${kl(c)} = ${nm(a * c)}\n→ ${formatLinearTerm(a * b, a * c)}` };
 }
 
 /* ---- Dreiecke (Jahr 1, 7c) ---- */
@@ -6267,7 +6365,7 @@ function generateTriangleTypeMC() {
   const sorted = [a, b, c].sort((x, y) => x - y);
   const possible = sorted[0] + sorted[1] > sorted[2];
   const correct = !possible ? "kein Dreieck möglich" : (a === b && b === c) ? "gleichseitig" : (a === b || b === c || a === c) ? "gleichschenklig" : "ungleichseitig";
-  return { visual: null, prompt: `Ein Dreieck soll die Seiten ${s[0]} cm, ${s[1]} cm und ${s[2]} cm haben. Was für ein Dreieck ist das?`, answerType: "mc", options: ["gleichseitig", "gleichschenklig", "ungleichseitig", "kein Dreieck möglich"], correct, fixedOptions: true, solution: `Dreiecksungleichung: die zwei kürzeren Seiten zusammen müssen länger sein als die längste.\n${sorted[0]} + ${sorted[1]} = ${sorted[0] + sorted[1]} ${possible ? ">" : "≤"} ${sorted[2]}` + (possible ? `\n${correct === "gleichseitig" ? "Alle drei Seiten gleich lang" : correct === "gleichschenklig" ? "Zwei Seiten gleich lang" : "Alle Seiten verschieden lang"} → ${correct}` : `\n→ kein Dreieck möglich`) };
+  return { visual: null, prompt: `Ein Dreieck soll die Seiten ${s[0]} cm, ${s[1]} cm und ${s[2]} cm haben. Welche Bezeichnung passt am genauesten?`, answerType: "mc", options: ["gleichseitig", "gleichschenklig", "ungleichseitig", "kein Dreieck möglich"], correct, fixedOptions: true, solution: `Dreiecksungleichung: die zwei kürzeren Seiten zusammen müssen länger sein als die längste.\n${sorted[0]} + ${sorted[1]} = ${sorted[0] + sorted[1]} ${possible ? ">" : "≤"} ${sorted[2]}` + (possible ? `\n${correct === "gleichseitig" ? "Alle drei Seiten gleich lang" : correct === "gleichschenklig" ? "Zwei Seiten gleich lang" : "Alle Seiten verschieden lang"} → ${correct}` : `\n→ kein Dreieck möglich`) };
 }
 function generateTriangleHeightHotspot() {
   for (let tries = 0; tries < 100; tries++) {
@@ -6364,13 +6462,15 @@ function generateSimpleQuadraticMC() {
 }
 // Vierecke: Aussagen beurteilen (statt die gleiche Zählaufgabe wie 7b-1)
 function generateQuadPropertyTruth() {
-  const q = QUAD_FACTS[rnd(0, QUAD_FACTS.length - 2)];
-  const p = QUAD_PROPERTY_TYPES[rnd(0, QUAD_PROPERTY_TYPES.length - 1)];
-  const truth = Math.random() < 0.5;
-  const shown = truth ? q[p.key] : (q[p.key] === 0 ? rnd(1, 2) : [0, 1, 2, 4].filter(v => v !== q[p.key])[rnd(0, 2)]);
-  const SING = { rightAngles: "rechten Winkel", parallelPairs: "Paar paralleler Seiten", equalSidePairs: "Paar gegenüberliegender, gleich langer Seiten", symmetryAxes: "Symmetrieachse" };
-  const lab = v => v === 1 ? SING[p.key] : p.label;
-  return { visual: null, prompt: `Stimmt die Aussage? Ein ${q.name} hat (im Allgemeinen) ${shown} ${lab(shown)}.`, answerType: "boolean", correct: shown === q[p.key] ? 1 : 0, solution: `Ein ${q.name} hat ${q[p.key]} ${lab(q[p.key])}.` };
+  const jed = n => n === "Rhombus" || n === "Drachen" ? "Jeder" : "Jedes";
+  if (Math.random() < 0.35) {
+    const [a, b, ok, why] = pickOne(QUAD_IS_A);
+    return { visual: null, prompt: `Stimmt die Aussage?\n${jed(a)} ${a} ist ein ${b}.`, answerType: "boolean", correct: ok, solution: why };
+  }
+  const p = pickOne(QUAD_ALWAYS), names = QUAD_FACTS.map(q => q.name), no = names.filter(n => !p.ok.includes(n));
+  const ok = no.length === 0 || Math.random() < 0.5, q = pickOne(ok ? p.ok : no);
+  return { visual: null, prompt: `Stimmt die Aussage?\nIn jedem ${q} ${p.text}.`, answerType: "boolean", correct: ok ? 1 : 0,
+    solution: no.length === 0 ? "Eine Diagonale teilt jedes Viereck in zwei Dreiecke: 2 · 180° = 360°." : `${ok ? "Ja, das gilt immer." : `Nein, beim ${q} muss das nicht so sein. Zeichne ein Gegenbeispiel.`}\nImmer gilt es bei: ${p.ok.join(", ")}` };
 }
 
 /* ---- Mathematik 1. Jahr: Kapitel 2a–2c nach Skript M1 K2 «Die Welt der natürlichen Zahlen» ---- */
@@ -6605,16 +6705,17 @@ function generateFahrenheit() {
 // M1 7a: Zusammengesetzte Figur (Ergänzungsmethode) – Fläche und Umfang
 function generateCompositeRect() {
   const L = rnd(8, 16), B = rnd(6, 12), a = rnd(2, L - 3), b = rnd(2, B - 2);
-  const intro = `Aus einem Rechteck (${L} cm × ${B} cm) wird an einer Ecke ein Rechteck (${a} cm × ${b} cm) herausgeschnitten. Es entsteht eine L-förmige Figur.`;
-  if (Math.random() < 0.6) return { visual: null, prompt: `${intro}\nWie gross ist ihr Flächeninhalt (in cm²)?`, answerType: "number", correct: L * B - a * b, solution: `Ergänzungsmethode: grosses Rechteck minus Ausschnitt\n${L} · ${B} − ${a} · ${b} = ${L * B} − ${a * b} = ${L * B - a * b} cm²` };
-  return { visual: null, prompt: `${intro}\nWie gross ist ihr Umfang (in cm)?`, answerType: "number", correct: 2 * (L + B), solution: `Die beiden neuen Kanten (${a} cm und ${b} cm) sind genau so lang wie die weggeschnittenen Randstücke.\nDer Umfang bleibt wie beim Rechteck: 2 · (${L} + ${B}) = ${2 * (L + B)} cm` };
+  const visual = lShapeSVG(L, B, a, b);
+  const intro = `Aus einem Rechteck (${L} cm × ${B} cm) wird an einer Ecke ein Rechteck (${a} cm × ${b} cm) herausgeschnitten.`;
+  if (Math.random() < 0.6) return { visual, prompt: `${intro}\nWie gross ist der Flächeninhalt der blauen Figur (in cm²)?`, answerType: "number", correct: L * B - a * b, solution: `Ergänzungsmethode: grosses Rechteck minus Ausschnitt\n${L} · ${B} − ${a} · ${b} = ${L * B} − ${a * b} = ${L * B - a * b} cm²` };
+  return { visual, prompt: `${intro}\nWie gross ist der Umfang der blauen Figur (in cm)?`, answerType: "number", correct: 2 * (L + B), solution: `Die beiden neuen Kanten (${a} cm und ${b} cm) sind genau so lang wie die weggeschnittenen Randstücke.\nDer Umfang bleibt wie beim Rechteck: 2 · (${L} + ${B}) = ${2 * (L + B)} cm` };
 }
 // M1 8b: Textgleichungen aufstellen und lösen
 function generateTextEquation() {
   const t = rnd(0, 4);
   if (t === 0) { const x = rnd(2, 20), k = rnd(2, 9), c = rnd(1, 30), r = k * x + c; return { visual: null, prompt: `Ich denke mir eine Zahl, multipliziere sie mit ${k} und addiere ${c}. Ich erhalte ${r}. Wie heisst die Zahl?`, answerType: "number", correct: x, solution: `${k} · x + ${c} = ${r}   | − ${c}\n${k} · x = ${r - c}   | : ${k}\nx = ${x}` }; }
   if (t === 1) { const x = rnd(5, 40), s = 3 * x + 3; return { visual: null, prompt: `Die Summe von drei aufeinanderfolgenden natürlichen Zahlen ist ${s}. Wie heisst die kleinste der drei Zahlen?`, answerType: "number", correct: x, solution: `x + (x + 1) + (x + 2) = ${s}\n3x + 3 = ${s}   | − 3\n3x = ${s - 3}   | : 3\nx = ${x}\nDie Zahlen: ${x}, ${x + 1}, ${x + 2}` }; }
-  if (t === 2) { const x = rnd(8, 12), k = rnd(3, 4), S = (k + 1) * x; return { visual: null, prompt: `Die Mutter von Tim ist ${k}-mal so alt wie Tim. Zusammen sind sie ${S} Jahre alt. Wie alt ist Tim?`, answerType: "number", correct: x, solution: `x + ${k}x = ${S}\n${k + 1}x = ${S}   | : ${k + 1}\nx = ${x}\nTim ist ${x}, die Mutter ${k * x} Jahre alt.` }; }
+  if (t === 2) { const x = rnd(9, 12), k = rnd(3, 4), S = (k + 1) * x; return { visual: null, prompt: `Die Mutter von Tim ist ${k}-mal so alt wie Tim. Zusammen sind sie ${S} Jahre alt. Wie alt ist Tim?`, answerType: "number", correct: x, solution: `x + ${k}x = ${S}\n${k + 1}x = ${S}   | : ${k + 1}\nx = ${x}\nTim ist ${x}, die Mutter ${k * x} Jahre alt.` }; }
   if (t === 3) { const x = rnd(10, 60), d = rnd(5, 30), S = 2 * x + d; return { visual: null, prompt: `Anna und Ben teilen ${S} Fr. so, dass Ben ${d} Fr. mehr erhält als Anna. Wie viel erhält Anna (in Fr.)?`, answerType: "number", correct: x, solution: `x + (x + ${d}) = ${S}\n2x + ${d} = ${S}   | − ${d}\n2x = ${2 * x}   | : 2\nx = ${x}` }; }
   const b = rnd(3, 20), d = rnd(2, 10), U = 4 * b + 2 * d;
   return { visual: null, prompt: `Ein Rechteck ist ${d} cm länger als breit. Sein Umfang beträgt ${U} cm. Wie breit ist es (in cm)?`, answerType: "number", correct: b, solution: `2 · (b + b + ${d}) = ${U}\n4b + ${2 * d} = ${U}   | − ${2 * d}\n4b = ${4 * b}   | : 4\nb = ${b} cm` };
@@ -7347,12 +7448,12 @@ const JAHR1_CHAPTERS = [
     ex("7a-zusammen", "Zusammengesetzte Figuren", generateCompositeRect, "Ergänzungsmethode: Berechne das ganze Rechteck und ziehe das fehlende Stück ab. Beim Umfang zählen alle Randstücke – bei einer L-Figur ist er gleich gross wie beim ganzen Rechteck.")
   ]),
   chapter("7b", "Vielfalt der Vierecksformen", [
-    ex("7b-1", "Vierecke: Eigenschaften bestimmen", generateQuadProperty, "Überlege dir die typische Form: Quadrat und Rechteck haben je 4 rechte Winkel und 2 Paare paralleler, gleich langer Seiten. Parallelenviereck und Rhombus haben keine rechten Winkel, aber 2 Paare parallele Seiten. Ein Trapez hat nur 1 Paar paralleler Seiten. Drachen und allgemeines Viereck haben meist keine dieser Eigenschaften."),
-    ex("7b-2", "Vierecke: Aussagen beurteilen", generateQuadPropertyTruth, "Überlege dir die typische Form: Quadrat und Rechteck haben je 4 rechte Winkel und 2 Paare paralleler, gleich langer Seiten. Parallelenviereck und Rhombus haben keine rechten Winkel, aber 2 Paare parallele Seiten. Ein Trapez hat nur 1 Paar paralleler Seiten. Drachen und allgemeines Viereck haben meist keine dieser Eigenschaften."),
+    ex("7b-1", "Vierecke: Eigenschaften bestimmen", generateQuadProperty, "Zeichne die Form so schief wie erlaubt: Was bleibt trotzdem immer gleich? Diese Anzahl ist gesucht. Beispiel: Ein Trapez braucht nur 1 Paar paralleler Seiten."),
+    ex("7b-2", "Vierecke: Aussagen beurteilen", generateQuadPropertyTruth, "Die Aussage stimmt nur, wenn sie für ALLE Vierecke dieser Art gilt. Suche ein Gegenbeispiel: Findest du eines, ist sie falsch. Achtung: Jedes Quadrat ist auch ein Rechteck und ein Rhombus."),
     ex("7b-clue", "Vierecksform anhand Eigenschaft erkennen", generateQuadFromClueMC, "Vergleiche die beschriebenen Eigenschaften (rechte Winkel, parallele Seiten, gleich lange Seiten) mit den typischen Merkmalen von Quadrat, Rechteck, Parallelenviereck, Rhombus, Trapez und Drachen."),
-    ex("7b-drachen", "Flächeninhalt Drachen", generateKiteArea, "Fläche des Drachens (und des Rhombus) = Diagonale e · Diagonale f : 2."),
-    ex("7b-umfang", "Umfang von Vierecken", generateQuadPerimeterGeneral, "Beim Rhombus sind alle vier Seiten gleich lang (Umfang = 4 · Seite). Beim Parallelenviereck sind gegenüberliegende Seiten gleich lang (Umfang = 2 · (a + b))."),
-    ex("7b-innenwinkel", "Innenwinkel regelmässiger Vielecke", generateRegularPolygonAngle, "Ein Innenwinkel eines regelmässigen n-Ecks berechnet sich mit 180° − 360° : n."),
+    ex("7b-drachen", "Flächeninhalt Drachen", generateKiteArea, "Beim Drachen und beim Rhombus stehen die Diagonalen senkrecht aufeinander. Die Figur ist halb so gross wie das Rechteck e · f: A = e · f : 2."),
+    ex("7b-umfang", "Umfang von Vierecken", generateQuadPerimeterGeneral, "Beim Rhombus sind alle vier Seiten gleich lang: U = 4 · a. Beim Parallelenviereck (gegenüberliegende Seiten gleich lang) und beim Drachen (benachbarte Seiten gleich lang) kommt jede Länge zweimal vor: U = 2 · (a + b)."),
+    ex("7b-innenwinkel", "Innenwinkel regelmässiger Vielecke", generateRegularPolygonAngle, "Von einer Ecke aus lässt sich ein n-Eck in n − 2 Dreiecke zerlegen. Winkelsumme = (n − 2) · 180°. Im regelmässigen Vieleck sind alle n Winkel gleich gross: Winkelsumme : n."),
     ex("7b-parallelo-tap", "Fehlender Eckpunkt", generateParallelogramMissingVertexHotspot, "In einem Parallelenviereck ABCD sind gegenüberliegende Seiten gleich lang und parallel. Verschiebe A um denselben Pfeil, der von B nach C führt, um die Lage von D zu finden.")
   ]),
   chapter("7c", "Dreiecke", [
@@ -7362,29 +7463,29 @@ const JAHR1_CHAPTERS = [
     ex("7c-flaeche", "Fläche Dreieck", generateTriArea, "Fläche des Dreiecks = Grundseite · Höhe : 2. Die Höhe muss senkrecht zur gewählten Grundseite stehen.")
   ]),
   chapter("8a", "Terme und Termumformungen", [
-    ex("8a-1", "Terme zusammenfassen", generateSimplifyTerms, "Gleichartige Terme (gleiche Variable) werden addiert/subtrahiert, indem man ihre Zahlen (Koeffizienten) verrechnet."),
+    ex("8a-1", "Terme zusammenfassen", generateSimplifyTerms, "Gleichartige Terme (gleiche Variable) fasst man zusammen, indem man die Zahlen davor verrechnet: 3x + 5x = 8x. Ein x allein bedeutet 1x."),
     ex("8a-gleichwertig", "Gleichwertige Terme erkennen", generateEquivalentTermMC, "Multipliziere die Klammer aus (Zahl vor der Klammer mit jedem Summanden in der Klammer), bevor du die Terme vergleichst."),
-    ex("8a-beurteilen", "Termumformung beurteilen", generateTermSimplifyTruth, "Rechne die Umformung selbst durch (Koeffizienten addieren/subtrahieren) und vergleiche mit dem gezeigten Ergebnis."),
+    ex("8a-beurteilen", "Termumformung beurteilen", generateTermSimplifyTruth, "Rechne die Umformung selbst durch und vergleiche. Tipp: Setze auf beiden Seiten eine Zahl ein, zum Beispiel x = 5. Kommt nicht dasselbe heraus, ist sie falsch."),
     ex("8a-klammer", "Klammern ausmultiplizieren", generateExpandBrackets, "Die Zahl vor der Klammer wird mit JEDEM Glied in der Klammer multipliziert. Achte auf die Vorzeichen: Minus mal Minus ergibt Plus.")
   ]),
   chapter("8b", "Gleichungen", [
-    ex("8b-1", "Lineare Gleichung lösen", generateLinearEquation, "Bringe zuerst die Zahl ohne x auf die andere Seite, dann teile durch die Zahl vor dem x."),
+    ex("8b-1", "Lineare Gleichung lösen", generateLinearEquation, "Mache auf beiden Seiten dasselbe: Zuerst die Zahl ohne x wegbringen (+ oder −), dann durch die Zahl vor dem x teilen. Prüfe am Schluss mit der Probe."),
     ex("8b-klammer", "Gleichungen mit Klammern", generateEquationWithBrackets, "Multipliziere zuerst die Klammer aus. Bringe dann alle x auf eine Seite und alle Zahlen auf die andere Seite und teile am Schluss durch die Zahl vor dem x."),
     ex("8b-fehler", "Fehler finden: Gleichung", generateFindErrorEquation, "Rechne jeden Schritt selbst nach: Wurde auf BEIDEN Seiten dasselbe gemacht? Stimmen die Vorzeichen? Wurde am Schluss wirklich geteilt?"),
     ex("8b-text", "Textgleichungen", generateTextEquation, "Bezeichne die gesuchte Zahl mit x, übersetze den Text Satz für Satz in einen Term und setze ihn gleich dem Ergebnis. Löse dann mit Umkehroperationen."),
     ex("8b-formel", "Formeln umstellen", generateFormulaSolveM1, "Setze die bekannten Werte in die Formel ein und löse wie eine Gleichung nach der gesuchten Grösse auf (Umkehroperationen).")
   ]),
   chapter("9a", "Körper untersuchen und skizzieren", [
-    ex("9a-form", "Form erkennen", () => generateCubeShapeProperty(0), "Verbinden Kanten des Würfels nur Eckpunkte, entsteht oft ein Dreieck oder Viereck über eine Flächen- oder Körperdiagonale – zähl die Ecken, prüfe die rechten Winkel und vergleiche die Seitenlängen, um die Form zu bestimmen."),
+    ex("9a-form", "Form erkennen", () => generateCubeShapeProperty(0), "Vergleiche die Seiten: Würfelkanten sind gleich lang, Flächendiagonalen sind länger, Raumdiagonalen am längsten. Eine Kante steht senkrecht auf jeder Fläche, die sie trifft."),
     ex("9a-ecken", "Ecken zählen", () => generateCubeShapeProperty(1), "Zähle, wie viele Eckpunkte die markierte Fläche hat: 3 = Dreieck, 4 = Viereck."),
-    ex("9a-winkel", "Rechte Winkel zählen", () => generateCubeShapeProperty(2), "Ein Winkel zwischen zwei Kanten des Würfels (z.B. an einer Ecke) ist immer rechtwinklig; ein Winkel entlang einer Flächen- oder Körperdiagonale meist nicht."),
-    ex("9a-seiten", "Seitenlängen vergleichen", () => generateCubeShapeProperty(3), "Würfelkanten sind alle gleich lang, Flächendiagonalen sind alle gleich lang (aber länger als eine Kante), Körperdiagonalen (Raumdiagonalen) sind nochmals länger – mischt eine Fläche mehrere davon, sind die Seiten nicht alle gleich lang.")
+    ex("9a-winkel", "Rechte Winkel zählen", () => generateCubeShapeProperty(2), "Eine Kante steht senkrecht auf jeder Fläche, die sie trifft. Darum ist auch der Winkel zwischen dieser Kante und einer Diagonale der Fläche 90°. In der schrägen Zeichnung sieht man das nicht direkt."),
+    ex("9a-seiten", "Seitenlängen vergleichen", () => generateCubeShapeProperty(3), "Alle Würfelkanten sind gleich lang. Alle Flächendiagonalen sind gleich lang, aber länger als eine Kante. Raumdiagonalen sind noch länger. Kommen verschiedene davon vor, sind nicht alle Seiten gleich lang.")
   ]),
   chapter("9b", "Volumen und Oberflächeninhalt", [
     ex("9b-vol", "Volumen Würfel", generateCubeVolume, "Volumen des Würfels = Kantenlänge · Kantenlänge · Kantenlänge."),
-    ex("9b-surf", "Oberfläche Würfel", generateCubeSurface, "Oberfläche des Würfels = 6 · Kantenlänge²."),
+    ex("9b-surf", "Oberfläche Würfel", generateCubeSurface, "Der Würfel hat 6 gleich grosse Quadrate. Berechne eines davon und nimm es mal 6: S = 6 · a · a."),
     ex("9b-formula-mc", "Welche Formel stimmt?", generateCubeFormulaMC, "Volumen misst den Raum im Innern (3 Längen multipliziert), Oberfläche misst die Summe aller 6 Seitenflächen."),
-    ex("9b-quader", "Oberfläche Quader", generateCuboidSurface, "Oberfläche des Quaders = 2 · (a · b + a · c + b · c), wobei a, b, c die drei Kantenlängen sind."),
+    ex("9b-quader", "Oberfläche Quader", generateCuboidSurface, "Der Quader hat drei Paare gleicher Rechtecke. Berechne die drei verschiedenen Flächen, addiere sie und verdopple: S = 2 · (l · b + l · h + b · h)."),
     ex("9b-vol-quader", "Volumen Quader und zusammengesetzte Körper", generateCuboidVolume, "V = Länge · Breite · Höhe. Zusammengesetzte Körper zerlegst du in Quader und addierst deren Volumen."),
     ex("9b-hohlmass", "Raummass und Hohlmass", generateVolumeCapacity, "1 dm³ = 1 l, 1 cm³ = 1 ml, 1 m³ = 1000 l. 1 Liter Regen pro m² ergibt 1 mm Wasserhöhe.")
   ])
@@ -8243,7 +8344,7 @@ function checkAnswer(task, bufferStr) {
     return nums.length === correct.length && nums.every((v, i) => v === correct[i]);
   }
   if (task.answerType === "term") {
-    const normTerm = s => String(s).replace(/\s+/g, "").toLowerCase().replace(/^1([a-z])$/, "$1").replace(/^-1([a-z])$/, "-$1");
+    const normTerm = s => String(s).replace(/\s+/g, "").replace(/−/g, "-").toLowerCase().replace(/^\+/, "").replace(/^(-?)1([a-z])$/, "$1$2");
     return normTerm(bufferStr) === normTerm(task.correct);
   }
   if (task.answerType === "mc") return String(bufferStr) === String(task.correct);
@@ -9367,7 +9468,7 @@ function formatCorrectAnswerHtml(task) {
   if (!task) return "";
   if (task.answerType === "pair" && task.pairStyle === "fraction") return task.correct[0] === 0 ? "0" : stackedFractionHtml(task.correct[0], task.correct[1]);
   if (task.answerType === "mc" && task.optionSvgs) { const k = task.options.indexOf(task.correct); if (k >= 0 && task.optionSvgs[k]) return `${escapeHtml(task.correct)}<span class="mc-sol-img">${task.optionSvgs[k]}</span>`; }
-  return superscriptExponents(escapeHtml(formatCorrectAnswer(task)));
+  return typoMinusHtml(superscriptExponents(escapeHtml(formatCorrectAnswer(task)).replace(/^-(?=[\dx])|(\|)-(?=\d)/g, "$1−")));
 }
 function startStallTimeoutCountdown(sides, task, onDone) {
   clearSameTaskCountdown();

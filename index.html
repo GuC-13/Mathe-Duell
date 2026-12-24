@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.5</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.6</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3201,7 +3201,7 @@ function generateRightAngleHotspot() {
 function generateMean() {
   const n = rnd(4, 6); const vals = Array.from({ length: n }, () => rnd(1, 20)); const sum = vals.reduce((a, b) => a + b, 0);
   const res = Math.round((sum / n) * 100) / 100;
-  return { visual: null, prompt: `Berechne das arithmetische Mittel dieser Zahlen: ${vals.join(", ")}${Number.isInteger(sum / n) ? "" : " (auf 2 Nachkommastellen runden)"}`, answerType: "number", correct: res, solution: `Summe: ${vals.join(" + ")} = ${sum}\nAnzahl: ${n}\nArithmetisches Mittel: ${sum} : ${n} = ${res}` };
+  return { visual: null, prompt: `Berechne das arithmetische Mittel dieser Zahlen: ${vals.join(", ")}${Number.isInteger(sum / n) ? "" : " (auf 2 Nachkommastellen runden)"}`, answerType: "number", correct: res, solution: `Summe: ${vals.join(" + ")} = ${sum}\nAnzahl: ${n}\nArithmetisches Mittel: ${sum} : ${n} ${caRel(sum / n, res)} ${res}` };
 }
 function generateMedian() {
   const n = rnd(5, 8); const vals = Array.from({ length: n }, () => rnd(1, 30)); const sorted = [...vals].sort((a, b) => a - b);
@@ -3787,12 +3787,12 @@ function generatePrismSurface() {
     desc = `ein rechtwinkliges Dreieck mit den Katheten ${p} cm und ${q} cm und der Hypotenuse ${r} cm`;
     G = p * q / 2; u = p + q + r;
   }
-  return { visual: null, prompt: `Die Grundfläche eines geraden Prismas ist ${desc}. Das Prisma ist ${h} cm hoch. Berechne den Oberflächeninhalt (in cm²).`, answerType: "number", correct: 2 * G + u * h, solution: `Grundfläche G = ${G} cm², Umfang u = ${u} cm\nOberfläche = 2 · G + u · h = 2 · ${G} + ${u} · ${h} = ${2 * G + u * h} cm²` };
+  return { visual: null, prompt: `Die Grundfläche eines geraden Prismas ist ${desc}. Das Prisma ist ${h} cm hoch. Berechne den Oberflächeninhalt (in cm²).`, answerType: "number", correct: 2 * G + u * h, solution: `Grundfläche G = ${G} cm², Umfang u = ${u} cm\nS = 2 · G + u · h\n2 · ${G} + ${u} · ${h} = ${2 * G + u * h} cm²` };
 }
-function generatePyramidVolume() { const g = rnd(10, 80), h = rnd(3, 20); return { visual: null, prompt: `Eine Pyramide hat die Grundfläche ${g} cm² und die Höhe ${h} cm. Berechne das Volumen (in cm³, auf 1 Nachkommastelle runden).`, answerType: "number", correct: Math.round((g * h / 3) * 10) / 10, solution: `V = G · h : 3 = ${g} · ${h} : 3 = ${g * h} : 3 ≈ ${Math.round((g * h / 3) * 10) / 10} cm³` }; }
+function generatePyramidVolume() { const g = rnd(10, 80), h = rnd(3, 20), v = g * h / 3, r = round1(v); return { visual: null, prompt: `Eine Pyramide hat die Grundfläche ${g} cm² und die Höhe ${h} cm. Berechne das Volumen (in cm³${Number.isInteger(v) ? "" : ", auf 1 Nachkommastelle runden"}).`, answerType: "number", correct: r, solution: `V = G · h : 3\n${g} · ${h} : 3 = ${g * h} : 3 ${caRel(v, r)} ${r} cm³` }; }
 
-function generateDiscount() { const preis = rnd(20, 300), rabatt = rnd(5, 60); const f = (100 - rabatt) / 100, r = round5(preis * f); return { visual: null, prompt: `Ein Artikel kostet ${preis} Fr. Bei ${rabatt}% Rabatt: Wie viel kostet er noch? (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Es bleiben 100 % − ${rabatt} % = ${100 - rabatt} %.\n${preis} · ${f} = ${exact4(preis * f)} → ${chf(r)} Fr.` }; }
-function generateVAT() { const preisExkl = rnd(20, 300), mwst = [2.6, 3.8, 8.1][rnd(0, 2)]; const f = Math.round((1 + mwst / 100) * 1000) / 1000, r = round5(preisExkl * f); return { visual: null, prompt: `Ein Artikel kostet ${preisExkl} Fr. exkl. MWST. Der MWST-Satz beträgt ${mwst}%. Wie viel kostet er inkl. MWST? (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `100 % + ${mwst} % = ${Math.round((100 + mwst) * 10) / 10} %\n${preisExkl} · ${f} = ${exact4(preisExkl * f)} → ${chf(r)} Fr.` }; }
+function generateDiscount() { const preis = rnd(20, 300), rabatt = rnd(5, 60); const f = (100 - rabatt) / 100, r = round5(preis * f); return { visual: null, prompt: `Ein Artikel kostet CHF ${chf(preis)}. Es gibt ${rabatt} % Rabatt. Wie viel kostet er noch (in CHF)? (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Es bleiben 100 % − ${rabatt} % = ${100 - rabatt} %.\n${preis} · ${f} = ${exact4(preis * f)} → CHF ${chf(r)}` }; }
+function generateVAT() { const preisExkl = rnd(20, 300), mwst = pickOne([2.6, 3.8, 8.1]); const f = Math.round((1 + mwst / 100) * 1000) / 1000, r = round5(preisExkl * f); return { visual: null, prompt: `Ein Preis ohne MWST beträgt CHF ${chf(preisExkl)}. Der MWST-Satz ist ${mwst} %. Wie gross ist der Verkaufspreis inkl. MWST (in CHF)? (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `100 % + ${mwst} % = ${Math.round((100 + mwst) * 10) / 10} %\n${preisExkl} · ${f} = ${exact4(preisExkl * f)} → CHF ${chf(r)}` }; }
 // Wechselkurs wie im Skript M2 K5: «1 € kostet CHF …»; Franken auf 5 Rappen, Euro auf 2 Dezimalen
 function generateCurrency() {
   const kurs = rnd(88, 105) / 100, k = kurs.toFixed(2);
@@ -3801,33 +3801,41 @@ function generateCurrency() {
   return { visual: null, prompt: `1 € kostet CHF ${k}. Wie viele Euro erhältst du für CHF ${c}? (auf 2 Dezimalen runden)`, answerType: "number", correct: r, solution: `Franken → Euro: Betrag : Kurs\n${c} : ${k} ≈ ${chf(r)} €` };
 }
 
-function generateCircleCircumference() { const r = rnd(2, 30); return { visual: null, prompt: `Berechne den Umfang eines Kreises mit Radius ${r} cm. (auf 1 Nachkommastelle runden, π ≈ 3.14159)`, answerType: "number", correct: Math.round(2 * Math.PI * r * 10) / 10, solution: `U = 2 · π · r = 2 · π · ${r} ≈ ${Math.round(2 * Math.PI * r * 10) / 10} cm` }; }
-function generateCircleArea() { const r = rnd(2, 30); return { visual: null, prompt: `Berechne die Fläche eines Kreises mit Radius ${r} cm. (auf 1 Nachkommastelle runden, π ≈ 3.14159)`, answerType: "number", correct: Math.round(Math.PI * r * r * 10) / 10, solution: `A = π · r² = π · ${r}² = π · ${r * r} ≈ ${Math.round(Math.PI * r * r * 10) / 10} cm²` }; }
-function generateCircleSector() { const r = rnd(3, 20), winkel = rnd(20, 340); return { visual: null, prompt: `Berechne die Fläche eines Kreissektors mit Radius ${r} cm und Mittelpunktswinkel ${winkel}°. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((winkel / 360) * Math.PI * r * r * 10) / 10 }; }
+function generateCircleCircumference() { const r = rnd(2, 30), viaD = Math.random() < 0.4, u = round1(2 * Math.PI * r); return { visual: null, prompt: `Berechne den Umfang eines Kreises mit ${viaD ? `Durchmesser ${2 * r}` : `Radius ${r}`} cm (in cm). (auf 1 Nachkommastelle runden, π ≈ 3.14159)`, answerType: "number", correct: u, solution: viaD ? `U = π · d = π · ${2 * r} ≈ ${u} cm` : `U = 2 · π · r = 2 · π · ${r} ≈ ${u} cm` }; }
+function generateCircleArea() { const r = rnd(2, 30), viaD = Math.random() < 0.4, A = round1(Math.PI * r * r); return { visual: null, prompt: `Berechne den Flächeninhalt eines Kreises mit ${viaD ? `Durchmesser ${2 * r}` : `Radius ${r}`} cm (in cm²). (auf 1 Nachkommastelle runden, π ≈ 3.14159)`, answerType: "number", correct: A, solution: `${viaD ? `Zuerst der Radius: r = ${2 * r} : 2 = ${r} cm\n` : ""}A = π · r² = π · ${r}² = π · ${r * r} ≈ ${A} cm²` }; }
+function generateCircleSector() { const r = rnd(3, 20), w = rnd(4, 68) * 5, A = round1(w / 360 * Math.PI * r * r); return { visual: null, prompt: `Berechne den Flächeninhalt eines Kreissektors mit Radius ${r} cm und Mittelpunktswinkel ${w}° (in cm²). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: A, solution: `Anteil am ganzen Kreis: ${w} : 360\nA = ${w} : 360 · π · ${r}² ≈ ${A} cm²` }; }
 function generateCircleFormulaMC() {
-  const askUmfang = Math.random() < 0.5;
-  const correct = askUmfang ? "2 · π · r" : "π · r²";
-  const wrongs = askUmfang ? ["π · r²", "π · r", "2 · π · r²"] : ["2 · π · r", "π · r", "2 · π · r²"];
-  const options = [correct, ...wrongs].sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Welche Formel berechnet ${askUmfang ? "den Umfang" : "die Fläche"} eines Kreises mit Radius r?`, answerType: "mc", options, correct };
+  const askUmfang = Math.random() < 0.5, withD = askUmfang && Math.random() < 0.5;
+  const correct = askUmfang ? (withD ? "π · d" : "2 · π · r") : "π · r²";
+  const wrongs = withD ? ["2 · π · d", "π · d²", "π · d : 2"] : askUmfang ? ["π · r²", "π · r", "2 · π · r²"] : ["2 · π · r", "π · r", "2 · π · r²"];
+  return { visual: null, prompt: `Mit welcher Formel berechnet man ${askUmfang ? "den Umfang" : "den Flächeninhalt"} eines Kreises mit ${withD ? "Durchmesser d" : "Radius r"}?`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: askUmfang ? "Umfang : Durchmesser ist immer π, also U = π · d.\nWegen d = 2 · r gilt auch U = 2 · π · r.\nEine Länge enthält r nur einmal, nicht r²." : "A = π · r²: Ein Flächeninhalt enthält immer Länge mal Länge, also r · r.\n2 · π · r ist der Umfang." };
 }
 function generateCircleSectorFormulaMC() {
-  const correct = "(α : 360°) · π · r²";
-  const wrongs = ["π · r²", "2 · π · r", "(α : 180°) · π · r²"];
-  const options = [correct, ...wrongs].sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Welche Formel berechnet die Fläche eines Kreissektors mit Radius r und Mittelpunktswinkel α?`, answerType: "mc", options, correct };
+  const bogen = Math.random() < 0.5;
+  const correct = bogen ? "(α : 360°) · 2 · π · r" : "(α : 360°) · π · r²";
+  const wrongs = bogen ? ["(α : 360°) · π · r²", "(α : 360°) · π · r", "(360° : α) · 2 · π · r"] : ["(α : 360°) · 2 · π · r", "(α : 180°) · π · r²", "(360° : α) · π · r²"];
+  return { visual: null, prompt: `Mit welcher Formel berechnet man ${bogen ? "die Länge des Kreisbogens b" : "den Flächeninhalt"} eines Kreissektors mit Radius r und Mittelpunktswinkel α?`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: `Der Sektor ist ein Teil des ganzen Kreises, der Anteil ist α : 360°.\nGanzer Kreis: ${bogen ? "U = 2 · π · r" : "A = π · r²"}\n→ ${correct}` };
 }
 
 function generateTreeCount() { const n = rnd(2, 5), k = rnd(2, 8); return { visual: null, prompt: `Du triffst ${n} unabhängige Entscheidungen mit je ${k} Möglichkeiten. Wie viele verschiedene Kombinationen gibt es insgesamt?`, answerType: "number", correct: Math.pow(k, n) }; }
-function generateMode() { const pool = [rnd(1,10), rnd(1,10), rnd(1,10)]; const vals = []; const modeVal = pool[0]; for (let i=0;i<3;i++) vals.push(modeVal); for (let i=0;i<3;i++) vals.push(rnd(1,10)); for (let j = vals.length - 1; j > 0; j--) { const k = rnd(0, j); [vals[j], vals[k]] = [vals[k], vals[j]]; } const counts = {}; vals.forEach(v => counts[v] = (counts[v]||0)+1); let best = vals[0]; Object.keys(counts).forEach(k => { if (counts[k] > counts[best]) best = Number(k); }); return { visual: null, prompt: `Bestimme den Modus (häufigster Wert) dieser Zahlen: ${vals.join(", ")}`, answerType: "number", correct: Number(best) }; }
-function generateRelativeFrequency() { const total = rnd(20, 200); const abs = rnd(1, total); return { visual: null, prompt: `Bei ${total} Versuchen trat ein Ereignis ${abs} Mal auf. Wie gross ist die relative Häufigkeit in %? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((abs / total) * 100 * 10) / 10, solution: `${abs} : ${total} = ${Math.round(abs / total * 10000) / 10000}\n· 100 = ${Math.round((abs / total) * 100 * 10) / 10} %` }; }
+function generateMode() {
+  let vals, count, top;
+  do {
+    const m = rnd(1, 10);
+    vals = shuffleArr([m, m, m, rnd(1, 10), rnd(1, 10), rnd(1, 10), rnd(1, 10)]);
+    count = v => vals.filter(x => x === v).length;
+    top = [...new Set(vals)].sort((a, b) => count(b) - count(a));
+  } while (top.length < 3 || count(top[0]) === count(top[1])); // genau ein häufigster Wert
+  return { visual: null, prompt: `Bestimme den Modus (häufigster Wert) dieser Zahlen: ${vals.join(", ")}`, answerType: "number", correct: top[0], solution: `Sortiert: ${[...vals].sort((a, b) => a - b).join(", ")}\nDie ${top[0]} kommt ${count(top[0])}-mal vor, öfter als jede andere Zahl.` };
+}
+function generateRelativeFrequency() { const total = rnd(20, 200), abs = rnd(1, total - 1), v = abs / total * 100, p = round1(v + 1e-9), d = Math.round(v * 100) / 10000; return { visual: null, prompt: `Bei ${total} Versuchen trat ein Ereignis ${abs}-mal auf. Wie gross ist die relative Häufigkeit (in %)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: p, solution: `${abs} : ${total} ${caRel(abs / total, d)} ${d}\n· 100 → ${p} %` }; }
 
-function generateCylinderVolume() { const r = rnd(2, 15), h = rnd(3, 25); return { visual: null, prompt: `Berechne das Volumen eines Zylinders mit Radius ${r} cm und Höhe ${h} cm. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.PI * r * r * h * 10) / 10, solution: `V = π · r² · h = π · ${r * r} · ${h} ≈ ${Math.round(Math.PI * r * r * h * 10) / 10} cm³` }; }
-function generateCylinderSurface() { const r = rnd(2, 15), h = rnd(3, 25); return { visual: null, prompt: `Berechne die Oberfläche eines Zylinders mit Radius ${r} cm und Höhe ${h} cm. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((2 * Math.PI * r * r + 2 * Math.PI * r * h) * 10) / 10 }; }
+function generateCylinderVolume() { const r = rnd(2, 15), h = rnd(3, 25), viaD = Math.random() < 0.4, V = round1(Math.PI * r * r * h); return { visual: null, prompt: `Berechne das Volumen eines Zylinders mit ${viaD ? `Durchmesser ${2 * r}` : `Radius ${r}`} cm und Höhe ${h} cm (in cm³). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: V, solution: `${viaD ? `Radius: r = ${2 * r} : 2 = ${r} cm\n` : ""}V = G · h = π · r² · h\nV = π · ${r}² · ${h} ≈ ${V} cm³` }; }
+function generateCylinderSurface() { const r = rnd(2, 15), h = rnd(3, 25), S = round1(2 * Math.PI * r * r + 2 * Math.PI * r * h); return { visual: null, prompt: `Berechne den Oberflächeninhalt eines Zylinders mit Radius ${r} cm und Höhe ${h} cm (in cm²). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: S, solution: `Zwei Kreise: 2 · G = 2 · π · ${r}² ≈ ${round2(2 * Math.PI * r * r)} cm²\nMantel: M = 2 · π · ${r} · ${h} ≈ ${round2(2 * Math.PI * r * h)} cm²\nS = 2 · G + M ≈ ${S} cm²` }; }
 
-function generateSpeed() { const s = rnd(20, 400), t = rnd(1, 10); return { visual: null, prompt: `Eine Strecke von ${s} km wird in ${t} h zurückgelegt. Wie gross ist die Geschwindigkeit in km/h? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((s / t) * 10) / 10, solution: `v = s : t = ${s} km : ${t} h = ${Math.round((s / t) * 10) / 10} km/h` }; }
-function generateDistance() { const v = rnd(10, 120), t = rnd(1, 8); return { visual: null, prompt: `Ein Fahrzeug fährt mit ${v} km/h während ${t} h. Welche Strecke legt es zurück (in km)?`, answerType: "number", correct: v * t, solution: `s = v · t = ${v} km/h · ${t} h = ${v * t} km` }; }
-function generateSlope() { const hoehe = rnd(1, 30), strecke = rnd(20, 200); return { visual: null, prompt: `Eine Strasse steigt auf ${strecke} m horizontaler Strecke um ${hoehe} m an. Wie gross ist die Steigung in %? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((hoehe / strecke) * 100 * 10) / 10, solution: `Steigung = ${hoehe} : ${strecke} · 100 = ${Math.round((hoehe / strecke) * 100 * 10) / 10} %` }; }
+function generateSpeed() { let s, t; do { t = rnd(2, 6); s = rnd(30, 600); } while (s / t < 12 || s / t > 130); const v = s / t, r = round1(v); return { visual: null, prompt: `Eine Strecke von ${s} km wird in ${t} h zurückgelegt. Wie gross ist die Durchschnittsgeschwindigkeit (in km/h)?${Math.abs(v - r) < 1e-9 ? "" : " (auf 1 Nachkommastelle runden)"}`, answerType: "number", correct: r, solution: `v = s : t\n${s} : ${t} ${caRel(v, r)} ${r} km/h` }; }
+function generateDistance() { const v = rnd(4, 30) * 4, t = rnd(2, 24) / 4; return { visual: null, prompt: `Ein Fahrzeug fährt ${t} h lang mit durchschnittlich ${v} km/h. Welche Strecke legt es zurück (in km)?`, answerType: "number", correct: v * t, solution: `s = v · t\n${v} · ${t} = ${v * t} km` }; }
+function generateSlope() { const L = rnd(20, 200), h = rnd(1, Math.floor(L * 0.25)), v = h / L * 100, p = round1(v + 1e-9); return { visual: null, prompt: `Eine Strasse steigt auf einer horizontalen Länge von ${L} m um ${h} m an. Wie gross ist die Steigung (in %)?${Math.abs(v - p) < 1e-9 ? "" : " (auf 1 Nachkommastelle runden)"}`, answerType: "number", correct: p, solution: `Steigung = Höhenunterschied : horizontale Länge\n${h} : ${L} · 100 ${caRel(v, p)} ${p} %` }; }
 
 /* ---- Mathematik 3. Jahr: Generatoren ---- */
 function generateSlopeTwoPoints() {
@@ -3886,8 +3894,8 @@ function generateMarchzins() {
   const d = rnd(10, 300);
   return { visual: null, prompt: `Kapital: ${k} CHF, Zinssatz: ${p}%, Anlagedauer: ${d} Tage. Wie viel Marchzins (in CHF) resultiert? (Bankjahr = 360 Tage, auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round(k * p / 100 * d / 360 * 100) / 100, solution: `Jahreszins: ${k} · ${p} : 100 = ${Math.round(k * p) / 100} CHF\nFür ${d} Tage: · ${d} : 360 = ${Math.round(k * p / 100 * d / 360 * 100) / 100} CHF` };
 }
-function generateConeVolume() { const r = rnd(2, 12), h = rnd(3, 20); return { visual: null, prompt: `Berechne das Volumen eines Kegels mit Radius ${r} cm und Höhe ${h} cm. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.PI * r * r * h / 3 * 10) / 10 }; }
-function generateSphereVolume() { const r = rnd(2, 25); return { visual: null, prompt: `Berechne das Volumen einer Kugel mit Radius ${r} cm. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((4 / 3) * Math.PI * r * r * r * 10) / 10 }; }
+function generateConeVolume() { const r = rnd(2, 12), h = rnd(3, 20), V = round1(Math.PI * r * r * h / 3); return { visual: null, prompt: `Berechne das Volumen eines Kegels mit Radius ${r} cm und Höhe ${h} cm (in cm³). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: V, solution: `Ein Drittel des Zylinders mit gleicher Grundfläche und Höhe:\nV = π · r² · h : 3\nV = π · ${r}² · ${h} : 3 ≈ ${V} cm³` }; }
+function generateSphereVolume() { const r = rnd(2, 25), V = round1(4 / 3 * Math.PI * r * r * r); return { visual: null, prompt: `Berechne das Volumen einer Kugel mit Radius ${r} cm (in cm³). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: V, solution: `V = 4/3 · π · r^3\nr^3 = ${r} · ${r} · ${r} = ${fmtK3(r * r * r)}\nV = 4 · π · ${fmtK3(r * r * r)} : 3 ≈ ${fmtK3(V)} cm³` }; }
 function generateEquationBothSides() {
   const a = rnd(2, 9); let c = rnd(2, 9); if (c === a) c++;
   const x = rndNonZero(-10, 10), b = rnd(-20, 20);
@@ -5503,60 +5511,74 @@ function generateDistanceTimeStory() {
 
 function generatePrismMissing() {
   const askHeight = Math.random() < 0.5, g = rnd(10, 80), h = rnd(3, 20), v = g * h;
-  if (askHeight) return { visual: null, prompt: `Ein Prisma hat das Volumen ${v} cm³ und die Grundfläche ${g} cm². Wie gross ist die Höhe (in cm)?`, answerType: "number", correct: h };
-  return { visual: null, prompt: `Ein Prisma hat das Volumen ${v} cm³ und die Höhe ${h} cm. Wie gross ist die Grundfläche (in cm²)?`, answerType: "number", correct: g };
+  if (askHeight) return { visual: null, prompt: `Ein gerades Prisma hat das Volumen ${v} cm³ und die Grundfläche ${g} cm². Wie gross ist die Höhe (in cm)?`, answerType: "number", correct: h, solution: `V = G · h, also h = V : G\nh = ${v} : ${g} = ${h} cm` };
+  return { visual: null, prompt: `Ein gerades Prisma hat das Volumen ${v} cm³ und die Höhe ${h} cm. Wie gross ist die Grundfläche (in cm²)?`, answerType: "number", correct: g, solution: `V = G · h, also G = V : h\nG = ${v} : ${h} = ${g} cm²` };
 }
 function generatePyramidMissing() {
-  const askHeight = Math.random() < 0.5, g = rnd(10, 80), hDiv3 = rnd(1, 7), h = hDiv3 * 3, v = g * hDiv3;
-  if (askHeight) return { visual: null, prompt: `Eine Pyramide hat das Volumen ${v} cm³ und die Grundfläche ${g} cm². Wie gross ist die Höhe (in cm)?`, answerType: "number", correct: h };
-  return { visual: null, prompt: `Eine Pyramide hat das Volumen ${v} cm³ und die Höhe ${h} cm. Wie gross ist die Grundfläche (in cm²)?`, answerType: "number", correct: g };
+  const askHeight = Math.random() < 0.5, g = rnd(10, 80), t = rnd(1, 7), h = t * 3, v = g * t;
+  if (askHeight) return { visual: null, prompt: `Eine Pyramide hat das Volumen ${v} cm³ und die Grundfläche ${g} cm². Wie gross ist die Höhe (in cm)?`, answerType: "number", correct: h, solution: `V = G · h : 3, also ist G · h = 3 · V\n3 · ${v} = ${3 * v}\nh = ${3 * v} : ${g} = ${h} cm` };
+  return { visual: null, prompt: `Eine Pyramide hat das Volumen ${v} cm³ und die Höhe ${h} cm. Wie gross ist die Grundfläche (in cm²)?`, answerType: "number", correct: g, solution: `V = G · h : 3, also ist G · h = 3 · V\n3 · ${v} = ${3 * v}\nG = ${3 * v} : ${h} = ${g} cm²` };
 }
 
 function generateDiscountPercent() {
-  const brutto = rnd(20, 400), rabattPct = rnd(5, 60);
-  const netto = Math.round(brutto * (1 - rabattPct / 100) * 100) / 100;
-  return { visual: null, prompt: `Ein Artikel kostete ${brutto} Fr., jetzt kostet er noch ${netto} Fr. Wie viel Prozent Rabatt wurden gewährt? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(((brutto - netto) / brutto) * 100 * 10) / 10 };
+  const brutto = rnd(20, 400), netto = round5(brutto * (100 - rnd(5, 60)) / 100), rab = round2(brutto - netto), v = rab / brutto * 100, p = round1(v + 1e-9);
+  return { visual: null, prompt: `Ein Artikel kostete CHF ${chf(brutto)}, jetzt kostet er noch CHF ${chf(netto)}. Wie viel Prozent Rabatt sind das? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: p, solution: `Rabatt: ${chf(brutto)} − ${chf(netto)} = ${chf(rab)}\nAnteil am Bruttopreis: ${chf(rab)} : ${brutto} · 100 ${caRel(v, p)} ${p} %` };
 }
 function generateRoundTo5Rappen() {
-  const price = Math.round((rnd(1, 80) + rnd(0, 99) / 100) * 100) / 100;
-  const rounded = Math.round(price / 0.05) * 0.05;
-  return { visual: null, prompt: `Runde den Preis ${price.toFixed(2)} Fr. auf die nächsten 5 Rappen (0.05 Fr.).`, answerType: "number", correct: Math.round(rounded * 100) / 100 };
+  const c = rnd(100, 8099), low = c - c % 5, r = c - low >= 3 ? low + 5 : low, f = n => (n / 100).toFixed(2);
+  return { visual: null, prompt: `Runde den Preis CHF ${f(c)} auf 5 Rappen.`, answerType: "number", correct: r / 100, solution: c === r ? `${f(c)} endet schon auf 0 oder 5: Der Preis bleibt gleich.` : `${f(c)} liegt zwischen ${f(low)} und ${f(low + 5)}.\nNäher ist ${f(r)} (Abstand ${Math.abs(c - r)} Rp.).` };
 }
 
-function generateRadiusFromCircumference() { const r = rnd(2, 30); const u = Math.round(2 * Math.PI * r * 10) / 10; return { visual: null, prompt: `Ein Kreis hat den Umfang ${u} cm. Wie gross ist der Radius (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((u / (2 * Math.PI)) * 10) / 10 }; }
-function generateRadiusFromArea() { const r = rnd(2, 30); const a = Math.round(Math.PI * r * r * 10) / 10; return { visual: null, prompt: `Ein Kreis hat die Fläche ${a} cm². Wie gross ist der Radius (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.sqrt(a / Math.PI) * 10) / 10 }; }
-function generateArcLength() { const r = rnd(3, 25), winkel = rnd(20, 340); return { visual: null, prompt: `Berechne die Bogenlänge eines Kreissektors mit Radius ${r} cm und Mittelpunktswinkel ${winkel}°. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((winkel / 360) * 2 * Math.PI * r * 10) / 10 }; }
+function generateRadiusFromCircumference() {
+  const u = rnd(120, 2000) / 10, askD = Math.random() < 0.4, d = u / Math.PI, r = d / 2, x = round1(askD ? d : r);
+  return { visual: null, prompt: `Ein Kreis hat den Umfang ${u} cm. Wie gross ist der ${askD ? "Durchmesser" : "Radius"} (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: x, solution: askD ? `U = π · d, also d = U : π\nd = ${u} : π ≈ ${x} cm` : `U = 2 · π · r, also r = U : (2 · π)\nr = ${u} : (2 · π) ≈ ${x} cm` };
+}
+function generateRadiusFromArea() { const A = rnd(15, 2500), r = round1(Math.sqrt(A / Math.PI)); return { visual: null, prompt: `Ein Kreis hat den Flächeninhalt ${A} cm². Wie gross ist der Radius (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: r, solution: `A = π · r², also r² = A : π\nr² = ${A} : π ≈ ${round2(A / Math.PI)}\nr = √(${A} : π) ≈ ${r} cm` }; }
+function generateArcLength() { const r = rnd(3, 25), w = rnd(4, 68) * 5, b = round1(w / 360 * 2 * Math.PI * r); return { visual: null, prompt: `Berechne die Länge des Kreisbogens eines Kreissektors mit Radius ${r} cm und Mittelpunktswinkel ${w}° (in cm). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: b, solution: `Anteil am ganzen Kreis: ${w} : 360\nb = ${w} : 360 · 2 · π · ${r} ≈ ${b} cm` }; }
 
 function generateRequiredGrade() {
-  const n = rnd(2, 4);
-  const grades = Array.from({ length: n }, () => rnd(3, 6));
-  const sum = grades.reduce((a, b) => a + b, 0);
-  const targetClamped = Math.min(6, Math.max(2, Math.round((sum / n) * 2) / 2));
-  return { visual: null, prompt: `Bisherige Noten: ${grades.join(", ")}. Welche Note wird für den nächsten Test benötigt, damit der Durchschnitt genau ${targetClamped} beträgt? (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round((targetClamped * (n + 1) - sum) * 100) / 100 };
+  let g, x, sum, target;
+  do {
+    g = Array.from({ length: rnd(2, 4) }, () => rnd(6, 12) / 2);
+    x = rnd(4, 12) / 2;
+    sum = g.reduce((a, b) => a + b, 0);
+    target = (sum + x) / (g.length + 1);
+  } while (!Number.isInteger(target * 4)); // Ziel auf Viertelnoten, gesuchte Note liegt zwischen 2 und 6
+  const n = g.length + 1;
+  return { visual: null, prompt: `Bisherige Noten: ${g.join(", ")}. Welche Note braucht es im nächsten Test, damit der Durchschnitt genau ${target} beträgt?`, answerType: "number", correct: x, solution: `Nötige Summe bei ${n} Noten: ${target} · ${n} = ${target * n}\nBisherige Summe: ${g.join(" + ")} = ${sum}\n${target * n} − ${sum} = ${x}` };
 }
 function generateLaplaceProb() {
-  const total = rnd(6, 20), favorable = rnd(1, total);
-  return { visual: null, prompt: `In einer Urne liegen ${total} nummerierte Kugeln (1 bis ${total}). Wie gross ist die Wahrscheinlichkeit, eine Zahl von 1 bis ${favorable} zu ziehen?`, answerType: "pair", pairStyle: "fraction", correct: [favorable, total], solution: `Günstige Fälle: ${favorable}, mögliche Fälle: ${total}\nP = ${favorable}/${total}` };
+  const total = rnd(6, 20), all = Array.from({ length: total }, (_, i) => i + 1), m = rnd(3, 5), k = rnd(2, total - 1);
+  const [what, test] = pickOne([
+    [`eine Zahl von 1 bis ${k}`, x => x <= k], [`eine Zahl grösser als ${k}`, x => x > k], ["eine gerade Zahl", x => x % 2 === 0],
+    ["eine ungerade Zahl", x => x % 2 === 1], [`eine Zahl aus der ${m}er-Reihe`, x => x % m === 0]
+  ]);
+  const fav = all.filter(test), [a, b] = simplifyFraction(fav.length, total);
+  return { visual: null, prompt: `In einer Schachtel liegen ${total} Kugeln mit den Nummern 1 bis ${total}. Wie gross ist die Wahrscheinlichkeit, ${what} zu ziehen?`, answerType: "pair", pairStyle: "fraction", correct: [fav.length, total], solution: `Günstig: ${fav.length > 8 ? `${fav.slice(0, 3).join(", ")}, …, ${fav[fav.length - 1]}` : fav.join(", ")} → ${fav.length}\nMöglich: ${total}\nP = ${fav.length}/${total}${b !== total ? ` = ${a}/${b}` : ""}` };
 }
 function generatePathProbability() {
-  const denomsA = [2, 3, 4, 5], dA = denomsA[rnd(0, denomsA.length - 1)], nA = rnd(1, dA - 1);
-  const denomsB = [2, 3, 4, 5], dB = denomsB[rnd(0, denomsB.length - 1)], nB = rnd(1, dB - 1);
-  return { visual: null, prompt: `Ein Glücksrad wird zweimal gedreht. Beim 1. Drehen ist die Wahrscheinlichkeit für Rot ${nA}/${dA}, beim 2. Drehen unabhängig davon für Blau ${nB}/${dB}. Wie gross ist die Wahrscheinlichkeit für "1. Drehen Rot UND 2. Drehen Blau"?`, answerType: "pair", pairStyle: "fraction", correct: [nA * nB, dA * dB] };
+  const dA = rnd(2, 5), nA = rnd(1, dA - 1), dB = rnd(2, 5), nB = rnd(1, dB - 1), n = nA * nB, d = dA * dB, [a, b] = simplifyFraction(n, d);
+  return { visual: null, prompt: `Du drehst zwei verschiedene Glücksräder. Beim ersten ist die Wahrscheinlichkeit für Rot ${nA}/${dA}, beim zweiten ist sie für Blau ${nB}/${dB}. Wie gross ist die Wahrscheinlichkeit für «zuerst Rot, dann Blau»?`, answerType: "pair", pairStyle: "fraction", correct: [n, d], solution: `Entlang des Pfades multiplizieren:\n${nA}/${dA} · ${nB}/${dB} = ${n}/${d}${b !== d ? ` = ${a}/${b}` : ""}` };
 }
 
-function generateSphereSurface() { const r = rnd(2, 20); return { visual: null, prompt: `Berechne die Oberfläche einer Kugel mit Radius ${r} cm. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(4 * Math.PI * r * r * 10) / 10 }; }
+function generateSphereSurface() { const r = rnd(2, 20), S = round1(4 * Math.PI * r * r); return { visual: null, prompt: `Berechne den Oberflächeninhalt einer Kugel mit Radius ${r} cm (in cm²). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: S, solution: `S = 4 · π · r²: so gross wie vier Kreise mit dem gleichen Radius.\nS = 4 · π · ${r}² = 4 · π · ${r * r} ≈ ${S} cm²` }; }
 function generateCylinderMissing() {
-  const askR = Math.random() < 0.5, r = rnd(2, 15), h = rnd(3, 25);
-  const v = Math.round(Math.PI * r * r * h * 10) / 10;
-  if (askR) return { visual: null, prompt: `Ein Zylinder hat das Volumen ${v} cm³ und die Höhe ${h} cm. Wie gross ist der Radius (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.sqrt(v / (Math.PI * h)) * 10) / 10 };
-  return { visual: null, prompt: `Ein Zylinder hat das Volumen ${v} cm³ und den Radius ${r} cm. Wie gross ist die Höhe (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round((v / (Math.PI * r * r)) * 10) / 10 };
+  const askR = Math.random() < 0.5, r = rnd(2, 15), h = rnd(3, 25), v = Math.round(Math.PI * r * r * h * rnd(90, 110) / 100);
+  if (askR) { const x = round1(Math.sqrt(v / (Math.PI * h))); return { visual: null, prompt: `Ein Zylinder hat das Volumen ${v} cm³ und die Höhe ${h} cm. Wie gross ist der Radius (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: x, solution: `V = π · r² · h, also r² = V : (π · h)\nr² = ${v} : (π · ${h}) ≈ ${round2(v / (Math.PI * h))}\nr = √(${v} : (π · ${h})) ≈ ${x} cm` }; }
+  const x = round1(v / (Math.PI * r * r));
+  return { visual: null, prompt: `Ein Zylinder hat das Volumen ${v} cm³ und den Radius ${r} cm. Wie gross ist die Höhe (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: x, solution: `V = π · r² · h, also h = V : (π · r²)\nh = ${v} : (π · ${r}²) ≈ ${x} cm` };
 }
 
 function generateSpeedUnitConvert() {
-  if (Math.random() < 0.5) { const kmh = rnd(10, 200); return { visual: null, prompt: `Wandle um: ${kmh} km/h = ? m/s (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round((kmh / 3.6) * 100) / 100 }; }
-  const ms = rnd(2, 50); return { visual: null, prompt: `Wandle um: ${ms} m/s = ? km/h (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round((ms * 3.6) * 100) / 100 };
+  const hint = (v, r) => Math.abs(v - r) < 1e-9 ? "" : " (auf 2 Nachkommastellen runden)";
+  if (Math.random() < 0.5) { const kmh = Math.random() < 0.5 ? rnd(1, 40) * 18 / (rnd(0, 1) + 1) : rnd(10, 200), v = kmh / 3.6, r = round2(v + 1e-9); if (kmh <= 200) return { visual: null, prompt: `Wandle um: ${kmh} km/h = ? m/s${hint(v, r)}`, answerType: "number", correct: r, solution: `1 m/s = 3.6 km/h (3600 m in einer Stunde)\nkm/h → m/s: ${kmh} : 3.6 ${caRel(v, r)} ${r} m/s` }; }
+  const ms = rnd(2, 50), r = round1(ms * 3.6);
+  return { visual: null, prompt: `Wandle um: ${ms} m/s = ? km/h`, answerType: "number", correct: r, solution: `1 m/s = 3.6 km/h (3600 m in einer Stunde)\nm/s → km/h: ${ms} · 3.6 = ${r} km/h` };
 }
-function generateTimeFromSpeedDistance() { const v = rnd(20, 150), t = rnd(1, 10), s = v * t; return { visual: null, prompt: `Eine Strecke von ${s} km wird mit einer Geschwindigkeit von ${v} km/h zurückgelegt. Wie lange dauert die Fahrt (in h)? (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round((s / v) * 100) / 100 }; }
+function generateTimeFromSpeedDistance() {
+  const v = rnd(4, 30) * 4, t = rnd(2, 24) / 4, s = v * t, h = Math.floor(t), min = (t - h) * 60;
+  return { visual: null, prompt: `Eine Strecke von ${s} km wird mit durchschnittlich ${v} km/h zurückgelegt. Wie lange dauert die Fahrt (in h, als Dezimalzahl)?`, answerType: "number", correct: t, solution: `t = s : v\n${s} : ${v} = ${t} h` + (min ? `\nDas sind ${h ? `${h} h ` : ""}${min} min.` : "") };
+}
 
 /* ---- Mathematik 3. Jahr: Ergänzungs-Generatoren ---- */
 function generatePercentCompareOfferMC() {
@@ -5915,19 +5937,19 @@ const EXERCISE_INFO = {
   "m2-3b-1": { d: "Löse eine Dreisatzaufgabe mit direkter Proportionalität.", g: "Dreisatz bei direkter Proportionalität anwenden." },
   "m2-3c-1": { d: "Löse eine Dreisatzaufgabe mit umgekehrter Proportionalität.", g: "Dreisatz bei umgekehrter Proportionalität anwenden." },
   "m2-4a-1": { d: "Berechne das Volumen eines geraden Prismas.", g: "Volumenformel des Prismas anwenden." },
-  "m2-4b-1": { d: "Berechne die Oberfläche eines geraden Prismas.", g: "Oberflächenformel des Prismas anwenden." },
+  "m2-4b-1": { d: "Berechne den Oberflächeninhalt eines geraden Prismas.", g: "Formel für den Oberflächeninhalt des Prismas anwenden." },
   "m2-4c-1": { d: "Berechne das Volumen einer Pyramide.", g: "Volumenformel der Pyramide anwenden." },
   "m2-5a-rabatt": { d: "Berechne den Preis nach Abzug eines Rabatts.", g: "Prozentrechnung auf Rabatte anwenden." },
   "m2-5a-mwst": { d: "Berechne den Preis inklusive Mehrwertsteuer.", g: "Prozentrechnung auf die Mehrwertsteuer anwenden." },
   "m2-5b-1": { d: "Rechne einen Betrag in eine andere Währung um.", g: "Wechselkursrechnung durchführen können." },
   "m2-6a-u": { d: "Berechne den Umfang eines Kreises.", g: "Umfangsformel des Kreises anwenden." },
-  "m2-6a-a": { d: "Berechne die Fläche eines Kreises.", g: "Flächenformel des Kreises anwenden." },
-  "m2-6b-1": { d: "Berechne die Fläche eines Kreissektors.", g: "Flächenformel des Kreissektors anwenden." },
+  "m2-6a-a": { d: "Berechne den Flächeninhalt eines Kreises.", g: "Flächenformel des Kreises anwenden." },
+  "m2-6b-1": { d: "Berechne den Flächeninhalt eines Kreissektors.", g: "Flächenformel des Kreissektors anwenden." },
   "m2-7a-1": { d: "Zähle die Möglichkeiten bei mehrstufigen Auswahlen (Menü, Kleider, Münze, Würfel, Zahlenschloss).", g: "Die Produktregel am Baumdiagramm verstehen und anwenden." },
   "m2-7b-1": { d: "Bestimme den Modus (häufigster Wert) einer Datenreihe.", g: "Den Modus als statistischen Kennwert bestimmen." },
   "m2-7c-1": { d: "Berechne die relative Häufigkeit eines Ereignisses.", g: "Relative Häufigkeit berechnen können." },
   "m2-8-vol": { d: "Berechne das Volumen eines Zylinders.", g: "Volumenformel des Zylinders anwenden." },
-  "m2-8-surf": { d: "Berechne die Oberfläche eines Zylinders.", g: "Oberflächenformel des Zylinders anwenden." },
+  "m2-8-surf": { d: "Berechne den Oberflächeninhalt eines Zylinders.", g: "Formel für den Oberflächeninhalt des Zylinders anwenden." },
   "m2-9a-v": { d: "Berechne die Geschwindigkeit aus Strecke und Zeit.", g: "Zusammenhang von Strecke, Zeit und Geschwindigkeit anwenden." },
   "m2-9a-s": { d: "Berechne die zurückgelegte Strecke aus Geschwindigkeit und Zeit.", g: "Zusammenhang von Strecke, Zeit und Geschwindigkeit anwenden." },
   "m2-9b-1": { d: "Berechne die Steigung in Prozent.", g: "Steigung als Verhältnis von Höhenunterschied und Strecke berechnen." },
@@ -5973,14 +5995,14 @@ const EXERCISE_INFO = {
   "m2-3c-sach": { d: "Löse Sachaufgaben mit umgekehrt proportionalen Grössen.", g: "Sachprobleme mit einer Produktgleichung lösen." },
   "m2-3c-typ": { d: "Entscheide bei einer Alltagssituation, ob die beiden Grössen proportional, umgekehrt proportional oder weder noch zusammenhängen.", g: "Proportionale, umgekehrt proportionale und andere Zuordnungen in Sachsituationen unterscheiden." },
   "m2-3c-uhr": { d: "Bestimme, um wie viele Grad sich ein Uhrzeiger dreht.", g: "Den Winkel bestimmen, den ein Uhrzeiger in einer bestimmten Zeit überstreicht." },
-  "m2-4b-dreieck": { d: "Berechne Volumen, Mantelfläche oder Oberfläche eines geraden Prismas.", g: "Volumen, Mantel- und Oberflächeninhalt eines geraden Prismas berechnen." },
-  "m2-4c-ober": { d: "Berechne die Oberfläche einer quadratischen Pyramide bzw. die Höhe einer Seitenfläche.", g: "Den Oberflächeninhalt einer Pyramide berechnen." },
+  "m2-4b-dreieck": { d: "Berechne Volumen, Mantelfläche oder Oberflächeninhalt eines geraden Prismas.", g: "Volumen, Mantel- und Oberflächeninhalt eines geraden Prismas berechnen." },
+  "m2-4c-ober": { d: "Berechne den Oberflächeninhalt einer quadratischen Pyramide bzw. die Höhe einer Seitenfläche.", g: "Den Oberflächeninhalt einer Pyramide berechnen." },
   "m2-5a-brutto": { d: "Berechne aus dem reduzierten Preis und dem Rabatt den ursprünglichen Preis.", g: "Aus Nettopreis und Rabatt den Bruttopreis berechnen." },
   "m2-5a-mwst-anteil": { d: "Teile einen Verkaufspreis in Anteil Anbieter und MWST auf (8.1 % bzw. 2.6 %).", g: "Den Verkaufspreis in Anteil Anbieter und MWST aufteilen." },
   "m2-5a-mehrfach": { d: "Berechne den Gesamtrabatt, wenn zweimal nacheinander reduziert wird.", g: "Rabatte in Sachsituationen mit Mehrfachrabatten berechnen." },
   "m2-5b-kurs": { d: "Rechne Beträge mit Ankaufs- und Verkaufskurs um.", g: "Ankaufs- und Verkaufskurs unterscheiden und anwenden." },
   "m2-5b-budget": { d: "Berechne aus einer Budgetaufteilung in Prozent die Beträge in Franken.", g: "Bei gegebener Budgetaufteilung in Prozent die Beträge berechnen." },
-  "m2-6a-zusammen": { d: "Berechne Fläche oder Umfang von Figuren mit Halb- und Viertelkreisen.", g: "Umfang und Fläche zusammengesetzter Figuren mit Kreisteilen berechnen." },
+  "m2-6a-zusammen": { d: "Berechne Flächeninhalt oder Umfang von Figuren mit Halb- und Viertelkreisen.", g: "Umfang und Flächeninhalt zusammengesetzter Figuren mit Kreisteilen berechnen." },
   "m2-7a-mehrstufig": { d: "Berechne Wahrscheinlichkeiten bei zwei Würfeln, mehreren Münzwürfen oder Ziehen aus einer Schachtel.", g: "Additions- und Multiplikationsregel bei mehrstufigen Zufallsexperimenten anwenden." },
   "m2-7b-gleitend": { d: "Berechne den gleitenden Durchschnitt mit einem 3er-Fenster.", g: "Den gleitenden Durchschnitt berechnen." },
   "m2-7b-quartil": { d: "Bestimme das untere oder obere Quartil einer Werteliste.", g: "Kennwerte für einen Boxplot bestimmen." },
@@ -6071,8 +6093,8 @@ const EXERCISE_INFO = {
   "m2-6a-formula-mc": { d: "Wähle die richtige Formel für Kreisumfang oder Kreisfläche.", g: "Umfangs- und Flächenformel des Kreises unterscheiden." },
   "m2-6a-r-von-u": { d: "Berechne aus dem Umfang den Radius oder Durchmesser eines Kreises.", g: "Aus dem Kreisumfang Radius und Durchmesser berechnen." },
   "m2-6a-r-von-a": { d: "Berechne aus der Kreisfläche den Radius.", g: "Aus der Kreisfläche den Radius berechnen." },
-  "m2-6b-formula-mc": { d: "Wähle die richtige Formel für die Fläche eines Kreissektors.", g: "Die Formel für den Kreissektor verstehen." },
-  "m2-6b-bogen": { d: "Berechne die Bogenlänge eines Kreissektors.", g: "Die Bogenlänge eines Kreissektors berechnen." },
+  "m2-6b-formula-mc": { d: "Wähle die richtige Formel für Flächeninhalt oder Bogenlänge eines Kreissektors.", g: "Die Formeln für den Kreissektor verstehen." },
+  "m2-6b-bogen": { d: "Berechne die Bogenlänge eines Kreissektors.", g: "Die Länge des Kreisbogens eines Kreissektors berechnen." },
   "m2-7b-median": { d: "Bestimme den Zentralwert (Median) einer Zahlenliste.", g: "Den Zentralwert einer Datensammlung bestimmen." },
   "m2-7b-mean": { d: "Berechne das arithmetische Mittel einer Zahlenliste.", g: "Das arithmetische Mittel berechnen." },
   "m2-7b-range": { d: "Bestimme die Spannweite einer Zahlenliste.", g: "Die Spannweite einer Datensammlung bestimmen." },
@@ -6082,7 +6104,7 @@ const EXERCISE_INFO = {
   "m2-8-fehlend": { d: "Berechne aus dem Volumen den Radius oder die Höhe eines Zylinders.", g: "Die Volumenformel des Zylinders umstellen." },
   "m2-8-kegel": { d: "Berechne das Volumen eines Kegels.", g: "Das Kegelvolumen berechnen." },
   "m2-8-kugel-vol": { d: "Berechne das Volumen einer Kugel.", g: "Das Kugelvolumen berechnen." },
-  "m2-8-kugel-surf": { d: "Berechne die Oberfläche einer Kugel.", g: "Die Kugeloberfläche berechnen." },
+  "m2-8-kugel-surf": { d: "Berechne den Oberflächeninhalt einer Kugel.", g: "Die Kugeloberfläche berechnen." },
   "m2-9a-einheit": { d: "Rechne Geschwindigkeiten zwischen km/h und m/s um.", g: "Geschwindigkeiten zwischen m/s und km/h umrechnen." },
   "m2-9a-zeit": { d: "Berechne die Zeit aus Strecke und Geschwindigkeit.", g: "Mit der Geschwindigkeitsformel die Zeit berechnen." },
   "m3-3a-negexp-mc": { d: "Wähle die richtige Schreibweise einer Potenz mit negativem Exponenten.", g: "Potenzen mit negativem Exponenten als Bruch darstellen." },
@@ -7043,21 +7065,21 @@ function generatePyramidSurface() {
 function generateGrossFromNet() {
   const pct = pickOne([10, 15, 20, 25, 30, 40, 50]), brutto = rnd(4, 60) * 5, netto = round2(brutto * (100 - pct) / 100);
   const item = pickOne(["eine Jacke", "ein Paar Schuhe", "ein Rucksack", "ein Velohelm", "eine Uhr"]);
-  return { visual: null, prompt: `Nach ${pct} % Rabatt kostet ${item} noch ${chf(netto)} Fr. Wie hoch war der Bruttopreis vorher (in Fr.)?`, answerType: "number", correct: brutto, solution: `Der Nettopreis sind ${100 - pct} % des Bruttopreises.\n${100 - pct} % → ${chf(netto)} Fr.\n1 % → ${chf(netto)} : ${100 - pct}\n100 % → ${chf(netto)} : ${100 - pct} · 100 = ${chf(brutto)} Fr.\nAchtung: Nicht ${pct} % vom Nettopreis dazuzählen!` };
+  return { visual: null, prompt: `Nach ${pct} % Rabatt kostet ${item} noch CHF ${chf(netto)}. Wie hoch war der Bruttopreis vorher (in CHF)?`, answerType: "number", correct: brutto, solution: `Der Nettopreis sind ${100 - pct} % des Bruttopreises.\n${100 - pct} % → CHF ${chf(netto)}\n1 % → ${chf(netto)} : ${100 - pct}\n100 % → ${chf(netto)} : ${100 - pct} · 100 = CHF ${chf(brutto)}\nAchtung: Nicht ${pct} % vom Nettopreis dazuzählen!` };
 }
 // M2 5a: Verkaufspreis in Anteil Anbieter und MWST aufteilen
 function generateVatShare() {
   const red = Math.random() < 0.3, rate = red ? 2.6 : 8.1;
   const [item, lo, hi] = red ? pickOne([["Ein Wocheneinkauf (Lebensmittel)", 60, 250], ["Ein Buch", 15, 60], ["Ein Zeitungsabo für ein Jahr", 150, 450]]) : pickOne([["Ein Velo", 400, 2500], ["Ein Handy", 200, 1200], ["Eine Jacke", 60, 400], ["Ein Restaurantbesuch", 40, 250]]);
-  const verkauf = round2(rnd(lo * 20, hi * 20) * 0.05), f = (100 + rate) / 100, anbieter = round2(verkauf / f);
-  if (Math.random() < 0.5) return { visual: null, prompt: `${item} kostet ${chf(verkauf)} Fr. inkl. ${rate} % MWST. Wie gross ist der Anteil Anbieter, also der Preis ohne MWST (in Fr.)? (auf Rappen runden)`, answerType: "number", correct: anbieter, solution: `Verkaufspreis = ${100 + rate} % → Faktor ${f}\nAnteil Anbieter = ${chf(verkauf)} : ${f} ≈ ${chf(anbieter)} Fr.` };
+  const verkauf = round2(rnd(lo * 20, hi * 20) * 0.05), f = Math.round(1000 + rate * 10) / 1000, anbieter = round2(verkauf / f);
+  if (Math.random() < 0.5) return { visual: null, prompt: `${item} kostet CHF ${chf(verkauf)} inkl. ${rate} % MWST. Wie gross ist der Anteil Anbieter, also der Preis ohne MWST (in CHF)? (auf Rappen runden)`, answerType: "number", correct: anbieter, solution: `Verkaufspreis = ${round1(100 + rate)} % → Faktor ${f}\nAnteil Anbieter = ${chf(verkauf)} : ${f} ≈ CHF ${chf(anbieter)}` };
   const mwst = round2(verkauf - anbieter);
-  return { visual: null, prompt: `${item} kostet ${chf(verkauf)} Fr. inkl. ${rate} % MWST. Wie viele Franken davon sind MWST? (auf Rappen runden)`, answerType: "number", correct: mwst, solution: `Anteil Anbieter = ${chf(verkauf)} : ${f} ≈ ${chf(anbieter)} Fr.\nMWST = ${chf(verkauf)} − ${chf(anbieter)} = ${chf(mwst)} Fr.` };
+  return { visual: null, prompt: `${item} kostet CHF ${chf(verkauf)} inkl. ${rate} % MWST. Wie viele Franken davon sind MWST? (auf Rappen runden)`, answerType: "number", correct: mwst, solution: `Anteil Anbieter = ${chf(verkauf)} : ${f} ≈ CHF ${chf(anbieter)}\nMWST = ${chf(verkauf)} − ${chf(anbieter)} = CHF ${chf(mwst)}` };
 }
 // M2 5a: Mehrfachrabatt – gesamter Rabatt in Prozent
 function generateMultiDiscount() {
   let p1, p2; do { p1 = pickOne([10, 20, 25, 30, 40, 50]); p2 = pickOne([10, 20, 25, 30, 40, 50]); } while (p1 === p2 && Math.random() < 0.5);
-  const rest = (100 - p1) * (100 - p2) / 100, total = round1(100 - rest);
+  const rest = (100 - p1) * (100 - p2) / 100, total = round2(100 - rest);
   return { visual: null, prompt: `Ein Artikel ist bereits um ${p1} % reduziert. Im Ausverkauf wird er nochmals um ${p2} % herabgesetzt. Wie viele Prozent Rabatt sind das insgesamt (bezogen auf den ursprünglichen Preis)?`, answerType: "number", correct: total, solution: `Nach ${p1} %: es bleiben ${100 - p1} %\nDavon nochmals ${100 - p2} %: ${(100 - p1) / 100} · ${100 - p2} % = ${rest} %\nGesamtrabatt: 100 % − ${rest} % = ${total} %\n(Nicht einfach ${p1} % + ${p2} % = ${p1 + p2} %!)` };
 }
 // M2 5b: Wechselkurs mit Ankauf und Verkauf
@@ -7065,22 +7087,22 @@ const WECHSELKURSE = [["EUR", "Euro", 0.915, 0.965], ["USD", "US-Dollar", 0.765,
 function generateExchangeBuySell() {
   const [code, name, ank, verk] = pickOne(WECHSELKURSE), kurse = `(Ankauf ${ank.toFixed(4)}, Verkauf ${verk.toFixed(4)} CHF pro 1 ${code})`;
   const t = rnd(0, 2);
-  if (t === 0) { const b = rnd(5, 80) * 10, r = round5(b * verk); return { visual: null, prompt: `Vor den Ferien kaufst du bei der Bank ${b} ${code}. Wie viele Franken bezahlst du? ${kurse} (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Die Bank verkauft dir ${name} → Verkaufskurs\n${b} · ${verk} = ${exact4(b * verk)} → ${chf(r)} CHF` }; }
-  if (t === 1) { const b = rnd(2, 40) * 5, r = round5(b * ank); return { visual: null, prompt: `Nach den Ferien wechselst du ${b} ${code} zurück. Wie viele Franken erhältst du? ${kurse} (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Die Bank kauft dir ${name} ab → Ankaufskurs\n${b} · ${ank} = ${exact4(b * ank)} → ${chf(r)} CHF` }; }
+  if (t === 0) { const b = rnd(5, 80) * 10, r = round5(b * verk); return { visual: null, prompt: `Vor den Ferien kaufst du bei der Bank ${b} ${code}. Wie viele Franken bezahlst du? ${kurse} (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Die Bank verkauft dir ${name} → Verkaufskurs\n${b} · ${verk} = ${exact4(b * verk)} → CHF ${chf(r)}` }; }
+  if (t === 1) { const b = rnd(2, 40) * 5, r = round5(b * ank); return { visual: null, prompt: `Nach den Ferien wechselst du ${b} ${code} zurück. Wie viele Franken erhältst du? ${kurse} (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Die Bank kauft dir ${name} ab → Ankaufskurs\n${b} · ${ank} = ${exact4(b * ank)} → CHF ${chf(r)}` }; }
   const c = rnd(5, 60) * 10, r = round2(c / verk);
-  return { visual: null, prompt: `Wie viele ${code} erhältst du für ${c} CHF? ${kurse} (auf 2 Dezimalen runden)`, answerType: "number", correct: r, solution: `Die Bank verkauft dir ${name} → Verkaufskurs\n${c} : ${verk} ≈ ${chf(r)} ${code}` };
+  return { visual: null, prompt: `Wie viele ${code} erhältst du für CHF ${c}? ${kurse} (auf 2 Dezimalen runden)`, answerType: "number", correct: r, solution: `Die Bank verkauft dir ${name} → Verkaufskurs\n${c} : ${verk} ≈ ${chf(r)} ${code}` };
 }
 // M2 5b: Budgetaufteilung in Prozent → Franken
 function generateBudgetPercent() {
   const total = rnd(10, 80) * 100;
   let p1, p2; do { p1 = rnd(4, 12) * 5; p2 = rnd(2, 8) * 5; } while (p1 + p2 > 90);
   const p3 = 100 - p1 - p2, parts = [["die Reise", p1], ["das Essen", p2], ["Eintritte", p3]], [what, p] = pickOne(parts);
-  return { visual: null, prompt: `Für ein Klassenlager stehen ${fmtThousands(total)} Fr. zur Verfügung. ${p1} % sind für die Reise, ${p2} % für das Essen, der Rest für Eintritte. Wie viele Franken sind für ${what} vorgesehen?`, answerType: "number", correct: total * p / 100, solution: (what === "Eintritte" ? `Rest: 100 % − ${p1} % − ${p2} % = ${p3} %\n` : "") + `${p} % von ${fmtThousands(total)} Fr. = ${fmtThousands(total)} · ${p / 100} = ${total * p / 100} Fr.` };
+  return { visual: null, prompt: `Für ein Klassenlager stehen CHF ${fmtThousands(total)} zur Verfügung. ${p1} % sind für die Reise, ${p2} % für das Essen, der Rest für Eintritte. Wie viele Franken sind für ${what} vorgesehen?`, answerType: "number", correct: total * p / 100, solution: (what === "Eintritte" ? `Rest: 100 % − ${p1} % − ${p2} % = ${p3} %\n` : "") + `${p} % von CHF ${fmtThousands(total)}:\n${fmtThousands(total)} · ${p / 100} = CHF ${total * p / 100}` };
 }
 // M2 6a: Zusammengesetzte Figuren mit Halb- und Viertelkreisen
 function generateCompositeCircle() {
   const t = rnd(0, 3);
-  if (t === 0) { const a = rnd(4, 15), b = 2 * rnd(2, 8), r = b / 2, A = round1(a * b + Math.PI * r * r / 2); return { visual: null, prompt: `Auf die Seite b = ${b} cm eines Rechtecks (a = ${a} cm) wird ein Halbkreis gesetzt. Wie gross ist die Fläche der ganzen Figur (in cm²)? (auf 1 Dezimale runden)`, answerType: "number", correct: A, solution: `Rechteck: ${a} · ${b} = ${a * b} cm²\nHalbkreis (r = ${r}): π · ${r}² : 2 ≈ ${round1(Math.PI * r * r / 2)} cm²\nTotal ≈ ${A} cm²` }; }
+  if (t === 0) { const a = rnd(4, 15), b = 2 * rnd(2, 8), r = b / 2, A = round1(a * b + Math.PI * r * r / 2); return { visual: null, prompt: `Auf die Seite b = ${b} cm eines Rechtecks (a = ${a} cm) wird ein Halbkreis gesetzt. Wie gross ist der Flächeninhalt der ganzen Figur (in cm²)? (auf 1 Dezimale runden)`, answerType: "number", correct: A, solution: `Rechteck: ${a} · ${b} = ${a * b} cm²\nHalbkreis (r = ${r}): π · ${r}² : 2 ≈ ${round1(Math.PI * r * r / 2)} cm²\nTotal ≈ ${A} cm²` }; }
   if (t === 1) { const a = rnd(4, 15), b = 2 * rnd(2, 8), r = b / 2, U = round1(2 * a + b + Math.PI * r); return { visual: null, prompt: `Auf die Seite b = ${b} cm eines Rechtecks (a = ${a} cm) wird ein Halbkreis gesetzt. Wie gross ist der Umfang der ganzen Figur (in cm)? (auf 1 Dezimale runden)`, answerType: "number", correct: U, solution: `Die Seite b liegt innen und zählt nicht zum Umfang.\nRand: ${a} + ${b} + ${a} = ${2 * a + b} cm\nHalbkreisbogen: π · ${b} : 2 ≈ ${round1(Math.PI * r)} cm\nTotal ≈ ${U} cm` }; }
   if (t === 2) { const s = rnd(2, 15), A = round1(s * s - Math.PI * s * s / 4); return { visual: null, prompt: `Aus einem Quadrat mit der Seite ${s} cm wird ein Viertelkreis mit dem Radius ${s} cm (Mittelpunkt in einer Ecke) ausgeschnitten. Wie gross ist die Restfläche (in cm²)? (auf 1 Dezimale runden)`, answerType: "number", correct: A, solution: `Quadrat: ${s}² = ${s * s} cm²\nViertelkreis: π · ${s}² : 4 ≈ ${round1(Math.PI * s * s / 4)} cm²\nRest ≈ ${A} cm²` }; }
   const L = rnd(5, 12) * 10, d = rnd(4, 8) * 10, U = round1(2 * L + Math.PI * d);
@@ -7573,19 +7595,19 @@ const JAHR2_CHAPTERS = [
     ex("m2-4a-fehlend", "Fehlende Grösse bei Prisma", generatePrismMissing, "Löse V = Grundfläche · Höhe nach der gesuchten Grösse auf: Höhe = V : Grundfläche, bzw. Grundfläche = V : Höhe.")
   ]),
   chapter("4b", "Volumen und Oberflächeninhalt beim geraden Prisma", [
-    ex("m2-4b-1", "Oberfläche Prisma", generatePrismSurface, "Oberfläche = 2 · Grundfläche + Umfang der Grundfläche · Höhe (Mantelfläche)."),
+    ex("m2-4b-1", "Oberflächeninhalt Prisma", generatePrismSurface, "Grundfläche und Deckfläche: 2 · G. Dazu kommt der Mantel: Umfang der Grundfläche mal Höhe. S = 2 · G + u · h."),
     ex("m2-4b-dreieck", "Prisma: Volumen, Mantel, Oberfläche", generatePrismTriangleMantle, "Grundfläche G (Dreieck: Kathete · Kathete : 2), Umfang u der Grundfläche. V = G · h, Mantel M = u · h, Oberflächeninhalt S = 2 · G + M.")
   ]),
   chapter("4c", "Die Pyramide", [
-    ex("m2-4c-1", "Volumen Pyramide", generatePyramidVolume, "Volumen = ⅓ · Grundfläche · Höhe."),
-    ex("m2-4c-fehlend", "Fehlende Grösse bei Pyramide", generatePyramidMissing, "Löse V = ⅓ · Grundfläche · Höhe nach der gesuchten Grösse auf: Höhe = 3 · V : Grundfläche, bzw. Grundfläche = 3 · V : Höhe."),
-    ex("m2-4c-ober", "Oberfläche Pyramide", generatePyramidSurface, "S = Grundfläche + 4 Seitendreiecke (je a · hs : 2). Die Seitenflächenhöhe hs findest du mit Pythagoras aus halber Grundkante und Körperhöhe.", true)
+    ex("m2-4c-1", "Volumen Pyramide", generatePyramidVolume, "Die Pyramide füllt genau einen Drittel des Prismas mit gleicher Grundfläche und Höhe: V = G · h : 3."),
+    ex("m2-4c-fehlend", "Fehlende Grösse bei Pyramide", generatePyramidMissing, "V = G · h : 3. Rechne rückwärts: zuerst das Volumen mal 3, dann durch die bekannte Grösse teilen."),
+    ex("m2-4c-ober", "Oberflächeninhalt Pyramide", generatePyramidSurface, "S = Grundfläche + 4 Seitendreiecke (je a · hs : 2). Die Seitenflächenhöhe hs findest du mit Pythagoras aus halber Grundkante und Körperhöhe.", true)
   ]),
   chapter("5a", "Preise – Aktionen – Mehrwertsteuer", [
-    ex("m2-5a-rabatt", "Rabatt berechnen", generateDiscount, "Ziehe den Rabatt-Prozentsatz vom ursprünglichen Preis ab: neuer Preis = Preis · (1 − Rabatt/100). Preise auf 5 Rappen runden.", true),
-    ex("m2-5a-mwst", "MWST berechnen", generateVAT, "Preis inkl. MWST = Preis exkl. MWST · (1 + Satz/100). Preise auf 5 Rappen runden.", true),
+    ex("m2-5a-rabatt", "Rabatt berechnen", generateDiscount, "Überlege, wie viel Prozent vom Preis noch bleiben (bei 30 % Rabatt sind es 70 %). Rechne Preis mal diese Prozente: · 0.7. Preise auf 5 Rappen runden.", true),
+    ex("m2-5a-mwst", "MWST berechnen", generateVAT, "Der Preis ohne MWST ist 100 %, dazu kommt die MWST. Bei 8.1 % sind es 108.1 %, also Preis · 1.081. Preise auf 5 Rappen runden.", true),
     ex("m2-5a-rabattpct", "Rabatt in % berechnen", generateDiscountPercent, "Rabatt in % = (Bruttopreis − Nettopreis) : Bruttopreis · 100.", true),
-    ex("m2-5a-runden", "Preise auf 5 Rappen runden", generateRoundTo5Rappen, "Teile den Preis durch 0.05, runde auf eine ganze Zahl und multipliziere wieder mit 0.05.", true),
+    ex("m2-5a-runden", "Preise auf 5 Rappen runden", generateRoundTo5Rappen, "Schau auf die letzte Ziffer: 1 und 2 abrunden auf 0, 3 und 4 aufrunden auf 5, 6 und 7 abrunden auf 5, 8 und 9 aufrunden auf 10.", true),
     ex("m2-5a-brutto", "Bruttopreis zurückrechnen", generateGrossFromNet, "Der Nettopreis ist (100 − Rabatt) % des Bruttopreises. Rechne auf 1 % und dann auf 100 %. Nicht den Rabatt vom Nettopreis dazurechnen!", true),
     ex("m2-5a-mwst-anteil", "Anteil Anbieter und MWST", generateVatShare, "Verkaufspreis = 108.1 % (bzw. 102.6 %). Anteil Anbieter = Verkaufspreis : 1.081 (bzw. : 1.026). MWST = Verkaufspreis − Anteil Anbieter.", true),
     ex("m2-5a-mehrfach", "Mehrfachrabatt", generateMultiDiscount, "Prozente nacheinander nicht addieren! Rechne mit den Restanteilen: z.B. 30 % und dann 50 % → 0.7 · 0.5 = 0.35, es bleiben 35 %, Rabatt 65 %.")
@@ -7596,16 +7618,16 @@ const JAHR2_CHAPTERS = [
     ex("m2-5b-budget", "Budget in Prozent", generateBudgetPercent, "Alle Anteile zusammen ergeben 100 %. Betrag = Gesamtbudget · Prozentsatz : 100.")
   ]),
   chapter("6a", "Der Kreisumfang und die Kreisfläche", [
-    ex("m2-6a-u", "Kreisumfang berechnen", generateCircleCircumference, "Umfang = 2 · π · Radius.", true),
-    ex("m2-6a-a", "Kreisfläche berechnen", generateCircleArea, "Fläche = π · Radius².", true),
-    ex("m2-6a-formula-mc", "Welche Formel stimmt?", generateCircleFormulaMC, "Umfang misst die Länge der Kreislinie (einfache Länge), Fläche misst den Platz im Innern (Radius im Quadrat)."),
-    ex("m2-6a-r-von-u", "Radius/Durchmesser aus Umfang", generateRadiusFromCircumference, "Löse U = 2 · π · r nach r auf: r = U : (2 · π).", true),
+    ex("m2-6a-u", "Kreisumfang berechnen", generateCircleCircumference, "U = π · d = 2 · π · r.", true),
+    ex("m2-6a-a", "Kreisfläche berechnen", generateCircleArea, "A = π · r². Ist der Durchmesser gegeben, zuerst halbieren. Rechne r · r, nicht 2 · r.", true),
+    ex("m2-6a-formula-mc", "Welche Formel stimmt?", generateCircleFormulaMC, "Der Umfang ist eine Länge (r kommt einmal vor), der Flächeninhalt ist Länge mal Länge (r kommt im Quadrat vor)."),
+    ex("m2-6a-r-von-u", "Radius/Durchmesser aus Umfang", generateRadiusFromCircumference, "Umfang durch π gibt den Durchmesser. Die Hälfte davon ist der Radius.", true),
     ex("m2-6a-r-von-a", "Radius aus Fläche", generateRadiusFromArea, "Löse A = π · r² nach r auf: r = √(A : π).", true),
     ex("m2-6a-zusammen", "Zusammengesetzte Figuren mit Kreisteilen", generateCompositeCircle, "Zerlege die Figur in Rechteck/Quadrat und Halb- bzw. Viertelkreise. Beim Umfang zählen nur die äusseren Linien, innere Kanten fallen weg.", true)
   ]),
   chapter("6b", "Der Kreissektor/Geraden und Kreise", [
     ex("m2-6b-1", "Kreissektor-Fläche", generateCircleSector, "Fläche des Sektors = (Mittelpunktswinkel : 360°) · π · Radius².", true),
-    ex("m2-6b-formula-mc", "Welche Formel stimmt?", generateCircleSectorFormulaMC, "Der Sektor ist ein Anteil des ganzen Kreises: Anteil = Mittelpunktswinkel : 360°, davon die Kreisfläche π · r²."),
+    ex("m2-6b-formula-mc", "Welche Formel stimmt?", generateCircleSectorFormulaMC, "Der Sektor ist ein Anteil des ganzen Kreises: Anteil = Mittelpunktswinkel : 360°. Nimm diesen Anteil vom Flächeninhalt π · r² bzw. vom Umfang 2 · π · r."),
     ex("m2-6b-bogen", "Bogenlänge des Kreissektors", generateArcLength, "Bogenlänge = (Mittelpunktswinkel : 360°) · 2 · π · Radius.", true)
   ]),
   chapter("7a", "Baumdarstellungen, Wiederholung und Vertiefung", [
@@ -7624,15 +7646,15 @@ const JAHR2_CHAPTERS = [
   chapter("7c", "Simulationen/Statistik praktisch", [
     ex("m2-7c-1", "Relative Häufigkeit", generateRelativeFrequency, "Relative Häufigkeit = absolute Häufigkeit : Gesamtzahl der Versuche · 100%.", true),
     ex("m2-7c-laplace", "Laplace-Wahrscheinlichkeit", generateLaplaceProb, "Bei gleich wahrscheinlichen Ergebnissen: Wahrscheinlichkeit = Anzahl günstiger Fälle : Anzahl möglicher Fälle."),
-    ex("m2-7c-pfad", "Pfadwahrscheinlichkeit aus Baumdiagramm", generatePathProbability, "Bei unabhängigen, aufeinanderfolgenden Ereignissen multiplizierst du die Wahrscheinlichkeiten entlang des Pfades.")
+    ex("m2-7c-pfad", "Pfadwahrscheinlichkeit aus Baumdiagramm", generatePathProbability, "Entlang eines Pfades im Baumdiagramm werden die Wahrscheinlichkeiten multipliziert: Zähler mal Zähler, Nenner mal Nenner.")
   ]),
   chapter("8", "Zylinder", [
-    ex("m2-8-vol", "Volumen Zylinder", generateCylinderVolume, "Volumen = π · Radius² · Höhe.", true),
-    ex("m2-8-surf", "Oberfläche Zylinder", generateCylinderSurface, "Oberfläche = 2 · π · Radius² (Deckel+Boden) + 2 · π · Radius · Höhe (Mantel).", true),
+    ex("m2-8-vol", "Volumen Zylinder", generateCylinderVolume, "Grundfläche mal Höhe: V = π · r² · h. Ist der Durchmesser gegeben, zuerst halbieren.", true),
+    ex("m2-8-surf", "Oberflächeninhalt Zylinder", generateCylinderSurface, "Zwei Kreise und der Mantel (ein Rechteck, so lang wie der Kreisumfang): S = 2 · π · r² + 2 · π · r · h.", true),
     ex("m2-8-fehlend", "Fehlende Grösse beim Zylinder", generateCylinderMissing, "Löse V = π · r² · h nach der gesuchten Grösse auf: r = √(V : (π · h)), bzw. h = V : (π · r²).", true),
-    ex("m2-8-kegel", "Kegelvolumen", generateConeVolume, "Volumen = ⅓ · π · Radius² · Höhe.", true),
-    ex("m2-8-kugel-vol", "Kugelvolumen", generateSphereVolume, "Volumen = 4/3 · π · Radius³.", true),
-    ex("m2-8-kugel-surf", "Kugeloberfläche", generateSphereSurface, "Oberfläche = 4 · π · Radius².", true)
+    ex("m2-8-kegel", "Kegelvolumen", generateConeVolume, "Ein Kegel ist ein Drittel des Zylinders mit gleicher Grundfläche und Höhe: V = π · r² · h : 3.", true),
+    ex("m2-8-kugel-vol", "Kugelvolumen", generateSphereVolume, "V = 4 · π · r³ : 3. Rechne zuerst r · r · r.", true),
+    ex("m2-8-kugel-surf", "Kugeloberfläche", generateSphereSurface, "S = 4 · π · r²: so gross wie vier Kreise mit dem gleichen Radius.", true)
   ]),
   chapter("9a", "Weg – Zeit – Geschwindigkeit", [
     ex("m2-9a-v", "Geschwindigkeit berechnen", generateSpeed, "Geschwindigkeit = Strecke : Zeit."),
@@ -7694,9 +7716,9 @@ const JAHR3_CHAPTERS = [
     ex("m3-4b-autokosten", "Autokosten und Kilometerkosten", generateCarCosts, "Kosten pro Jahr = fixe Kosten + variable Kosten pro km · Fahrleistung. Kilometerkosten = Kosten pro Jahr : Fahrleistung.", true)
   ]),
   chapter("5a", "Der Kegel und die Kugel", [
-    ex("m3-5a-kegel", "Kegelvolumen", generateConeVolume, "Volumen = ⅓ · π · Radius² · Höhe.", true),
-    ex("m3-5a-kugel", "Kugelvolumen", generateSphereVolume, "Volumen = 4/3 · π · Radius³.", true),
-    ex("m3-5a-kugel-ober", "Kugeloberfläche", generateSphereSurface, "Oberfläche = 4 · π · Radius².", true),
+    ex("m3-5a-kegel", "Kegelvolumen", generateConeVolume, "Ein Kegel ist ein Drittel des Zylinders mit gleicher Grundfläche und Höhe: V = π · r² · h : 3.", true),
+    ex("m3-5a-kugel", "Kugelvolumen", generateSphereVolume, "V = 4 · π · r³ : 3. Rechne zuerst r · r · r.", true),
+    ex("m3-5a-kugel-ober", "Kugeloberfläche", generateSphereSurface, "S = 4 · π · r²: so gross wie vier Kreise mit dem gleichen Radius.", true),
     ex("m3-5a-radius", "Kugelradius aus dem Volumen", generateSphereRadius, "Löse V = 4 · π · r³ : 3 nach r auf: r³ = 3 · V : (4 · π), dann die dritte Wurzel ziehen.", true)
   ]),
   chapter("5b", "Regelmässige Körper", [

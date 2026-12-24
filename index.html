@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.2</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2895,56 +2895,56 @@ function generateAxisReflectionX() { const x = rndNonZero(-10, 10), y = rndNonZe
 function generateAxisReflectionY() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} an der y-Achse. Wie lautet die x-Koordinate des Bildpunkts P'?`, answerType: "number", correct: -x, solution: `An der y-Achse: y bleibt, x wechselt das Vorzeichen.\nP'${pkt(-x, y)} → x = ${-x}` }; }
 function generatePointReflection() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} am Nullpunkt O. Wie lautet der Bildpunkt P'?`, answerType: "pair", pairStyle: "coordinate", correct: [-x, -y], solution: `Am Nullpunkt wechseln beide Koordinaten das Vorzeichen:\nP${pkt(x, y)} → P'${pkt(-x, -y)}` }; }
 function generatePowerCalc() { const base = rnd(2, 9), exp = rnd(2, 4); return { visual: null, prompt: `Berechne: ${base}^${exp} =`, answerType: "number", correct: Math.pow(base, exp) }; }
-function generatePowerRule() { const base = rnd(2, 9), e1 = rnd(2, 4), e2 = rnd(2, 4); return { visual: null, prompt: `Vereinfache: ${base}^${e1} · ${base}^${e2} = ${base}^?`, answerType: "number", correct: e1 + e2, solution: `Gleiche Basis: Exponenten addieren.\n${base}^${e1} · ${base}^${e2} = ${base}^(${e1} + ${e2}) = ${base}^${e1 + e2}` }; }
+function generatePowerRule() { const base = rnd(2, 9), e1 = rnd(2, 5), e2 = rnd(2, 5); return { visual: null, prompt: `Schreibe als eine einzige Potenz: ${base}^${e1} · ${base}^${e2} = ${base}ⁿ\nn = ?`, answerType: "number", correct: e1 + e2, solution: `${base}^${e1} sind ${e1} Faktoren ${base}, ${base}^${e2} sind ${e2} Faktoren ${base}.\nZusammen: ${e1} + ${e2} = ${e1 + e2} Faktoren → ${base}^${e1 + e2}` }; }
 function generateOrderOfOperations() {
-  const withBrackets = Math.random() < 0.4;
-  if (withBrackets) {
-    const b = rnd(2, 12);
-    const useSub = Math.random() < 0.5;
-    const a = useSub ? rnd(b + 1, b + 12) : rnd(2, 15);
-    const inner = useSub ? a - b : a + b;
-    const c = rnd(2, 9);
-    return { visual: null, prompt: `Berechne: (${a} ${useSub ? "−" : "+"} ${b}) · ${c} =`, answerType: "number", correct: inner * c, solution: `Zuerst die Klammer: ${a} ${useSub ? "−" : "+"} ${b} = ${inner}\nDann: ${inner} · ${c} = ${inner * c}` };
+  const task = (term, steps, correct) => ({ visual: null, prompt: `Berechne: ${term} =`, answerType: "number", correct, solution: steps });
+  const t = rnd(0, 7), c = rnd(2, 9);
+  if (t <= 2) { // mit Klammer
+    const plus = Math.random() < 0.5, op = plus ? "+" : "−";
+    if (t === 0) { const b = rnd(2, 12), a = plus ? rnd(2, 15) : rnd(b + 1, b + 12), inner = plus ? a + b : a - b; return task(`(${a} ${op} ${b}) · ${c}`, `Zuerst die Klammer: ${a} ${op} ${b} = ${inner}\nDann: ${inner} · ${c} = ${inner * c}`, inner * c); }
+    if (t === 1) { const q = rnd(2, 9), inner = q * c, b = plus ? rnd(1, inner - 1) : rnd(2, 15), a = plus ? inner - b : inner + b; return task(`(${a} ${op} ${b}) : ${c}`, `Zuerst die Klammer: ${a} ${op} ${b} = ${inner}\nDann: ${inner} : ${c} = ${q}`, q); }
+    const x = rnd(5, 20), y = rnd(2, x - 1), inner = plus ? x + y : x - y, a = inner + rnd(5, 40); return task(`${a} − (${x} ${op} ${y})`, `Zuerst die Klammer: ${x} ${op} ${y} = ${inner}\nDann: ${a} − ${inner} = ${a - inner}`, a - inner);
   }
-  const b = rnd(2, 9), d = rnd(2, 9);
-  const product = b * d;
-  const useSub = Math.random() < 0.5;
-  const mulFirst = Math.random() < 0.5;
-  // Bei Subtraktion muss das Ergebnis zur Reihenfolge passen und positiv bleiben:
-  // "a − b × d" braucht a > b·d, "b × d − a" braucht a < b·d.
-  const a = !useSub ? rnd(2, 30) : mulFirst ? rnd(product + 1, product + 20) : rnd(1, product - 1);
-  const correct = !useSub ? a + product : mulFirst ? a - product : product - a;
-  const prompt = mulFirst
-    ? `Berechne: ${a} ${useSub ? "−" : "+"} ${b} · ${d} =`
-    : `Berechne: ${b} · ${d} ${useSub ? "−" : "+"} ${a} =`;
-  return { visual: null, prompt, answerType: "number", correct, solution: `Punkt vor Strich: zuerst ${b} · ${d} = ${product}\nDann: ${mulFirst ? `${a} ${useSub ? "−" : "+"} ${product}` : `${product} ${useSub ? "−" : "+"} ${a}`} = ${correct}` };
+  if (t <= 5) { // Punkt vor Strich
+    const b = rnd(2, 9), product = b * c, plus = Math.random() < 0.5, first = Math.random() < 0.6;
+    // Bei Subtraktion bleibt das Ergebnis positiv
+    const a = plus ? rnd(2, 30) : first ? rnd(product + 1, product + 20) : rnd(1, product - 1), op = plus ? "+" : "−";
+    const correct = plus ? a + product : first ? a - product : product - a;
+    return task(first ? `${a} ${op} ${b} · ${c}` : `${b} · ${c} ${op} ${a}`, `Punkt vor Strich: zuerst ${b} · ${c} = ${product}\nDann: ${first ? `${a} ${op} ${product}` : `${product} ${op} ${a}`} = ${correct}`, correct);
+  }
+  if (t === 6) { const q = rnd(2, 9), a = rnd(q + 1, q + 25), plus = Math.random() < 0.5, r = plus ? a + q : a - q, op = plus ? "+" : "−"; return task(`${a} ${op} ${q * c} : ${c}`, `Punkt vor Strich: zuerst ${q * c} : ${c} = ${q}\nDann: ${a} ${op} ${q} = ${r}`, r); }
+  const b = rnd(2, 6), d = rnd(1, 15), p = b * c, a = p + rnd(1, 20); return task(`${a} − ${b} · ${c} + ${d}`, `Punkt vor Strich: zuerst ${b} · ${c} = ${p}\nDann von links nach rechts: ${a} − ${p} + ${d} = ${a - p} + ${d} = ${a - p + d}`, a - p + d);
 }
-function generateVariables() { const a = rnd(2, 9), b = rnd(0, 20), x = rnd(-5, 10); const sign = b >= 0 ? "+" : "−"; return { visual: null, prompt: `Berechne den Wert des Terms ${a}x ${sign} ${Math.abs(b)} für x = ${x}.`, answerType: "number", correct: a * x + b, solution: `${a} · (${x}) ${sign} ${Math.abs(b)} = ${a * x} ${sign} ${Math.abs(b)} = ${a * x + b}` }; }
+// Nur natürliche Zahlen (negative Zahlen kommen erst in Kapitel 6)
+function generateVariables() {
+  const v = pickOne(["a", "b", "k", "x", "y", "n"]), x = rnd(2, 12), a = rnd(2, 9), t = rnd(0, 3);
+  const task = (term, calc, correct) => ({ visual: null, prompt: `Berechne den Wert des Terms ${term} für ${v} = ${x}.`, answerType: "number", correct, solution: `Setze ${x} für ${v} ein:\n${calc}` });
+  if (t === 0) { const b = rnd(1, 20); return task(`${a} · ${v} + ${b}`, `${a} · ${x} + ${b} = ${a * x} + ${b} = ${a * x + b}`, a * x + b); }
+  if (t === 1) { const b = rnd(1, a * x - 1); return task(`${a} · ${v} − ${b}`, `${a} · ${x} − ${b} = ${a * x} − ${b} = ${a * x - b}`, a * x - b); }
+  if (t === 2) { const b = a * x + rnd(1, 20); return task(`${b} − ${a} · ${v}`, `${b} − ${a} · ${x} = ${b} − ${a * x} = ${b - a * x}`, b - a * x); }
+  const b = rnd(1, 9); return task(`${a} · (${v} + ${b})`, `${a} · (${x} + ${b}) = ${a} · ${x + b} = ${a * (x + b)}`, a * (x + b));
+}
 function generateIsPrime() { const n = rnd(2, 100); return { visual: null, prompt: `Ist ${n} eine Primzahl?`, answerType: "boolean", correct: isPrime(n) ? 1 : 0 }; }
 // Lösungswege: kgV über Vielfachenliste, Teiler als Paare
 function kgvSolution(a, b) {
   const L = lcmFn(a, b), big = Math.max(a, b), small = Math.min(a, b);
   const mults = []; for (let k = big; k <= L; k += big) mults.push(k);
-  return `Vielfache von ${big}: ${mults.join(", ")}\nDas erste, das auch durch ${small} teilbar ist: ${L}\nkgV = ${L}`;
+  return `Vielfache von ${big}: ${mults.join(", ")}\nDie erste Zahl, die auch durch ${small} teilbar ist: ${L}\nkgV = ${L}`;
 }
 function divisorSolution(n) {
   const pairs = []; for (let i = 1; i * i <= n; i++) if (n % i === 0) pairs.push(i * i === n ? `${i}` : `${i}·${n / i}`);
   return `Teilerpaare von ${n}: ${pairs.join(", ")}\nAnzahl Teiler: ${countDivisors(n)}`;
 }
 function generateDivisorCount() { const n = rnd(4, 40); return { visual: null, prompt: `Wie viele Teiler hat die Zahl ${n}?`, answerType: "number", correct: countDivisors(n), solution: divisorSolution(n) }; }
-function generateLcm() { const a = rnd(2, 12), b = rnd(2, 12); return { visual: null, prompt: `Wie lautet das kleinste gemeinsame Vielfache (kgV) von ${a} und ${b}?`, answerType: "number", correct: lcmFn(a, b), solution: kgvSolution(a, b) }; }
+function generateLcm() { const a = rnd(2, 15); let b; do { b = rnd(2, 15); } while (b === a || lcmFn(a, b) > 120); return { visual: null, prompt: `Wie lautet das kleinste gemeinsame Vielfache (kgV) von ${a} und ${b}?`, answerType: "number", correct: lcmFn(a, b), solution: kgvSolution(a, b) }; }
 function generatePrimeFactorization() {
-  const smallPrimes = [2, 3, 5, 7];
-  let factors = [], n = 1;
-  const count = rnd(2, 4);
-  for (let i = 0; i < count; i++) {
-    const p = smallPrimes[rnd(0, smallPrimes.length - 1)];
-    if (n * p > 100) break;
-    factors.push(p); n *= p;
-  }
-  if (factors.length < 2) { factors = [2, 3]; n = 6; }
-  factors.sort((a, b) => a - b);
-  return { visual: null, prompt: `Zerlege ${n} in Primfaktoren (z.B. 2 · 2 · 3).`, answerType: "factors", correct: factors };
+  let factors, n;
+  do {
+    factors = Array.from({ length: rnd(2, 5) }, () => pickOne([2, 2, 2, 3, 3, 3, 5, 5, 7, 11, 13])).sort((a, b) => a - b);
+    n = factors.reduce((p, f) => p * f, 1);
+  } while (n > 200 || (factors.length === 2 && Math.random() < 0.6));
+  let rest = n; const steps = factors.map(f => { const line = `${rest} : ${f} = ${rest / f}`; rest /= f; return line; });
+  return { visual: null, prompt: `Zerlege ${n} in Primfaktoren (Schreibweise z.B. 2 · 2 · 3 oder 2^2 · 3).`, answerType: "factors", correct: factors, solution: `Teile immer durch die kleinste Primzahl, die aufgeht:\n${steps.join("\n")}\n${n} = ${factors.join(" · ")}` };
 }
 
 /* ---- Basiswissen: Generatoren ---- */
@@ -3101,11 +3101,10 @@ function generateNegExponentRuleMC() {
   return { visual: null, prompt: `Wie schreibt man ${base}^-${n} ohne negativen Exponenten?`, answerType: "mc", options, correct };
 }
 function generateGgt() {
-  const g = rnd(2, 10);
-  let m = rnd(1, 8), n = rnd(1, 8);
-  while (gcdFn(m, n) !== 1) { m = rnd(1, 8); n = rnd(1, 8); }
+  const g = rnd(2, 12);
+  let m, n; do { m = rnd(1, 8); n = rnd(1, 8); } while (m === n || gcdFn(m, n) !== 1);
   const a = g * m, b = g * n;
-  return { visual: null, prompt: `Wie lautet der grösste gemeinsame Teiler (ggT) von ${a} und ${b}?`, answerType: "number", correct: g, solution: `${a} = ${g} · ${m}\n${b} = ${g} · ${n}\n${m} und ${n} haben keinen gemeinsamen Teiler mehr → ggT = ${g}` };
+  return { visual: null, prompt: `Wie lautet der grösste gemeinsame Teiler (ggT) von ${a} und ${b}?`, answerType: "number", correct: g, solution: `${a} = ${g} · ${m}\n${b} = ${g} · ${n}\n${m} und ${n} haben ausser 1 keinen gemeinsamen Teiler → ggT = ${g}` };
 }
 function generateKgvBW() { const a = rnd(2, 15), b = rnd(2, 15); return { visual: null, prompt: `Wie lautet das kleinste gemeinsame Vielfache (kgV) von ${a} und ${b}?`, answerType: "number", correct: lcmFn(a, b), solution: kgvSolution(a, b) }; }
 
@@ -4516,24 +4515,36 @@ function generateConstructionMixedTask() {
 }
 
 function generateCalcChain() {
-  let start = rnd(1, 30), val = start;
-  const steps = rnd(2, 3), opsText = [];
-  for (let i = 0; i < steps; i++) {
-    const t = rnd(0, 2);
-    if (t === 0) { const n = rnd(2, 25); val += n; opsText.push(`+${n}`); }
-    else if (t === 1 && val > 2) { const n = rnd(2, Math.min(25, val)); val -= n; opsText.push(`−${n}`); }
-    else if (t === 1) { const n = rnd(2, 25); val += n; opsText.push(`+${n}`); }
-    else { const n = rnd(2, 4); val *= n; opsText.push(`·${n}`); }
+  const start = rnd(2, 30), ops = [], lines = [];
+  let val = start, last = -1;
+  for (let i = 0, steps = rnd(3, 4); i < steps; i++) {
+    let t; do { t = rnd(0, 3); } while (t === last || (t === 1 && val < 4) || (t === 2 && val > 60) || (t === 3 && ![2, 3, 4, 5].some(k => val % k === 0 && val > k)));
+    last = t;
+    let n, r;
+    if (t === 0) { n = rnd(2, 25); r = val + n; } else if (t === 1) { n = rnd(2, Math.min(25, val - 1)); r = val - n; } else if (t === 2) { n = rnd(2, 5); r = val * n; } else { n = pickOne([2, 3, 4, 5].filter(k => val % k === 0 && val > k)); r = val / n; }
+    const op = `${["+", "−", "·", ":"][t]} ${n}`;
+    ops.push(op); lines.push(`${val} ${op} = ${r}`); val = r;
   }
-  return { visual: null, prompt: `Rechenkette: Starte bei ${start}. Rechne der Reihe nach: ${opsText.join(", ")}. Was ist das Ergebnis?`, answerType: "number", correct: val };
+  return { visual: null, prompt: `Rechenkette: Starte bei ${start} und rechne immer mit dem Zwischenergebnis weiter.\n${ops.join("  →  ")}\nWelche Zahl kommt am Schluss heraus?`, answerType: "number", correct: val, solution: lines.join("\n") };
+}
+function divisibilityWhy(n, d) {
+  const s = String(n), qs = [...s].reduce((a, c) => a + Number(c), 0), ok = n % d === 0, is = b => b ? "ist" : "ist nicht";
+  const sum = `Quersumme: ${[...s].join(" + ")} = ${qs}`;
+  if (d === 2) return `Entscheidend ist die letzte Ziffer: ${s.slice(-1)} ist ${ok ? "gerade" : "ungerade"}.`;
+  if (d === 5) return `Die letzte Ziffer muss 0 oder 5 sein. Hier ist sie ${s.slice(-1)}.`;
+  if (d === 10) return `Die letzte Ziffer muss 0 sein. Hier ist sie ${s.slice(-1)}.`;
+  if (d === 3 || d === 9) return `${sum}\n${qs} ${is(ok)} durch ${d} teilbar.`;
+  if (d === 4) return `Entscheidend sind die letzten zwei Ziffern: ${s.slice(-2)} ${is(ok)} durch 4 teilbar.`;
+  if (d === 6) return `Die Zahl muss durch 2 UND durch 3 teilbar sein.\nLetzte Ziffer ${s.slice(-1)}: ${n % 2 === 0 ? "gerade" : "ungerade"}. ${sum} (${n % 3 === 0 ? "" : "nicht "}durch 3 teilbar).`;
+  const q = Math.floor(n / d); return ok ? `${n} : ${d} = ${q}, es bleibt kein Rest.` : `${q} · ${d} = ${q * d}, es bleibt der Rest ${n - q * d}.`;
 }
 function generateDivisibilityRuleTruth() {
-  const divs = [2, 3, 4, 5, 6, 8, 9, 10, 11];
-  const d = divs[rnd(0, divs.length - 1)];
+  const d = pickOne([2, 3, 3, 4, 4, 5, 6, 6, 8, 9, 9, 10, 11]);
   const makeTrue = Math.random() < 0.5;
-  let n;
-  if (makeTrue) { n = d * rnd(5, 80); } else { do { n = rnd(50, 900); } while (n % d === 0); }
-  return { visual: null, prompt: `${n} ist durch ${d} teilbar.`, answerType: "boolean", correct: makeTrue ? 1 : 0 };
+  // Falsche Aussagen mit Fallen: z.B. durch 3? → Zahl endet auf 3; durch 6? → nur gerade oder nur durch 3 teilbar
+  const trap = n => d === 3 || d === 9 ? n % 10 === d || (d === 9 && n % 3 === 0) : d === 4 || d === 8 ? n % 2 === 0 : d === 6 ? n % 2 === 0 || n % 3 === 0 : d === 10 ? n % 5 === 0 : d === 11 ? n % 10 === 1 : true;
+  let n; do { n = rnd(50, 900); } while (makeTrue ? n % d !== 0 : n % d === 0 || !trap(n));
+  return { visual: null, prompt: `${n} ist durch ${d} teilbar.`, answerType: "boolean", correct: makeTrue ? 1 : 0, solution: divisibilityWhy(n, d) };
 }
 
 // Säulendiagramm mit beschrifteter senkrechter Achse (Teilung 1, Beschriftung alle 2) zum Ablesen.
@@ -4572,7 +4583,7 @@ function generateBarChartRead() {
   const values = Array.from({ length: n }, () => rnd(2, 20));
   const max = Math.max(...values) + 2;
   const idx = rnd(0, n - 1);
-  return { visual: barChartAxisSVG(labels, values), prompt: `Das Säulendiagramm zeigt die Anzahl verkaufter Glacen pro Tag. Wie viele waren es am ${{ Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag" }[labels[idx]]}?`, answerType: "number", correct: values[idx] };
+  return { visual: barChartAxisSVG(labels, values), prompt: `Das Säulendiagramm zeigt die Anzahl verkaufter Glacen pro Tag. Wie viele waren es am ${{ Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag" }[labels[idx]]}?`, answerType: "number", correct: values[idx], solution: `Von der oberen Kante der Säule «${labels[idx]}» waagrecht zur Achse links: ${values[idx]}\nEine feine Linie bedeutet 1, eine beschriftete Linie 2 mehr.` };
 }
 function generateBarChartMaxHotspot() {
   const n = rnd(4, 5);
@@ -4594,14 +4605,17 @@ function generateBarChartMaxHotspot() {
     hotspotMode: "point",
     viewBox: "0 0 240 180",
     target: { x: barX + barW / 2, y: baseY - bh / 2 },
-    tolerance: 14
+    tolerance: 14,
+    // Die ganze Säule zählt als Treffer, nicht nur ihre Mitte
+    targetRect: { x1: barX - 4, y1: baseY - bh - 6, x2: barX + barW + 4, y2: baseY + 18 },
+    solution: `Die Säule «${labels[maxIdx]}» reicht am weitesten nach oben.`
   };
 }
 function generateFractionOfQuantity() {
   const dens = [2, 3, 4, 5, 6, 8, 10];
   const d = dens[rnd(0, dens.length - 1)];
   let n; do { n = rnd(1, d - 1); } while (gcdFn(n, d) !== 1);
-  const mult = rnd(1, 12);
+  const mult = rnd(2, 12);
   const total = d * mult;
   const units = ["kg", "cm", "Fr.", "Liter", "m"];
   const unit = units[rnd(0, units.length - 1)];
@@ -4617,21 +4631,29 @@ function generatePercentToFractionM1() {
 }
 function formatClock(h, m) { return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; }
 function generateTimeSpan() {
-  const startH = rnd(6, 22), startM = [0, 15, 30, 45][rnd(0, 3)];
-  const startTotal = startH * 60 + startM;
-  const startStr = formatClock(startH, startM);
+  const startH = rnd(6, 22), startM = rnd(0, 11) * 5;
+  const start = startH * 60 + startM;
+  const clock = t => formatClock(Math.floor(t / 60) % 24, t % 60);
+  // Lösungsweg wie im Skript: bis zur vollen Stunde, volle Stunden, restliche Minuten
+  const steps = (from, to) => {
+    const full = Math.ceil(from / 60) * 60;
+    if (to <= full) return `${clock(from)} → ${clock(to)} (${to - from} min)`;
+    const last = Math.floor(to / 60) * 60;
+    let s = clock(from);
+    if (full > from) s += ` → ${clock(full)} (${full - from} min)`;
+    if (last > full) s += ` → ${clock(last)} (${(last - full) / 60} h)`;
+    if (to > last) s += ` → ${clock(to)} (${to - last} min)`;
+    return s;
+  };
   if (Math.random() < 0.5) {
-    const dur = rnd(2, 12) * 15;
-    const endTotal = (startTotal + dur) % 1440;
-    const eh = Math.floor(endTotal / 60), em = endTotal % 60;
-    return { visual: null, prompt: `Ein Film beginnt um ${startStr} Uhr und dauert ${dur} Minuten. Um wie viel Uhr endet er? (Eingabe Stunde|Minute, 24-Stunden-Format)`, answerType: "pair", pairStyle: "coordinate", correct: [eh, em] };
+    const dur = rnd(14, 36) * 5, end = start + dur;
+    return { visual: null, prompt: `Ein Film beginnt um ${clock(start)} Uhr und dauert ${dur} Minuten. Um wie viel Uhr endet er? (Eingabe Stunde|Minute, 24-Stunden-Format)`, answerType: "pair", pairStyle: "coordinate", correct: [Math.floor(end / 60) % 24, end % 60],
+      solution: `${dur} min = ${Math.floor(dur / 60)} h${dur % 60 ? ` ${dur % 60} min` : ""}\n${steps(start, end)}\nEnde: ${clock(end)} Uhr` };
   }
-  let endH = rnd(startH, Math.min(23, startH + 4)), endM = [0, 15, 30, 45][rnd(0, 3)];
-  let endTotal = endH * 60 + endM;
-  if (endTotal <= startTotal) endTotal += 60;
-  endH = Math.floor((endTotal % 1440) / 60); endM = endTotal % 60;
-  const endStr = formatClock(endH, endM);
-  return { visual: null, prompt: `Ein Zug fährt um ${startStr} Uhr ab und kommt um ${endStr} Uhr an. Wie lange dauert die Fahrt (in Minuten)?`, answerType: "number", correct: endTotal - startTotal };
+  const dur = rnd(5, 50) * 5, end = Math.min(start + dur, 1435);
+  const span = end - start;
+  return { visual: null, prompt: `Ein Zug fährt um ${clock(start)} Uhr ab und kommt um ${clock(end)} Uhr an. Wie lange dauert die Fahrt (in Minuten)?`, answerType: "number", correct: span,
+    solution: `${steps(start, end)}\nZusammen: ${span >= 60 ? `${Math.floor(span / 60)} h${span % 60 ? ` ${span % 60} min` : ""} = ` : ""}${span} min` };
 }
 
 /* ---- Jahr 1, Kapitel 3 nach Skript M1 K3 (Daten, Grössen und Prozente) ---- */
@@ -4653,11 +4675,12 @@ function generateTallyCount() {
   const counts = t.cats.map(() => rnd(1, 7));
   const list = shuffleArr(t.cats.flatMap((c, i) => Array(counts[i]).fill(c)));
   const idx = rnd(0, t.cats.length - 1);
+  const strokes = n => n > 5 ? `${"|".repeat(5)} ${"|".repeat(n - 5)}` : "|".repeat(n);
   return {
     visual: null,
     prompt: `${list.length} Kinder wurden ${t.q} gefragt:\n${list.join(", ")}\nZähle aus: Wie oft wurde «${t.cats[idx]}» genannt?`,
     answerType: "number", correct: counts[idx],
-    solution: t.cats.map((c, i) => `${c}: ${"|".repeat(counts[i])} = ${counts[i]}`).join("\n") + `\nKontrolle: ${counts.join(" + ")} = ${list.length}`
+    solution: t.cats.map((c, i) => `${c}: ${strokes(counts[i])} → ${counts[i]}`).join("\n") + `\nKontrolle: ${counts.join(" + ")} = ${list.length}`
   };
 }
 function generateShareFractionK3() {
@@ -4772,43 +4795,43 @@ function generateMultiUnit(pairs) {
   return {
     visual: null, answerType: "number", correct: toSmall ? totalB : totalA,
     prompt: `Schreibe mit einer Einheit: ${a} ${A} ${b} ${B} = ? ${toSmall ? B : A}`,
-    solution: `1 ${A} = ${f} ${B}\n${a} ${A} ${b} ${B} = ${a * f} ${B} + ${b} ${B} = ${totalB} ${B}` + (toSmall ? "" : ` = ${fmtK3(totalA)} ${A}`)
+    solution: `1 ${A} = ${f} ${B}\n${a} ${A} ${b} ${B} = ${fmtK3(a * f)} ${B} + ${b} ${B} = ${fmtK3(totalB)} ${B}` + (toSmall ? "" : ` = ${fmtK3(totalA)} ${A}`)
   };
 }
 function generateMultiUnit3B() { return generateMultiUnit(MULTI_UNIT_PAIRS_3B); }
 function generateMultiUnit3C() { return generateMultiUnit(MULTI_UNIT_PAIRS_3C); }
 // Schätzen: [Gegenstand, Optionen, richtige Option]
 const ESTIMATES_3B = [
-  ["Höhe eines Schulzimmers", ["30 cm", "3 m", "30 m"], "3 m"],
-  ["Länge eines Fussballfeldes", ["10 m", "100 m", "1 km"], "100 m"],
-  ["Inhalt einer Kaffeetasse", ["2 ml", "2 dl", "2 l"], "2 dl"],
-  ["Inhalt einer Badewanne", ["15 l", "150 l", "1500 l"], "150 l"],
-  ["Gewicht eines Apfels", ["15 g", "150 g", "1.5 kg"], "150 g"],
-  ["Gewicht eines Velos", ["1.5 kg", "15 kg", "150 kg"], "15 kg"],
-  ["Länge eines Schulhefts", ["3 cm", "30 cm", "3 m"], "30 cm"],
-  ["Gewicht eines Elefanten", ["50 kg", "500 kg", "5 t"], "5 t"],
-  ["Höhe einer Tür", ["20 dm", "20 m", "200 mm"], "20 dm"],
-  ["Dicke einer Münze", ["2 mm", "2 cm", "2 dm"], "2 mm"],
-  ["Inhalt einer Wasserflasche", ["15 cl", "150 cl", "15 l"], "150 cl"],
-  ["Gewicht eines Autos", ["150 kg", "1.5 t", "15 t"], "1.5 t"],
-  ["Gewicht einer Maus", ["20 mg", "20 g", "2 kg"], "20 g"],
-  ["Inhalt eines Esslöffels", ["15 ml", "15 cl", "15 dl"], "15 ml"]
+  ["Höhe eines Schulzimmers", ["30 cm", "3 m", "30 m"], "3 m", "Eine Tür ist etwa 2 m hoch, das Zimmer etwas höher."],
+  ["Länge eines Fussballfeldes", ["10 m", "100 m", "1 km"], "100 m", "Ein 100-m-Lauf ist etwa so lang wie ein Fussballfeld."],
+  ["Inhalt einer Kaffeetasse", ["2 ml", "2 dl", "2 l"], "2 dl", "2 ml sind nur ein paar Tropfen, 2 l sind zwei Milchpackungen."],
+  ["Inhalt einer Badewanne", ["15 l", "150 l", "1500 l"], "150 l", "Ein Putzeimer fasst etwa 10 l. In die Badewanne passen etwa 15 Eimer."],
+  ["Gewicht eines Apfels", ["15 g", "150 g", "1.5 kg"], "150 g", "Eine Tafel Schokolade wiegt 100 g, ein Apfel etwas mehr."],
+  ["Gewicht eines Velos", ["1.5 kg", "15 kg", "150 kg"], "15 kg", "Ein Velo kann man noch hochheben. 1.5 kg wiegt eine grosse Wasserflasche."],
+  ["Länge eines Schulhefts", ["3 cm", "30 cm", "3 m"], "30 cm", "Ein A4-Heft ist etwa so lang wie ein 30-cm-Lineal."],
+  ["Gewicht eines Elefanten", ["50 kg", "500 kg", "5 t"], "5 t", "Ein Auto wiegt etwa 1.5 t, ein Elefant so viel wie etwa 3 Autos."],
+  ["Höhe einer Tür", ["20 dm", "20 m", "200 mm"], "20 dm", "Eine Tür ist etwa 2 m hoch: 2 m = 20 dm."],
+  ["Dicke einer Münze", ["2 mm", "2 cm", "2 dm"], "2 mm", "2 cm ist etwa der Durchmesser einer Münze, nicht ihre Dicke."],
+  ["Inhalt einer Wasserflasche", ["15 cl", "150 cl", "15 l"], "150 cl", "Eine grosse Flasche fasst 1.5 l: 1.5 l = 150 cl."],
+  ["Gewicht eines Autos", ["150 kg", "1.5 t", "15 t"], "1.5 t", "150 kg wiegen etwa zwei Erwachsene. Ein Auto ist viel schwerer, aber leichter als ein Lastwagen (15 t)."],
+  ["Gewicht einer Maus", ["20 mg", "20 g", "2 kg"], "20 g", "20 g wiegen etwa zwei Briefe. 20 mg ist so leicht wie ein Reiskorn."],
+  ["Inhalt eines Esslöffels", ["15 ml", "15 cl", "15 dl"], "15 ml", "15 cl ist schon fast eine Tasse, 15 dl sind 1.5 l."]
 ];
 const ESTIMATES_3C = [
-  ["Fläche eines Fingernagels", ["1 mm²", "1 cm²", "1 dm²"], "1 cm²"],
-  ["Fläche eines A4-Blattes", ["6 cm²", "6 dm²", "6 m²"], "6 dm²"],
-  ["Fläche eines Schulzimmers", ["70 dm²", "70 m²", "70 a"], "70 m²"],
-  ["Fläche eines Fussballfeldes", ["70 m²", "70 a", "70 ha"], "70 a"],
-  ["Fläche des Kantons Zürich", ["1700 ha", "1700 km²", "170 a"], "1700 km²"],
-  ["Inhalt eines Kühlschranks", ["30 l", "300 l", "3000 l"], "300 l"],
-  ["Volumen eines Zuckerwürfels", ["1 mm³", "1 cm³", "1 dm³"], "1 cm³"],
-  ["Luft in einem Schulzimmer", ["2 m³", "20 m³", "200 m³"], "200 m³"],
-  ["Volumen einer Milchpackung (1 l)", ["1 cm³", "1 dm³", "1 m³"], "1 dm³"],
-  ["Wasser in einem Schwimmbecken", ["50 dm³", "500 m³", "50 hl"], "500 m³"]
+  ["Fläche eines Fingernagels", ["1 mm²", "1 cm²", "1 dm²"], "1 cm²", "Ein Fingernagel ist etwa 1 cm breit und 1 cm lang."],
+  ["Fläche eines A4-Blattes", ["6 cm²", "6 dm²", "6 m²"], "6 dm²", "Ein A4-Blatt ist etwa 3 dm lang und 2 dm breit: 3 · 2 = 6 dm²."],
+  ["Fläche eines Schulzimmers", ["70 dm²", "70 m²", "70 a"], "70 m²", "Ein Schulzimmer ist etwa 10 m lang und 7 m breit: 10 · 7 = 70 m²."],
+  ["Fläche eines Fussballfeldes", ["70 m²", "70 a", "70 ha"], "70 a", "Ein Fussballfeld ist etwa 100 m lang und 70 m breit: 7000 m² = 70 a."],
+  ["Fläche des Kantons Zürich", ["1700 ha", "1700 km²", "170 a"], "1700 km²", "Ganze Kantone misst man in km². 170 a sind nur etwa 2 bis 3 Fussballfelder."],
+  ["Inhalt eines Kühlschranks", ["30 l", "300 l", "3000 l"], "300 l", "30 l fasst ein Rucksack. In einen Kühlschrank passt viel mehr."],
+  ["Volumen eines Zuckerwürfels", ["1 mm³", "1 cm³", "1 dm³"], "1 cm³", "Die Kanten sind etwa 1 cm lang. 1 dm³ ist so viel wie 1 l Milch."],
+  ["Luft in einem Schulzimmer", ["2 m³", "20 m³", "200 m³"], "200 m³", "Etwa 70 m² Boden und 3 m Höhe: 70 · 3 = 210 m³."],
+  ["Volumen einer Milchpackung (1 l)", ["1 cm³", "1 dm³", "1 m³"], "1 dm³", "1 l = 1 dm³"],
+  ["Wasser in einem Schwimmbecken", ["50 dm³", "500 m³", "50 hl"], "500 m³", "Etwa 25 m lang, 10 m breit und 2 m tief: 25 · 10 · 2 = 500 m³."]
 ];
 function generateEstimate(list) {
-  const [thing, opts, ok] = pickOne(list);
-  return { visual: null, prompt: `Welche Schätzung passt? ${thing}`, answerType: "mc", options: opts.slice(), correct: ok };
+  const [thing, opts, ok, why] = pickOne(list);
+  return { visual: null, prompt: `Welche Schätzung passt? ${thing}`, answerType: "mc", options: opts.slice(), correct: ok, solution: `${why}\n→ ${ok}` };
 }
 function generateEstimate3B() { return generateEstimate(ESTIMATES_3B); }
 function generateEstimate3C() { return generateEstimate(ESTIMATES_3C); }
@@ -4821,7 +4844,7 @@ function generateTimeConvertK3() {
   }
   if (kind === 1) {
     const h = rnd(1, 5), q = pickOne([[".5", 30], [".25", 15], [".75", 45]]);
-    return { visual: null, answerType: "number", correct: h * 60 + q[1], prompt: `Wie viele Minuten sind ${h}${q[0]} h? (Achtung: Dezimalzahl!)`, solution: `${h}${q[0]} h = ${h} h + 0${q[0]} h = ${h * 60} min + ${q[1]} min = ${h * 60 + q[1]} min\n(${h}.5 h ist nicht ${h} h 50 min!)` };
+    return { visual: null, answerType: "number", correct: h * 60 + q[1], prompt: `Wie viele Minuten sind ${h}${q[0]} h? (Achtung: Dezimalzahl!)`, solution: `${h}${q[0]} h = ${h} h + 0${q[0]} h = ${h * 60} min + ${q[1]} min = ${h * 60 + q[1]} min\nAchtung: ${h}${q[0]} h ist nicht ${h} h ${q[0] === ".5" ? "50" : q[0].slice(1)} min.` };
   }
   if (kind === 2) {
     const h = rnd(1, 9), m = rnd(1, 59);
@@ -4895,7 +4918,7 @@ function generateRectAreaK3() {
   if (kind === 0) { const l = rnd(3, 20), b = rnd(3, 20); return { visual: null, answerType: "number", correct: l * b, prompt: `Ein Rechteck ist ${l} cm lang und ${b} cm breit. Wie gross ist der Flächeninhalt in cm²?`, solution: `A = Länge · Breite = ${l} · ${b} = ${l * b} cm²` }; }
   if (kind === 1) {
     const l = rnd(2, 16) * 10, b = rnd(1, 9) * 10, A = l * b;
-    return { visual: null, answerType: "number", correct: A / 100, prompt: `Eine rechteckige Wiese ist ${l} m lang und ${b} m breit. Wie gross ist sie in Aren (a)?`, solution: `A = ${l} m · ${b} m = ${A} m²\n1 a = 100 m² → ${A} m² = ${fmtK3(A / 100)} a` };
+    return { visual: null, answerType: "number", correct: A / 100, prompt: `Eine rechteckige Wiese ist ${l} m lang und ${b} m breit. Wie gross ist sie in Aren (a)?`, solution: `A = ${l} m · ${b} m = ${fmtK3(A)} m²\n1 a = 100 m² → ${fmtK3(A)} m² = ${fmtK3(A / 100)} a` };
   }
   const b = rnd(2, 12), l = rnd(3, 15), A = l * b;
   return { visual: null, answerType: "number", correct: l, prompt: `Ein Rechteck ist ${b} cm breit und hat einen Flächeninhalt von ${A} cm². Wie lang ist es (in cm)?`, solution: `Länge = Fläche : Breite = ${A} : ${b} = ${l} cm` };
@@ -4903,8 +4926,8 @@ function generateRectAreaK3() {
 // Quader: Volumen in cm³ bzw. in Litern
 function generateBoxVolumeK3() {
   const l = rnd(2, 12) * 5, b = rnd(2, 8) * 5, h = rnd(2, 8) * 5, V = l * b * h;
-  if (Math.random() < 0.5) return { visual: null, answerType: "number", correct: V, prompt: `Eine Schachtel ist ${l} cm lang, ${b} cm breit und ${h} cm hoch. Wie gross ist ihr Volumen in cm³?`, solution: `V = ${l} · ${b} · ${h} = ${V} cm³` };
-  return { visual: null, answerType: "number", correct: V / 1000, prompt: `Ein Aquarium ist ${l} cm lang, ${b} cm breit und ${h} cm hoch. Wie viele Liter Wasser fasst es?`, solution: `V = ${l} · ${b} · ${h} = ${V} cm³\n1000 cm³ = 1 dm³ = 1 l → ${fmtK3(V / 1000)} l` };
+  if (Math.random() < 0.5) return { visual: null, answerType: "number", correct: V, prompt: `Eine Schachtel ist ${l} cm lang, ${b} cm breit und ${h} cm hoch. Wie gross ist ihr Volumen in cm³?`, solution: `V = ${l} · ${b} · ${h} = ${fmtK3(V)} cm³` };
+  return { visual: null, answerType: "number", correct: V / 1000, prompt: `Ein Aquarium ist ${l} cm lang, ${b} cm breit und ${h} cm hoch. Wie viele Liter Wasser fasst es?`, solution: `V = ${l} · ${b} · ${h} = ${fmtK3(V)} cm³\n1000 cm³ = 1 dm³ = 1 l → ${fmtK3(V / 1000)} l` };
 }
 
 const SOLIDS_CLASSIFY = [
@@ -5645,7 +5668,7 @@ const EXERCISE_INFO = {
   "2a-vorteilhaft": { d: "Rechne mit Hilfe der Rechengesetze geschickt im Kopf.", g: "Rechenvorteile durch Vertauschen, Zerlegen und Ausklammern nutzen." },
   "2a-stellenwert": { d: "Bestimme Stellenwert und Wert einer Ziffer in einer grossen Zahl.", g: "Das Stellenwertsystem verstehen." },
   "2a-grosse-zahlen": { d: "Schreibe grosse Zahlen mit Zehnerpotenzen.", g: "Grosse Zahlen lesen und mit Zehnerpotenzen notieren." },
-  "2b-1": { d: "Setze einen Wert für x in einen Term ein und berechne das Ergebnis.", g: "Terme mit Variablen auswerten können." },
+  "2b-1": { d: "Setze eine Zahl für die Variable in einen Term ein und berechne das Ergebnis.", g: "Terme mit Variablen auswerten können." },
   "2b-zwei": { d: "Setze Zahlen für eine oder zwei Variablen ein und berechne den Term.", g: "Terme mit mehreren Variablen auswerten können." },
   "2b-sachterm": { d: "Wähle den Term, der zu einer Alltagssituation passt.", g: "Sachverhalte mit Variablen als Term notieren." },
   "2b-tabelle": { d: "Finde den Term, der zu einer Wertetabelle passt.", g: "Zusammenhänge zwischen Tabelle und Term erkennen." },
@@ -6241,7 +6264,7 @@ function generateIsPrimeBalanced() {
   else { do { n = rnd(4, 100); } while (isPrime(n)); }
   let sol;
   if (n === 1) sol = "1 ist keine Primzahl (eine Primzahl hat genau zwei Teiler: 1 und sich selbst).";
-  else if (isPrime(n)) sol = n < 4 ? `${n} ist nur durch 1 und ${n} teilbar → Primzahl.` : `${n} ist nur durch 1 und ${n} teilbar → Primzahl.\n(Es reicht, die Primzahlen bis √${n} zu prüfen: ${[2, 3, 5, 7].filter(p => p * p <= n).join(", ")} – keine teilt ${n}.)`;
+  else if (isPrime(n)) sol = n < 4 ? `${n} ist nur durch 1 und ${n} teilbar → Primzahl.` : `${n} ist nur durch 1 und ${n} teilbar → Primzahl.\n(Es reicht, ${[2, 3, 5, 7].filter(p => p * p <= n).join(", ")} zu prüfen: Keine dieser Primzahlen teilt ${n}.)`;
   else { let t = 2; while (n % t !== 0) t++; sol = `${n} = ${t} · ${n / t} → keine Primzahl.`; }
   return { visual: null, prompt: `Ist ${n} eine Primzahl?`, answerType: "boolean", correct: isPrime(n) ? 1 : 0, solution: sol };
 }
@@ -6249,10 +6272,10 @@ function generateIsPrimeBalanced() {
 function generatePowerCalcLimited() {
   const combos = [];
   for (let b = 2; b <= 10; b++) for (let e = 2; e <= 10; e++) { const v = Math.pow(b, e); if (v <= 1024 && !(b === 10 && e > 6)) combos.push([b, e]); }
-  [[10, 4], [10, 5], [10, 6]].forEach(c => combos.push(c));
+  [[10, 4], [10, 5], [10, 6], [11, 2], [12, 2], [15, 2], [20, 2], [1, 9], [1, 15], [7, 1]].forEach(c => combos.push(c));
   const [base, exp] = combos[rnd(0, combos.length - 1)];
   const res = Math.pow(base, exp);
-  return { visual: null, prompt: `Berechne: ${base}^${exp} =`, answerType: "number", correct: res, solution: `${base}^${exp} = ${Array(exp).fill(base).join(" · ")} = ${res}` };
+  return { visual: null, prompt: `Berechne: ${base}^${exp} =`, answerType: "number", correct: res, solution: exp === 1 ? `Die Hochzahl 1 heisst: nur ein Faktor.\n${base}^1 = ${base}` : `${base}^${exp} = ${Array(exp).fill(base).join(" · ")} = ${fmtThousands(res)}` };
 }
 // x² = c: beide Lösungen bzw. "keine Lösung" (statt nur die positive Lösung)
 function generateSimpleQuadraticMC() {
@@ -6280,7 +6303,7 @@ function evalDotTerm(term) { return Function(`return (${term.replace(/·/g, "*")
 // 2a: Produkt gleicher Faktoren als Potenz notieren
 function generateProductAsPowerMC() {
   let b, e;
-  do { b = rnd(2, 12); e = rnd(2, 6); } while (b === e || Math.pow(b, e) > 100000);
+  do { b = rnd(2, 12); e = rnd(2, 6); } while (b === e || (b === 2 && e === 4) || (b === 4 && e === 2) || Math.pow(b, e) > 100000); // 2^4 = 4^2 wäre mehrdeutig
   const correct = `${b}^${e}`;
   const options = shuffleArr([correct, `${e}^${b}`, `${b} · ${e}`, `${b * e}`]);
   return { visual: null, prompt: `Wie schreibt man ${Array(e).fill(b).join(" · ")} als Potenz?`, answerType: "mc", options, correct, solution: `Die Basis ${b} kommt ${e}-mal als Faktor vor → ${b}^${e}\nWert: ${b}^${e} = ${fmtThousands(Math.pow(b, e))}\nAchtung: ${b}^${e} ist nicht ${b} · ${e} = ${b * e}.` };
@@ -6298,7 +6321,7 @@ function generatePowerCompareMC() {
 }
 // 2a: Rechengesetze erkennen (K, A, D)
 function generateLawRecognizeMC() {
-  const a = rnd(3, 40), b = rnd(3, 40), c = rnd(2, 15), k = rnd(2, 9);
+  let a, b, c, k; do { a = rnd(3, 40); b = rnd(3, 40); c = rnd(2, 15); k = rnd(2, 9); } while (new Set([a, b, c, k]).size < 4);
   const items = [
     [`${a} + ${b} = ${b} + ${a}`, "Kommutativgesetz"],
     [`${k} · ${b} = ${b} · ${k}`, "Kommutativgesetz"],
@@ -6332,7 +6355,8 @@ function generateBracketPlacementMC() {
     const build = (i, j) => nums.map((n, k) => (k === i ? "(" : "") + n + (k === j ? ")" : "") + (k < 3 ? ` ${ops[k]} ` : "")).join("");
     const base = evalDotTerm(build(-1, -1));
     const places = [[0, 1], [1, 2], [2, 3], [0, 2], [1, 3]].map(([i, j]) => ({ s: build(i, j), v: evalDotTerm(build(i, j)) }));
-    const cands = places.filter(p => p.v !== base && p.v >= 0 && places.filter(q => q.v === p.v).length === 1);
+    if (base < 0 || places.some(p => p.v < 0)) continue; // nur natürliche Zahlen
+    const cands = places.filter(p => p.v !== base && places.filter(q => q.v === p.v).length === 1);
     if (!cands.length) continue;
     const pick = cands[rnd(0, cands.length - 1)];
     const others = shuffleArr(places.filter(p => p.v !== pick.v)).sort((p, q) => (p.v === base) - (q.v === base)).slice(0, 3);
@@ -6361,7 +6385,7 @@ function generatePlaceValue() {
   let pos; do { pos = rnd(0, len - 1); } while (digits[pos] === 0 || digits.indexOf(digits[pos]) !== pos || digits.lastIndexOf(digits[pos]) !== pos);
   const n = Number(digits.join("")), d = digits[pos], place = len - 1 - pos, val = d * Math.pow(10, place);
   if (Math.random() < 0.5) {
-    const wrong = shuffleArr([place - 1, place + 1, place + 2, place - 2, place + 3].filter(p => p >= 0 && p < PLACE_NAMES.length)).slice(0, 3);
+    const wrong = shuffleArr([place - 1, place + 1, place + 2, place - 2, place + 3, place - 3].filter(p => p >= 0 && p < PLACE_NAMES.length)).slice(0, 3);
     const options = shuffleArr([place, ...wrong].map(p => PLACE_NAMES[p] + "stelle"));
     return { visual: null, prompt: `An welcher Stelle steht die Ziffer ${d} in der Zahl ${fmtThousands(n)}?`, answerType: "mc", options, correct: PLACE_NAMES[place] + "stelle", solution: `Von rechts gezählt: Einer, Zehner, Hunderter, Tausender, …\nDie ${d} steht an der ${PLACE_NAMES[place]}stelle und bedeutet ${fmtThousands(val)}.` };
   }
@@ -6392,7 +6416,7 @@ function generateTwoVarEval() {
   if (t === 0) { const b = rnd(2, 12), c = rnd(2, 12), p = rnd(2, 6), q = rnd(2, 6); return { visual: null, prompt: `Berechne ${p} · b + ${q} · c für b = ${b} und c = ${c}.`, answerType: "number", correct: p * b + q * c, solution: `${p} · ${b} + ${q} · ${c} = ${p * b} + ${q * c} = ${p * b + q * c}` }; }
   if (t === 1) { const d = rnd(2, 5); const s = d * rnd(3, 12); const p = rnd(1, s - 1); return { visual: null, prompt: `Berechne (p + q) : ${d} für p = ${p} und q = ${s - p}.`, answerType: "number", correct: s / d, solution: `(${p} + ${s - p}) : ${d} = ${s} : ${d} = ${s / d}` }; }
   if (t === 2) { const n = rnd(1, 12), m = n + rnd(1, 10); return { visual: null, prompt: `Berechne 2 · (m − n) + 1 für m = ${m} und n = ${n}.`, answerType: "number", correct: 2 * (m - n) + 1, solution: `2 · (${m} − ${n}) + 1 = 2 · ${m - n} + 1 = ${2 * (m - n)} + 1 = ${2 * (m - n) + 1}` }; }
-  if (t === 3) { const a = rnd(3, 12), b = rnd(3, 12), c = rnd(1, 20); return { visual: null, prompt: `Berechne a · b − ${c} für a = ${a} und b = ${b}.`, answerType: "number", correct: a * b - c, solution: `${a} · ${b} − ${c} = ${a * b} − ${c} = ${a * b - c}` }; }
+  if (t === 3) { const a = rnd(3, 12), b = rnd(3, 12), c = rnd(1, Math.min(20, a * b - 1)); return { visual: null, prompt: `Berechne a · b − ${c} für a = ${a} und b = ${b}.`, answerType: "number", correct: a * b - c, solution: `${a} · ${b} − ${c} = ${a * b} − ${c} = ${a * b - c}` }; }
   if (t === 4) { const a = rnd(10, 45), b = rnd(10, 45); return { visual: null, prompt: `Berechne 100 − (a + b) für a = ${a} und b = ${b}.`, answerType: "number", correct: 100 - a - b, solution: `100 − (${a} + ${b}) = 100 − ${a + b} = ${100 - a - b}` }; }
   if (t === 5) { const n = rnd(2, 12), c = rnd(1, 9); return { visual: null, prompt: `Berechne n^2 + ${c} für n = ${n}.`, answerType: "number", correct: n * n + c, solution: `${n}^2 + ${c} = ${n * n} + ${c} = ${n * n + c}` }; }
   if (t === 6) { const k = rnd(3, 9), c = rnd(2, 6), x = c + rnd(1, 9); return { visual: null, prompt: `Berechne ${k} · (x − ${c}) für x = ${x}.`, answerType: "number", correct: k * (x - c), solution: `${k} · (${x} − ${c}) = ${k} · ${x - c} = ${k * (x - c)}` }; }
@@ -6414,15 +6438,19 @@ function generateSituationTermMC() {
 }
 // 2b: Term zu einer Wertetabelle finden
 function generateTableTermMC() {
-  let m, c; do { m = rnd(2, 6); c = rnd(-3, 8); } while (c === 0 || c === m);
+  let m, c, start;
+  do { m = rnd(2, 6); c = rnd(-5, 8); start = c < 0 ? 1 : 0; } while (c === 0 || c === m || m * start + c < 0);
   const f = n => m * n + c;
   const fmt = (mm, cc) => `${mm === 1 ? "" : mm + " · "}n${cc === 0 ? "" : ` ${cc < 0 ? "−" : "+"} ${Math.abs(cc)}`}`;
   const correct = fmt(m, c);
-  const start = c < 0 ? 1 : 0;
-  const ns = [start, start + 1, start + 2, start + 3];
-  const cands = [fmt(m + 1, c), fmt(m - 1, c), fmt(m, -c), fmt(m, 0), c > 0 ? fmt(c, m) : fmt(m + 1, c - 1)];
+  const ns = [start, start + 1, start + 2, start + 3, start + 4];
+  // Typische Fehler: Zunahme und Startwert vertauscht, falsches Vorzeichen, Zunahme falsch abgelesen, Startwert vergessen
+  const cands = [fmt(m + 1, c), fmt(m - 1, c), fmt(m, -c), fmt(m, 0), c > 0 ? fmt(c, m) : fmt(m, c + 1)];
   const wrongs = shuffleArr([...new Set(cands)].filter(w => w !== correct)).slice(0, 3);
-  return { visual: null, prompt: `Welcher Term passt zur Wertetabelle?\nn:  ${ns.join("   ")}\nWert:  ${ns.map(f).join("   ")}`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: `Der Wert wächst pro Schritt um ${m} → ${m} · n.\nKontrolle n = ${start}: ${m} · ${start} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${f(start)}\nTerm: ${correct}` };
+  const cell = "border:1px solid #94a3b8; padding:6px 10px; text-align:center;";
+  const row = (label, vals) => `<tr><th style="${cell} background:#f1f5f9;">${label}</th>${vals.map(v => `<td style="${cell}">${v}</td>`).join("")}</tr>`;
+  const visual = `<table style="border-collapse:collapse; margin:0 auto 12px; font-size:1.1rem; font-weight:700; background:#fff; color:#0f172a;">${row("n", ns)}${row("Wert", ns.map(f))}</table>`;
+  return { visual, prompt: "Welcher Term passt zur Wertetabelle?", answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: `Der Wert wächst pro Schritt um ${m} → ${m} · n.\nKontrolle mit n = ${start}: ${m} · ${start} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${f(start)}\nTerm: ${correct}` };
 }
 
 // 2c: arm, vollkommen oder reich?
@@ -7146,8 +7174,8 @@ const JAHR1_CHAPTERS = [
     ex("1d-kongruent", "Kongruent oder nicht?", generateTriangleCongruentTruth, "Zwei Dreiecke sind kongruent, wenn sie in allen Seitenlängen und Winkeln übereinstimmen (z.B. in zwei Seiten und dem eingeschlossenen Winkel). Vergleiche die angegebenen Masse beider Dreiecke genau.")
   ]),
   chapter("2a", "Potenzen/Regeln und Gesetze", [
-    ex("2a-berechnen", "Potenz berechnen", generatePowerCalcLimited, "aⁿ heisst: a wird n-mal mit sich selbst multipliziert (a ist die Basis, n die Hochzahl)."),
-    ex("2a-gesetz", "Potenzgesetz: Multiplikation", generatePowerRule, "Bei gleicher Basis: Exponenten addieren (aᵐ · aⁿ = aᵐ⁺ⁿ)."),
+    ex("2a-berechnen", "Potenz berechnen", generatePowerCalcLimited, "aⁿ ist ein Produkt mit n gleichen Faktoren a: 2⁵ = 2 · 2 · 2 · 2 · 2 = 32. Die Basis (2) ist der Faktor, die Hochzahl (5) sagt, wie oft er vorkommt. Achtung: 2⁵ ist nicht 2 · 5."),
+    ex("2a-gesetz", "Potenzgesetz: Multiplikation", generatePowerRule, "Zähle die gleichen Faktoren: 2³ · 2⁴ = (2 · 2 · 2) · (2 · 2 · 2 · 2) = 2⁷. Bei gleicher Basis werden die Hochzahlen (Exponenten) also addiert."),
     ex("2a-reihenfolge", "Punkt vor Strich", generateOrderOfOperations, "Punkt-Rechnungen (· und :) werden vor Strich-Rechnungen (+ und −) ausgeführt. Bei Klammern: zuerst die Klammer ausrechnen."),
     ex("2a-als-potenz", "Produkt als Potenz notieren", generateProductAsPowerMC, "Zähle, wie oft der gleiche Faktor vorkommt: Der Faktor ist die Basis, die Anzahl die Hochzahl. 2 · 2 · 2 · 2 · 2 = 2⁵."),
     ex("2a-vergleich", "Grösser, kleiner oder gleich?", generatePowerCompareMC, "Rechne beide Seiten aus. Achtung: 4³ = 4 · 4 · 4 = 64, nicht 4 · 3 = 12."),
@@ -7159,18 +7187,18 @@ const JAHR1_CHAPTERS = [
     ex("2a-grosse-zahlen", "Grosse Zahlen und Zehnerpotenzen", generateBigNumberPower, "1 Mio. = 10⁶, 1 Mia. = 10⁹, 1 Bio. = 10¹². Bei der Schreibweise mit einer Ziffer vor dem Punkt: Zähle, um wie viele Stellen der Dezimalpunkt nach links wandert.")
   ]),
   chapter("2b", "Variablen", [
-    ex("2b-1", "Term auswerten", generateVariables, "Setze den gegebenen Wert für die Variable ein und rechne aus."),
+    ex("2b-1", "Term auswerten", generateVariables, "Schreibe den Term ab und ersetze die Variable durch die Zahl. Rechne dann aus: Klammer vor Punkt vor Strich."),
     ex("2b-zwei", "Einsetzen mit zwei Variablen", generateTwoVarEval, "Ersetze jede Variable durch ihre Zahl. Dann gilt wie immer: Klammer vor Punkt vor Strich."),
     ex("2b-sachterm", "Term zum Sachverhalt", generateSituationTermMC, "Überlege, was einmal dazukommt (Grundpreis) und was mit der Variable multipliziert wird (pro Stück, pro km, pro Stunde). Teste den Term mit einer Zahl."),
     ex("2b-tabelle", "Term zur Wertetabelle", generateTableTermMC, "Um wie viel wächst der Wert pro Schritt? Diese Zahl steht vor dem n. Kontrolliere dann mit dem ersten Wert der Tabelle.")
   ]),
   chapter("2c", "Teiler, Vielfache und Primzahlen", [
     ex("2c-prim", "Ist es eine Primzahl?", generateIsPrimeBalanced, "Eine Primzahl ist nur durch 1 und sich selbst teilbar. Prüfe die Teilbarkeit durch 2, 3, 5, 7 ..."),
-    ex("2c-teiler", "Teiler zählen", generateDivisorCount, "Prüfe nur die Zahlen von 1 bis zur Wurzel der Zahl. Jeder gefundene Teiler hat einen Partner (Zahl : Teiler) – zähle beide mit."),
+    ex("2c-teiler", "Teiler zählen", generateDivisorCount, "Suche die Teiler in Paaren: 1 · n, 2 · …, 3 · … Höre auf, wenn sich die Paare wiederholen. Zähle dann alle Teiler. Bei Quadratzahlen (z.B. 36 = 6 · 6) zählt der doppelte Teiler nur einmal."),
     ex("2c-kgv", "kgV berechnen", generateLcm, "Liste die Vielfachen beider Zahlen auf und suche das kleinste gemeinsame."),
     ex("2c-primfaktor", "Primfaktorzerlegung", generatePrimeFactorization, "Teile die Zahl so lange durch die kleinste passende Primzahl (2, 3, 5, 7, ...), bis 1 übrig bleibt. Die verwendeten Primzahlen sind die Primfaktoren."),
     ex("2c-kette", "Rechenketten", generateCalcChain, "Rechne die Kette Schritt für Schritt von links nach rechts durch, immer mit dem bisherigen Zwischenergebnis weiter."),
-    ex("2c-teilbar", "Teilbarkeitsregeln", generateDivisibilityRuleTruth, "Prüfe die Teilbarkeit direkt durch Division, oder nutze die bekannten Regeln (z.B. durch 4 teilbar, wenn die letzten zwei Ziffern durch 4 teilbar sind)."),
+    ex("2c-teilbar", "Teilbarkeitsregeln", generateDivisibilityRuleTruth, "Regeln: durch 2, 5, 10 → letzte Ziffer. Durch 4 → letzte zwei Ziffern. Durch 3 oder 9 → Quersumme. Durch 6 → durch 2 und durch 3. Bei 8 und 11 hilft dividieren: Bleibt ein Rest?"),
     ex("2c-ggt", "ggT bestimmen", generateGgt, "Liste die Teiler beider Zahlen auf und suche den grössten gemeinsamen."),
     ex("2c-pfz-zahl", "Zahl aus Primfaktoren", generateFromPrimeFactors, "Schreibe die Potenzen als Produkte aus und multipliziere alle Faktoren."),
     ex("2c-armreich", "Arm, vollkommen oder reich?", generateAbundantMC, "Addiere alle Teiler ausser der Zahl selbst. Summe kleiner → arm, gleich → vollkommen, grösser → reich."),
@@ -8130,7 +8158,10 @@ function checkAnswer(task, bufferStr) {
   }
   if (task.answerType === "text") return String(bufferStr).trim().toLowerCase() === String(task.correct).trim().toLowerCase();
   if (task.answerType === "factors") {
-    const nums = String(bufferStr).split(/[^0-9]+/).filter(Boolean).map(Number).sort((a, b) => a - b);
+    // Auch Potenzen gelten: 2^3 · 7 oder 2³ · 7 → 2, 2, 2, 7
+    const plain = String(bufferStr).replace(/[⁰¹²³⁴-⁹]+/g, m => "^" + [...m].map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join(""))
+      .replace(/(\d+)\s*\^\s*(\d+)/g, (m, b, e) => Number(e) <= 20 ? Array(Number(e)).fill(b).join(" ") : m);
+    const nums = plain.split(/[^0-9]+/).filter(Boolean).map(Number).sort((a, b) => a - b);
     const correct = [...task.correct].sort((a, b) => a - b);
     return nums.length === correct.length && nums.every((v, i) => v === correct[i]);
   }
@@ -8175,6 +8206,7 @@ function checkAnswer(task, bufferStr) {
     }
     if (nums.length !== 2) return false;
     const [px, py] = nums;
+    if (task.targetRect) return px >= task.targetRect.x1 && px <= task.targetRect.x2 && py >= task.targetRect.y1 && py <= task.targetRect.y2;
     return Math.hypot(px - task.target.x, py - task.target.y) <= task.tolerance;
   }
   const val = parseFloat(bufferStr);

@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.6</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.7</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3047,13 +3047,10 @@ const VOLUME_UNIT_SETS = [
 ];
 function generateVolumeUnitConversion() { const s = VOLUME_UNIT_SETS[rnd(0, VOLUME_UNIT_SETS.length - 1)]; const val = rnd(1, 50); return { visual: null, prompt: `Rechne um: ${val} ${s.from} = ? ${s.to}`, answerType: "number", correct: Math.round(val * s.factor * 1000) / 1000 }; }
 function generateBinomialApplication() {
-  const bases = [20, 30, 40, 50, 60, 70, 80, 90, 100];
-  const base = bases[rnd(0, bases.length - 1)];
-  const delta = rnd(1, 9);
-  const kind = rnd(0, 2);
-  if (kind === 0) return { visual: null, prompt: `Berechne geschickt mit einer binomischen Formel: ${base + delta}² =`, answerType: "number", correct: (base + delta) * (base + delta) };
-  if (kind === 1) return { visual: null, prompt: `Berechne geschickt mit einer binomischen Formel: ${base - delta}² =`, answerType: "number", correct: (base - delta) * (base - delta) };
-  return { visual: null, prompt: `Berechne geschickt mit einer binomischen Formel: ${base - delta} · ${base + delta} =`, answerType: "number", correct: (base - delta) * (base + delta) };
+  const a = pickOne([20, 30, 40, 50, 60, 70, 80, 90, 100]), b = rnd(1, 9), kind = rnd(0, 2);
+  const text = [`${a + b}²`, `${a - b}²`, `${a - b} · ${a + b}`][kind], r = [(a + b) ** 2, (a - b) ** 2, a * a - b * b][kind];
+  const sol = [`${a + b}² = (${a} + ${b})²\n= ${a}² + 2 · ${a} · ${b} + ${b}²\n= ${a * a} + ${2 * a * b} + ${b * b} = ${r}`, `${a - b}² = (${a} − ${b})²\n= ${a}² − 2 · ${a} · ${b} + ${b}²\n= ${a * a} − ${2 * a * b} + ${b * b} = ${r}`, `(${a} − ${b})(${a} + ${b}) = ${a}² − ${b}²\n= ${a * a} − ${b * b} = ${r}`][kind];
+  return { visual: null, prompt: `Berechne geschickt mit einer binomischen Formel: ${text} =`, answerType: "number", correct: r, solution: sol };
 }
 function formatQuadraticTerm(coefX, constant) {
   let s = "x²";
@@ -3062,54 +3059,32 @@ function formatQuadraticTerm(coefX, constant) {
   return s;
 }
 function generateBinomialExpansionMC() {
-  const b = rnd(2, 12);
-  const kind = rnd(0, 2);
-  let prompt, correct, wrongs;
-  if (kind === 0) {
-    prompt = `(x + ${b})² =`;
-    correct = formatQuadraticTerm(2 * b, b * b);
-    wrongs = [formatQuadraticTerm(0, b * b), formatQuadraticTerm(b, b * b), formatQuadraticTerm(-2 * b, b * b)];
-  } else if (kind === 1) {
-    prompt = `(x − ${b})² =`;
-    correct = formatQuadraticTerm(-2 * b, b * b);
-    wrongs = [formatQuadraticTerm(0, -b * b), formatQuadraticTerm(-b, b * b), formatQuadraticTerm(2 * b, b * b)];
-  } else {
-    prompt = `(x + ${b})(x − ${b}) =`;
-    correct = formatQuadraticTerm(0, -b * b);
-    wrongs = [formatQuadraticTerm(0, b * b), formatQuadraticTerm(2 * b, -b * b), formatQuadraticTerm(-2 * b, -b * b)];
-  }
-  const uniqueWrongs = [...new Set(wrongs)].filter(w => w !== correct);
-  while (uniqueWrongs.length < 3) uniqueWrongs.push(formatQuadraticTerm(rnd(-2 * b, 2 * b) || 1, b * b + rnd(1, 5)));
-  const options = [correct, ...uniqueWrongs.slice(0, 3)].sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Multipliziere aus: ${prompt}`, answerType: "mc", options, correct };
+  const b = rnd(2, 12), kind = rnd(0, 2), q = formatQuadraticTerm;
+  const left = [`(x + ${b})²`, `(x − ${b})²`, `(x + ${b})(x − ${b})`][kind];
+  const correct = [q(2 * b, b * b), q(-2 * b, b * b), q(0, -b * b)][kind];
+  const cands = [[q(0, b * b), q(b, b * b), q(2 * b, 2 * b)], [q(0, -b * b), q(-2 * b, -b * b), q(-b, b * b)], [q(0, b * b), q(2 * b, -b * b), q(-2 * b, b * b)]][kind];
+  if (b === 2 && kind === 0) cands[2] = q(-2 * b, b * b); // bei b = 2 wäre 2 · b = b²
+  return { visual: null, prompt: `Multipliziere aus: ${left} =`, answerType: "mc", options: shuffleArr([correct, ...cands]), correct, solution: [`(a + b)² = a² + 2ab + b²\nx² + 2 · x · ${b} + ${b}² = ${correct}`, `(a − b)² = a² − 2ab + b²\nx² − 2 · x · ${b} + ${b}² = ${correct}`, `(a + b)(a − b) = a² − b²\nx² − ${b}² = ${correct}\nDie gemischten Glieder − ${b}x und + ${b}x heben sich auf.`][kind] };
 }
 function formatBinomFactor(p) {
   return `(x ${p >= 0 ? "+" : "−"} ${Math.abs(p)})`;
 }
 function generateTrinomialFactorMC() {
-  const p = rnd(1, 9) * (Math.random() < 0.5 ? 1 : -1);
-  let q = rnd(1, 9) * (Math.random() < 0.5 ? 1 : -1);
-  if (p + q === 0) q += 1;
-  const trinomial = formatQuadraticTerm(p + q, p * q);
-  const correct = `${formatBinomFactor(p)}${formatBinomFactor(q)}`;
-  const wrongs = [
-    `${formatBinomFactor(-p)}${formatBinomFactor(q)}`,
-    `${formatBinomFactor(p)}${formatBinomFactor(-q)}`,
-    `${formatBinomFactor(-p)}${formatBinomFactor(-q)}`
-  ];
-  const uniqueWrongs = [...new Set(wrongs)].filter(w => w !== correct);
-  while (uniqueWrongs.length < 3) uniqueWrongs.push(`${formatBinomFactor(p + uniqueWrongs.length + 1)}${formatBinomFactor(q - uniqueWrongs.length - 1)}`);
-  const options = [correct, ...uniqueWrongs.slice(0, 3)].sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Faktorisiere: ${trinomial} =`, answerType: "mc", options, correct };
+  let p, q; do { p = rndNonZero(-9, 9); q = rndNonZero(-9, 9); } while (p + q === 0);
+  const F = (u, v) => `${formatBinomFactor(u)}${formatBinomFactor(v)}`, key = (u, v) => `${u + v}/${u * v}`, correct = F(p, q);
+  // Zuerst Vorzeichenfehler, dann andere Zerlegungen; alle Klammerpaare müssen verschiedene Terme sein
+  const cands = shuffleArr([[-p, -q], [-p, q], [p, -q]]);
+  for (let u = 1; u <= 81; u++) if ((p * q) % u === 0) cands.push([u, p * q / u], [-u, -p * q / u]);
+  cands.push([p + 1, q - 1], [p + 2, q + 1], [p - 1, q + 3]);
+  const seen = new Set([key(p, q)]), wrongs = [];
+  for (const [u, v] of cands) if (wrongs.length < 3 && u && v && !seen.has(key(u, v))) { seen.add(key(u, v)); wrongs.push(F(u, v)); }
+  return { visual: null, prompt: `Faktorisiere: ${formatQuadraticTerm(p + q, p * q)} =`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: `Gesucht sind zwei Zahlen mit Produkt ${nm(p * q)} und Summe ${nm(p + q)}:\n${nm(p)} · ${kl(q)} = ${nm(p * q)} und ${nm(p)} + ${kl(q)} = ${nm(p + q)}\n→ ${correct}` };
 }
 function generateNegExponentRuleMC() {
-  const bases = ["a", "b", "x", "y"];
-  const base = bases[rnd(0, bases.length - 1)];
-  const n = rnd(2, 5);
-  const correct = `1/${base}^${n}`;
-  const wrongs = [`−1/${base}^${n}`, `1/${base}^-${n}`, `−${base}^${n}`];
-  const options = [correct, ...wrongs].sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Wie schreibt man ${base}^-${n} ohne negativen Exponenten?`, answerType: "mc", options, correct };
+  const base = pickOne(["a", "b", "x", "y"]), n = rnd(2, 5), correct = `1/${base}^${n}`;
+  // Typische Fehler: Minus vor die Potenz, Exponent als Faktor
+  const wrongs = shuffleArr([`−${base}^${n}`, `−1/${base}^${n}`, `−${n} · ${base}`, `1/(${n} · ${base})`]).slice(0, 3);
+  return { visual: null, prompt: `Wie schreibt man ${base}^-${n} ohne negativen Exponenten?`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: `Der negative Exponent bedeutet «1 durch die Potenz», nicht eine negative Zahl.\nBeispiel: 10^-2 = 1/100, denn 10^2 = 100\n${base}^-${n} = 1/${base}^${n}` };
 }
 function generateGgt() {
   const g = rnd(2, 12);
@@ -3409,6 +3384,14 @@ function generateSimplifyTerms() {
 function linEqSolution(a, b, c, x) {
   if (b === 0) return `${a}x = ${c}\n: ${a}: x = ${x}`;
   return `${b > 0 ? "−" : "+"} ${Math.abs(b)} auf beiden Seiten: ${a}x = ${c - b}\n: ${a} auf beiden Seiten: x = ${x}`;
+}
+// Additionsverfahren für a1·x + b1·y = c1 und a2·x + b2·y = c2 (Variablennamen X, Y; F formatiert Zahlen ohne Variable)
+function addVerfahrenText(a1, b1, c1, a2, b2, c2, X, Y, F) {
+  const f = F || nm, row = (a, b, c) => `${a ? `${cx(a)}${X}` : ""}${b ? (a ? ` ${b < 0 ? "−" : "+"} ${cx(Math.abs(b))}${Y}` : `${cx(b)}${Y}`) : ""} = ${f(c)}`;
+  const L = lcmFn(Math.abs(b1), Math.abs(b2)), m1 = L / Math.abs(b1), m2 = (b1 * b2 > 0 ? -1 : 1) * L / Math.abs(b2);
+  const A = a1 * m1 + a2 * m2, C = round2(c1 * m1 + c2 * m2), x = round2(C / A), y = round2((c1 - a1 * x) / b1);
+  const mul = (n, m, a, b, c) => m === 1 ? `${n}: ${row(a, b, c)}` : `${n} · ${kl(m)}: ${row(a * m, b * m, round2(c * m))}`;
+  return `Additionsverfahren, damit ${Y} wegfällt:\n${mul("I", m1, a1, b1, c1)}\n${mul("II", m2, a2, b2, c2)}\nAddieren: ${cx(A)}${X} = ${f(C)}${A === 1 ? "" : `, also ${X} = ${f(x)}`}\nIn I einsetzen: ${Y} = ${f(y)}`;
 }
 function fracAddSubSolution(A, B, add) {
   const L = lcmFn(A.d, B.d), n1 = A.n * L / A.d, n2 = B.n * L / B.d, num = add ? n1 + n2 : n1 - n2;
@@ -3839,22 +3822,19 @@ function generateSlope() { const L = rnd(20, 200), h = rnd(1, Math.floor(L * 0.2
 
 /* ---- Mathematik 3. Jahr: Generatoren ---- */
 function generateSlopeTwoPoints() {
-  const m = rndNonZero(-5, 5);
-  const x1 = rnd(-8, 8), dx = rnd(1, 6), x2 = x1 + dx;
-  const y1 = rnd(-8, 8), y2 = y1 + m * dx;
-  return { visual: null, prompt: `Eine Gerade verläuft durch die Punkte P₁${pkt(x1, y1)} und P₂${pkt(x2, y2)}. Wie gross ist die Steigung a?`, answerType: "number", correct: m, solution: `a = (y₂ − y₁) : (x₂ − x₁) = (${y2} − (${y1})) : (${x2} − (${x1})) = ${y2 - y1} : ${dx} = ${m}` };
+  const m = rndNonZero(-5, 5), x1 = rnd(-8, 8), dx = rnd(1, 6), x2 = x1 + dx, y1 = rnd(-8, 8), y2 = y1 + m * dx;
+  return { visual: null, prompt: `Eine Gerade verläuft durch die Punkte P₁${pkt(x1, y1)} und P₂${pkt(x2, y2)}. Wie gross ist die Steigung a?`, answerType: "number", correct: m, solution: `Senkrecht: y₂ − y₁ = ${nm(y2)} − ${kl(y1)} = ${nm(y2 - y1)}\nWaagrecht: x₂ − x₁ = ${nm(x2)} − ${kl(x1)} = ${dx}\na = ${nm(y2 - y1)} : ${dx} = ${nm(m)}` };
 }
 function generateFunctionValue() {
-  const m = rndNonZero(-6, 6), q = rnd(-15, 15), x0 = rnd(-8, 8);
-  const sign = q >= 0 ? "+" : "−";
-  return { visual: null, prompt: `Gegeben ist die Gerade y = ${cx(m)}x ${sign} ${Math.abs(q)}. Berechne y für x = ${x0}.`, answerType: "number", correct: m * x0 + q, solution: `y = ${nm(m)} · (${x0}) ${sign} ${Math.abs(q)} = ${m * x0} ${sign} ${Math.abs(q)} = ${m * x0 + q}` };
+  const m = rndNonZero(-6, 6), q = rndNonZero(-15, 15), x0 = rnd(-8, 8);
+  return { visual: null, prompt: `Gegeben ist die Gerade y = ${cx(m)}x ${sg(q)}. Berechne y für x = ${nm(x0)}.`, answerType: "number", correct: m * x0 + q, solution: `x = ${nm(x0)} einsetzen:\ny = ${nm(m)} · ${kl(x0)} ${sg(q)} = ${nm(m * x0)} ${sg(q)} = ${nm(m * x0 + q)}` };
 }
 function generateSimilarFigures() {
-  const bc = rnd(4, 20), cd = rnd(4, 20);
-  const kOptions = [0.5, 1.2, 1.25, 1.5, 2, 2.5, 3];
-  const k = kOptions[rnd(0, kOptions.length - 1)];
-  const ef = Math.round(cd * k * 10) / 10, fg = Math.round(bc * k * 10) / 10;
-  return { visual: null, prompt: `Zwei Vierecke sind ähnlich. Die Seite CD entspricht EF, die Seite BC entspricht FG. CD = ${cd} cm, BC = ${bc} cm, EF = ${ef} cm. Wie lang ist FG (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: fg };
+  let bc, cd, k;
+  // Alle Längen gehen auf eine Dezimale auf, damit k genau stimmt
+  do { bc = rnd(4, 20); cd = rnd(4, 20); k = pickOne([0.5, 0.8, 1.2, 1.25, 1.5, 2, 2.5, 3]); } while (bc === cd || !Number.isInteger(round2(cd * k * 10)) || !Number.isInteger(round2(bc * k * 10)));
+  const ef = round1(cd * k), fg = round1(bc * k);
+  return { visual: null, prompt: `Zwei Vierecke sind ähnlich. Die Seite CD entspricht der Seite EF, die Seite BC entspricht der Seite FG. CD = ${cd} cm, BC = ${bc} cm, EF = ${ef} cm. Wie lang ist FG (in cm)?`, answerType: "number", correct: fg, solution: `Ähnlichkeitsfaktor k = Bildstrecke : Originalstrecke\nk = EF : CD = ${ef} : ${cd} = ${k}\nFG = BC · k = ${bc} · ${k} = ${fg} cm` };
 }
 function sciToPlainString(mantissaStr, exp) {
   const neg = mantissaStr.startsWith("-");
@@ -3870,37 +3850,29 @@ function sciToPlainString(mantissaStr, exp) {
   return (neg ? "-" : "") + result;
 }
 function generateScientificNotation() {
-  const mantissa = rnd(10, 99) / 10;
-  const mantissaStr = mantissa.toFixed(1);
-  const expPool = [-5, -4, -3, -2, 2, 3, 4, 5, 6];
-  const exp = expPool[rnd(0, expPool.length - 1)];
+  const mantissaStr = (rnd(10, 99) / 10).toFixed(1), mantissa = Number(mantissaStr), exp = pickOne([-5, -4, -3, -2, 2, 3, 4, 5, 6]), n = Math.abs(exp);
   const plain = sciToPlainString(mantissaStr, exp);
-  return { visual: null, prompt: `Schreibe ${plain} in wissenschaftlicher Schreibweise (Form a · 10ⁿ, z.B. 4.5 · 10⁴).`, answerType: "pair", pairStyle: "scientific", correct: [mantissa, exp] };
+  return { visual: null, prompt: `Schreibe ${plain} in wissenschaftlicher Schreibweise (Form a · 10ⁿ, z.B. 4.5 · 10⁴).`, answerType: "pair", pairStyle: "scientific", correct: [mantissa, exp], solution: `Vor dem Dezimalpunkt soll genau eine Ziffer (nicht 0) stehen: ${mantissa}\nDazu verschiebst du den Punkt um ${n} Stellen nach ${exp > 0 ? "links" : "rechts"}.\n${exp > 0 ? "Grosse Zahl → Exponent positiv" : "Zahl kleiner als 1 → Exponent negativ"}: ${plain} = ${mantissa} · 10^${exp}` };
 }
 function generateNegativeExponent() {
   const base = rnd(2, 9), exp = rnd(2, 4);
-  return { visual: null, prompt: `Berechne: ${base}^-${exp} = (als Bruch)`, answerType: "pair", pairStyle: "fraction", correct: [1, Math.pow(base, exp)], solution: `${base}^-${exp} = 1/${base}^${exp} = 1/${Math.pow(base, exp)}` };
+  return { visual: null, prompt: `Berechne: ${base}^-${exp} = (als Bruch)`, answerType: "pair", pairStyle: "fraction", correct: [1, Math.pow(base, exp)], solution: `Der negative Exponent heisst «1 durch die Potenz»:\n${base}^${exp} = ${Array(exp).fill(base).join(" · ")} = ${Math.pow(base, exp)}\n${base}^-${exp} = 1/${Math.pow(base, exp)}` };
 }
 function generateJahreszins() {
-  const k = rnd(1, 200) * 100;
-  const pOptions = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
-  const p = pOptions[rnd(0, pOptions.length - 1)];
-  return { visual: null, prompt: `Kapital: ${k} CHF, Zinssatz: ${p}%. Wie viel Jahreszins (in CHF) resultiert daraus? (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round(k * p / 100 * 100) / 100, solution: `Jahreszins = ${k} · ${p} : 100 = ${Math.round(k * p / 100 * 100) / 100} CHF` };
+  const k = rnd(1, 200) * 100, p = pickOne([0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]), z = round2(k * p / 100);
+  return { visual: null, prompt: `Auf einem Konto liegen CHF ${fmtThousands(k)} zu ${p} % Zins. Wie gross ist der Jahreszins (in CHF)?`, answerType: "number", correct: z, solution: `Jahreszins = Kapital · Zinssatz : 100\n${fmtThousands(k)} · ${p} : 100 = CHF ${chf(z)}` };
 }
 function generateMarchzins() {
-  const k = rnd(1, 200) * 100;
-  const pOptions = [0.5, 1, 1.5, 2, 2.5, 3];
-  const p = pOptions[rnd(0, pOptions.length - 1)];
-  const d = rnd(10, 300);
-  return { visual: null, prompt: `Kapital: ${k} CHF, Zinssatz: ${p}%, Anlagedauer: ${d} Tage. Wie viel Marchzins (in CHF) resultiert? (Bankjahr = 360 Tage, auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round(k * p / 100 * d / 360 * 100) / 100, solution: `Jahreszins: ${k} · ${p} : 100 = ${Math.round(k * p) / 100} CHF\nFür ${d} Tage: · ${d} : 360 = ${Math.round(k * p / 100 * d / 360 * 100) / 100} CHF` };
+  const k = rnd(1, 200) * 100, p = pickOne([0.5, 1, 1.5, 2, 2.5, 3]), d = rnd(10, 300), v = k * p * d / 36000, z = Math.round(k * p * d / 360 + 1e-9) / 100;
+  return { visual: null, prompt: `CHF ${fmtThousands(k)} werden ${d} Tage lang zu ${p} % angelegt. Wie gross ist der Marchzins (in CHF)? (Bankjahr = 360 Tage, auf 2 Nachkommastellen runden)`, answerType: "number", correct: z, solution: `Jahreszins: ${fmtThousands(k)} · ${p} : 100 = CHF ${chf(k * p / 100)}\nFür ${d} Tage: ${chf(k * p / 100)} · ${d} : 360 ${caRel(v, z)} CHF ${chf(z)}` };
 }
 function generateConeVolume() { const r = rnd(2, 12), h = rnd(3, 20), V = round1(Math.PI * r * r * h / 3); return { visual: null, prompt: `Berechne das Volumen eines Kegels mit Radius ${r} cm und Höhe ${h} cm (in cm³). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: V, solution: `Ein Drittel des Zylinders mit gleicher Grundfläche und Höhe:\nV = π · r² · h : 3\nV = π · ${r}² · ${h} : 3 ≈ ${V} cm³` }; }
 function generateSphereVolume() { const r = rnd(2, 25), V = round1(4 / 3 * Math.PI * r * r * r); return { visual: null, prompt: `Berechne das Volumen einer Kugel mit Radius ${r} cm (in cm³). (auf 1 Nachkommastelle runden)`, answerType: "number", correct: V, solution: `V = 4/3 · π · r^3\nr^3 = ${r} · ${r} · ${r} = ${fmtK3(r * r * r)}\nV = 4 · π · ${fmtK3(r * r * r)} : 3 ≈ ${fmtK3(V)} cm³` }; }
 function generateEquationBothSides() {
-  const a = rnd(2, 9); let c = rnd(2, 9); if (c === a) c++;
-  const x = rndNonZero(-10, 10), b = rnd(-20, 20);
-  const d = a * x + b - c * x;
-  return { visual: null, prompt: `Löse die Gleichung: ${a}x ${b >= 0 ? "+" : "−"} ${Math.abs(b)} = ${c}x ${d >= 0 ? "+" : "−"} ${Math.abs(d)}\nx = ?`, answerType: "number", correct: x, solution: `${c}x auf die linke Seite: ${a - c}x ${b >= 0 ? "+" : "−"} ${Math.abs(b)} = ${d}\n${b >= 0 ? "−" : "+"} ${Math.abs(b)}: ${a - c}x = ${d - b}\n: ${a - c}: x = ${x}` };
+  let a, b, c, d, x;
+  do { a = rnd(2, 9); c = rnd(1, 9); x = rndNonZero(-10, 10); b = rndNonZero(-20, 20); d = (a - c) * x + b; } while (a === c || d === 0);
+  const k = a - c;
+  return { visual: null, prompt: `Löse die Gleichung: ${a}x ${sg(b)} = ${cx(c)}x ${sg(d)}\nx = ?`, answerType: "number", correct: x, solution: `− ${cx(c)}x: ${cx(k)}x ${sg(b)} = ${nm(d)}\n${b > 0 ? "−" : "+"} ${Math.abs(b)}: ${cx(k)}x = ${nm(d - b)}${k === 1 ? "" : `\n: ${kl(k)}: x = ${nm(x)}`}\nProbe: links ${nm(a * x + b)}, rechts ${nm(c * x + d)}` };
 }
 function generateSimpleQuadratic() {
   const x = rnd(2, 25);
@@ -3908,47 +3880,31 @@ function generateSimpleQuadratic() {
 }
 function generateLinearSystem() {
   let a1, b1, a2, b2;
-  do { a1 = rndNonZero(-6, 6); b1 = rndNonZero(-6, 6); a2 = rndNonZero(-6, 6); b2 = rndNonZero(-6, 6); } while (a1 * b2 - a2 * b1 === 0);
-  const x = rnd(-8, 8), y = rnd(-8, 8);
-  const c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
-  const fmt = (a, b, c) => {
-    const termA = (a < 0 ? "−" : "") + (Math.abs(a) === 1 ? "" : Math.abs(a)) + "x";
-    const termB = (Math.abs(b) === 1 ? "" : Math.abs(b)) + "y";
-    return `${termA} ${b < 0 ? "−" : "+"} ${termB} = ${c}`;
-  };
-  return { visual: null, prompt: `Löse das Gleichungssystem: ${fmt(a1, b1, c1)} und ${fmt(a2, b2, c2)}. Wie lautet die Lösung (x/y)?`, answerType: "pair", pairStyle: "coordinate", correct: [x, y] };
+  do { a1 = rndNonZero(-6, 6); b1 = rndNonZero(-6, 6); a2 = rndNonZero(-6, 6); b2 = rndNonZero(-6, 6); } while (a1 * b2 - a2 * b1 === 0 || (a1 < 0 && b1 < 0) || (a2 < 0 && b2 < 0));
+  const x = rnd(-8, 8), y = rnd(-8, 8), c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
+  const fmt = (a, b, c) => `${cx(a)}x ${b < 0 ? "−" : "+"} ${cx(Math.abs(b))}y = ${nm(c)}`;
+  return { visual: null, prompt: `Löse das Gleichungssystem:\nI: ${fmt(a1, b1, c1)}\nII: ${fmt(a2, b2, c2)}\nWie lautet die Lösung ${"(x∕y)"}?`, answerType: "pair", pairStyle: "coordinate", correct: [x, y], solution: addVerfahrenText(a1, b1, c1, a2, b2, c2, "x", "y") };
 }
 function generatePermutations() {
-  const n = rnd(4, 10);
-  if (Math.random() < 0.4) {
-    let f = 1; for (let i = 2; i <= n; i++) f *= i;
-    return { visual: null, prompt: `Auf wie viele verschiedene Arten können ${n} Personen in einer Reihe aufgestellt werden?`, answerType: "number", correct: f };
-  }
-  const k = rnd(2, n - 1);
-  let f = 1; for (let i = n; i > n - k; i--) f *= i;
-  return { visual: null, prompt: `Von ${n} Personen sollen ${k} für die ersten ${k} Plätze eines Wettbewerbs ausgewählt und in eine Reihenfolge gebracht werden. Wie viele verschiedene Möglichkeiten gibt es?`, answerType: "number", correct: f };
+  const n = rnd(4, 10), all = Math.random() < 0.4, k = all ? n : rnd(2, n - 1), f = Array.from({ length: k }, (_, i) => n - i), r = f.reduce((a, b) => a * b, 1);
+  const prompt = all ? `Auf wie viele verschiedene Arten können sich ${n} Personen in einer Reihe aufstellen?` : `An einem Wettlauf nehmen ${n} Personen teil. Wie viele verschiedene Möglichkeiten gibt es für die Rangliste der ersten ${k} Plätze?`;
+  return { visual: null, prompt, answerType: "number", correct: r, solution: `1. Platz: ${n} Möglichkeiten, 2. Platz: noch ${n - 1}${k > 2 ? ", und so weiter" : ""}\n${f.join(" · ")} = ${fmtK3(r)}` };
 }
 function generateStretchVolume() {
-  const k = pickOne([0.5, 1.5, 2, 2.5, 3]);
-  const a = rnd(2, 50);
-  return { visual: null, prompt: `Ein Körper mit ${"Volumen"} ${a} cm³ wird mit dem Streckfaktor k = ${k} ${k < 1 ? "verkleinert" : "vergrössert"}. Wie gross ist das Volumen des neuen Körpers (in cm³)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(a * Math.pow(k, 3) * 10) / 10, solution: `Volumen wird mit k³ = ${Math.round(Math.pow(k, 3) * 1000) / 1000} multipliziert:\n${a} · ${Math.round(Math.pow(k, 3) * 1000) / 1000} = ${Math.round(a * Math.pow(k, 3) * 10) / 10} cm³` };
+  const k = pickOne([0.5, 1.5, 2, 2.5, 3]), a = rnd(2, 50), f = k * k * k, v = a * f, r = round1(v);
+  return { visual: null, prompt: `Ein Körper mit dem Volumen ${a} cm³ wird mit dem Streckfaktor k = ${k} ${k < 1 ? "verkleinert" : "vergrössert"}. Wie gross ist das Volumen des neuen Körpers (in cm³)?${v === r ? "" : " (auf 1 Nachkommastelle runden)"}`, answerType: "number", correct: r, solution: `Länge, Breite und Höhe werden je mal ${k} gerechnet, das Volumen also mal k^3:\nk^3 = ${k} · ${k} · ${k} = ${f}\n${a} · ${f} ${caRel(v, r)} ${r} cm³` };
 }
 function generateStretchSurface() {
-  const k = pickOne([0.5, 1.5, 2, 2.5, 3]);
-  const a = rnd(5, 200);
-  return { visual: null, prompt: `Ein Körper mit ${"Oberfläche"} ${a} cm² wird mit dem Streckfaktor k = ${k} ${k < 1 ? "verkleinert" : "vergrössert"}. Wie gross ist die Oberfläche des neuen Körpers (in cm²)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(a * Math.pow(k, 2) * 10) / 10, solution: `Oberfläche wird mit k² = ${Math.round(Math.pow(k, 2) * 1000) / 1000} multipliziert:\n${a} · ${Math.round(Math.pow(k, 2) * 1000) / 1000} = ${Math.round(a * Math.pow(k, 2) * 10) / 10} cm²` };
+  const k = pickOne([0.5, 1.5, 2, 2.5, 3]), a = rnd(5, 200), f = k * k, v = a * f, r = round1(v);
+  return { visual: null, prompt: `Ein Körper mit dem Oberflächeninhalt ${a} cm² wird mit dem Streckfaktor k = ${k} ${k < 1 ? "verkleinert" : "vergrössert"}. Wie gross ist der Oberflächeninhalt des neuen Körpers (in cm²)?${v === r ? "" : " (auf 1 Nachkommastelle runden)"}`, answerType: "number", correct: r, solution: `Flächen haben zwei Richtungen, also mal k²:\nk² = ${k} · ${k} = ${f}\n${a} · ${f} ${caRel(v, r)} ${r} cm²` };
 }
 function generatePatternTerm() {
-  const a = rnd(2, 6), b = rnd(1, 5);
-  const n = rnd(6, 12);
-  const terms = [1, 2, 3].map(i => a * i + b);
-  return { visual: null, prompt: `Eine Musterfolge wächst gleichmässig: Schritt 1 hat ${terms[0]} Elemente, Schritt 2 hat ${terms[1]}, Schritt 3 hat ${terms[2]}. Wie viele Elemente hat Schritt ${n}?`, answerType: "number", correct: a * n + b };
+  const a = rnd(2, 6), b = rndNonZero(1 - a, 5), n = rnd(6, 15), t = [1, 2, 3].map(i => a * i + b), r = a * n + b;
+  return { visual: null, prompt: `Eine Musterfolge wächst gleichmässig: Schritt 1 hat ${t[0]} Element${t[0] === 1 ? "" : "e"}, Schritt 2 hat ${t[1]}, Schritt 3 hat ${t[2]}. Wie viele Elemente hat Schritt ${n}?`, answerType: "number", correct: r, solution: `Pro Schritt kommen ${a} dazu.\nVon Schritt 1 bis Schritt ${n} sind es ${n - 1} Schritte:\n${t[0]} + ${n - 1} · ${a} = ${r}\nAls Formel: ${a} · n ${sg(b)}` };
 }
 function generateCreditRate() {
-  const k = rnd(5, 80) * 100;
-  const months = [6, 12, 18, 24, 36][rnd(0, 4)];
-  const kosten = Math.round(k * (rnd(3, 15) / 100));
-  return { visual: null, prompt: `Ein Kredit über ${k} CHF wird in ${months} gleichen Monatsraten zurückbezahlt. Zusätzlich fallen ${kosten} CHF Zinsen und Kosten an. Wie hoch ist die monatliche Rate (in CHF)? (auf 5 Rappen runden)`, answerType: "number", correct: round5((k + kosten) / months), solution: `(${k} + ${kosten}) : ${months} = ${exact4((k + kosten) / months)} → ${chf(round5((k + kosten) / months))} CHF` };
+  const k = rnd(5, 80) * 100, months = pickOne([6, 12, 18, 24, 36]), kosten = Math.round(k * rnd(3, 15) / 100), s = k + kosten, r = round5(s / months);
+  return { visual: null, prompt: `Ein Kredit über CHF ${k} wird in ${months} gleichen Monatsraten zurückbezahlt. Dazu kommen Zinsen und Kosten von CHF ${kosten}. Wie hoch ist die monatliche Rate (in CHF)? (auf 5 Rappen runden)`, answerType: "number", correct: r, solution: `Alles zusammen: ${k} + ${kosten} = ${s}\n${s} : ${months} ${caRel(s / months, exact4(s / months))} ${exact4(s / months)} → CHF ${chf(r)}` };
 }
 function nGonAntiprismSolid(n) { return { name: `ein Antiprisma mit zwei parallelen ${NGON_CAP[n]}en und lauter Dreiecken als Seitenflächen`, faces: 2 * n + 2, edges: 4 * n, vertices: 2 * n,
   why: { faces: `2 ${NGON_CAP[n]}e und 2 · ${n} = ${2 * n} Dreiecke: ${2 * n + 2}`, edges: `${n} Kanten unten, ${n} oben, ${2 * n} im Zickzack dazwischen: ${4 * n}`, vertices: `${n} Ecken unten, ${n} oben: ${2 * n}` } }; }
@@ -3982,11 +3938,9 @@ function generateEulerFormula() {
   return { visual: null, prompt: `Ein Körper hat ${V} Ecken und ${E} Kanten. Wie viele Flächen hat er? ${hint}`, answerType: "number", correct: F, solution: `${law}${V} + f = ${E} + 2 = ${E + 2}\nf = ${E + 2} − ${V} = ${F}` };
 }
 function generateFibonacciNext() {
-  const a = rnd(1, 5), b = rnd(1, 8);
-  const terms = [a, b];
-  for (let i = 0; i < 3; i++) terms.push(terms[terms.length - 1] + terms[terms.length - 2]);
-  const next = terms[terms.length - 1] + terms[terms.length - 2];
-  return { visual: null, prompt: `Diese Zahlenfolge funktioniert wie die Fibonacci-Folge (jede Zahl ist die Summe der zwei vorherigen): ${terms.join(", ")}, ? Wie lautet die nächste Zahl?`, answerType: "number", correct: next };
+  const t = [rnd(1, 5), rnd(1, 8)];
+  for (let i = 0; i < 4; i++) t.push(t[i] + t[i + 1]);
+  return { visual: null, prompt: `Diese Zahlenfolge funktioniert wie die Fibonacci-Folge (jede Zahl ist die Summe der zwei vorherigen): ${t.slice(0, 5).join(", ")}, ?\nWie lautet die nächste Zahl?`, answerType: "number", correct: t[5], solution: `Die beiden letzten Zahlen addieren:\n${t[3]} + ${t[4]} = ${t[5]}` };
 }
 function generateShadowProblem() {
   const h = rnd(150, 190) / 100, s1 = rnd(8, 30) / 10, r = rnd(3, 10);
@@ -3994,12 +3948,13 @@ function generateShadowProblem() {
   return { visual: null, prompt: `Eine ${h.toFixed(2)} m grosse Person wirft einen ${s1.toFixed(1)} m langen Schatten. Zur gleichen Zeit wirft ein Mast einen ${s2.toFixed(1)} m langen Schatten. Wie hoch ist der Mast (in m)?`, answerType: "number", correct: H, solution: `Der Mastschatten ist ${s2.toFixed(1)} : ${s1.toFixed(1)} = ${r}-mal so lang.\nMasthöhe = ${h.toFixed(2)} m · ${r} = ${H} m` };
 }
 function generateFuelConsumption() {
-  const verbrauch = rnd(40, 120) / 10, strecke = rnd(20, 600);
-  return { visual: null, prompt: `Ein Auto verbraucht ${verbrauch} Liter pro 100 km. Wie viel Treibstoff (in Liter) braucht es für eine Strecke von ${strecke} km? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(verbrauch * strecke / 100 * 10) / 10 };
+  const v10 = rnd(40, 120), km = rnd(20, 600), exact = v10 * km / 1000, r = Math.round(v10 * km / 100) / 10;
+  return { visual: null, prompt: `Ein Auto verbraucht ${v10 / 10} Liter pro 100 km. Wie viel Treibstoff (in Litern) braucht es für eine Strecke von ${km} km? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: r, solution: `${km} km sind ${km / 100}-mal 100 km:\n${v10 / 10} · ${km / 100} ${caRel(exact, r)} ${r} Liter` };
 }
 function generateSurveyExtrapolation() {
-  const sample = rnd(20, 200), count = rnd(1, sample), population = sample * rnd(5, 50);
-  return { visual: null, prompt: `Bei einer Umfrage unter ${sample} Personen gaben ${count} an, eine bestimmte Antwort zu bevorzugen. Hochgerechnet auf ${population} Personen: Wie viele würden das wählen? (auf eine ganze Zahl runden)`, answerType: "number", correct: Math.round(population * count / sample) };
+  const sample = rnd(4, 40) * 5, count = rnd(1, sample - 1), f = rnd(5, 50), pop = sample * f;
+  const what = pickOne(["mit dem Velo zur Schule fahren", "ein Haustier haben", "regelmässig Zeitung lesen", "in einem Sportverein sind"]);
+  return { visual: null, prompt: `Bei einer repräsentativen Umfrage unter ${sample} Personen sagen ${count}, dass sie ${what}. Rechne auf ${fmtK3(pop)} Personen hoch: Bei wie vielen ist das so?`, answerType: "number", correct: count * f, solution: `${fmtK3(pop)} : ${sample} = ${f}, es sind also ${f}-mal so viele Personen.\n${count} · ${f} = ${fmtK3(count * f)}` };
 }
 
 function fmtThousands(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); }
@@ -5582,11 +5537,14 @@ function generateTimeFromSpeedDistance() {
 
 /* ---- Mathematik 3. Jahr: Ergänzungs-Generatoren ---- */
 function generatePercentCompareOfferMC() {
-  const priceA = rnd(50, 300), discA = rnd(5, 50), priceB = rnd(50, 300), discB = rnd(5, 50);
-  const finalA = Math.round(priceA * (1 - discA / 100) * 100) / 100, finalB = Math.round(priceB * (1 - discB / 100) * 100) / 100;
-  const correct = Math.abs(finalA - finalB) < 0.005 ? "gleich gut" : (finalA < finalB ? "Angebot A" : "Angebot B");
-  const options = ["Angebot A", "Angebot B", "gleich gut"];
-  return { visual: null, prompt: `Angebot A: ${priceA} Fr., ${discA}% Rabatt. Angebot B: ${priceB} Fr., ${discB}% Rabatt. Welches Angebot ist günstiger (tieferer Endpreis)?`, answerType: "mc", options, correct };
+  let pA, dA, pB, dB, a, b;
+  const same = Math.random() < 0.2;
+  do { // Endpreise in Rappen genau; ähnlich gross, damit man rechnen muss
+    pA = rnd(10, 60) * 5; pB = rnd(10, 60) * 5; dA = rnd(1, 10) * 5; dB = rnd(1, 10) * 5;
+    a = pA * (100 - dA); b = pB * (100 - dB);
+  } while (pA === pB || dA === dB || (same ? a !== b : a === b || Math.abs(a - b) > 0.12 * a));
+  const correct = a === b ? "gleich gut" : a < b ? "Angebot A" : "Angebot B";
+  return { visual: null, prompt: `Angebot A: CHF ${pA} mit ${dA} % Rabatt.\nAngebot B: CHF ${pB} mit ${dB} % Rabatt.\nBei welchem Angebot ist der Endpreis tiefer?`, answerType: "mc", options: ["Angebot A", "Angebot B", "gleich gut"], correct, solution: `A: Es bleiben ${100 - dA} %: ${pA} · ${(100 - dA) / 100} = CHF ${chf(a / 100)}\nB: Es bleiben ${100 - dB} %: ${pB} · ${(100 - dB) / 100} = CHF ${chf(b / 100)}\n→ ${correct}` };
 }
 // Kreis- oder Balkendiagramm (100 %) mit Prozentangaben; daraus Anzahl Personen berechnen.
 function percentChartSVG(names, pcts) {
@@ -5606,7 +5564,7 @@ function percentChartSVG(names, pcts) {
     pcts.forEach((p, i) => {
       const w = p / 100 * 138;
       s += `<rect x="${x}" y="70" width="${w}" height="40" fill="${colors[i]}" stroke="#fff" stroke-width="1.5"/>`;
-      s += `<text x="${x + w / 2}" y="94" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${p}%</text>`;
+      s += `<text x="${x + w / 2}" y="94" font-size="${p < 15 ? 7 : 10}" font-weight="700" text-anchor="middle" fill="#fff">${p}%</text>`;
       x += w;
     });
   }
@@ -5632,15 +5590,12 @@ function generateChartAbsoluteToPercent() {
   const counts = pcts.map(p => Math.round(total * p / 100));
   counts[3] = total - counts[0] - counts[1] - counts[2]; // Summe ergibt immer das Total
   const rows = names.map((n, i) => `${n}: ${counts[i]} Personen`).join(", ");
-  return { visual: null, prompt: `Bei einer Umfrage unter ${total} Personen zur Lieblingsfreizeitbeschäftigung ergab sich: ${rows}. Wie viel Prozent haben "${names[idx]}" gewählt? (auf eine ganze Zahl runden)`, answerType: "number", correct: Math.round((counts[idx] / total) * 100), solution: `${counts[idx]} : ${total} = ${Math.round(counts[idx] / total * 10000) / 10000} → ${Math.round((counts[idx] / total) * 100)} %` };
+  return { visual: null, prompt: `Bei einer Umfrage unter ${total} Personen zur Lieblingsfreizeitbeschäftigung ergab sich: ${rows}. Wie viel Prozent haben «${names[idx]}» gewählt? (auf eine ganze Zahl runden)`, answerType: "number", correct: Math.round(counts[idx] * 100 / total), solution: `${counts[idx]} : ${total} ${caRel(counts[idx] / total, exact4(counts[idx] / total))} ${exact4(counts[idx] / total)} → ${Math.round(counts[idx] * 100 / total)} %` };
 }
 function generateLinearEquationFraction() {
-  const dens = [2, 3, 4, 5], d = dens[rnd(0, dens.length - 1)];
-  const n = rnd(1, d - 1);
-  const xVal = d * rnd(-6, 6);
-  const b = rnd(-15, 15);
-  const result = (n * xVal) / d + b;
-  return { visual: null, prompt: `Löse die Gleichung: (${n}/${d})x ${b >= 0 ? "+" : "−"} ${Math.abs(b)} = ${result}\nx = ?`, answerType: "number", correct: xVal };
+  const d = rnd(2, 6); let n; do { n = rnd(1, d - 1); } while (gcdFn(n, d) !== 1);
+  const k = rndNonZero(-6, 6), x = d * k, b = rndNonZero(-15, 15), r = n * k + b;
+  return { visual: null, prompt: `Löse die Gleichung: ${n}/${d} · x ${sg(b)} = ${nm(r)}\nx = ?`, answerType: "number", correct: x, solution: `${b > 0 ? "−" : "+"} ${Math.abs(b)}: ${n}/${d} · x = ${nm(n * k)}\n· ${d}: ${cx(n)}x = ${nm(n * k * d)}${n === 1 ? "" : `\n: ${n}: x = ${nm(x)}`}\nProbe: ${n}/${d} · ${kl(x)} ${sg(b)} = ${nm(r)}` };
 }
 function coprimeNumeratorAtLeast2(d) {
   const candidates = [];
@@ -5665,10 +5620,12 @@ function generateFractionEquationBothSides() {
 }
 function factorialM3(n) { let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }
 function generateBinomialCoefficient() {
-  const n = rnd(4, 10), k = rnd(1, n - 1); // Randfälle (n über 0) = (n über n) = 1 nicht
-  return { visual: null, prompt: `Berechne den Binomialkoeffizienten: (${n} über ${k}) = ?`, answerType: "number", correct: factorialM3(n) / (factorialM3(k) * factorialM3(n - k)) };
+  const n = rnd(4, 10), k = rnd(1, n - 1), r = factorialM3(n) / (factorialM3(k) * factorialM3(n - k)); // Randfälle k = 0 und k = n nicht
+  const z = Array.from({ length: k }, (_, i) => n - i), d = Array.from({ length: k }, (_, i) => k - i);
+  const prompt = Math.random() < 0.5 ? `Berechne den Binomialkoeffizienten (${n} tief ${k}) = ?` : `Aus ${n} Personen ${k === 1 ? "wird 1 Person" : `werden ${k} Personen`} ausgelost. Die Reihenfolge spielt keine Rolle. Wie viele verschiedene Möglichkeiten gibt es?`;
+  return { visual: null, prompt, answerType: "number", correct: r, solution: `Mit Reihenfolge: ${z.join(" · ")} = ${fmtK3(z.reduce((a, b) => a * b, 1))}\nJede Auswahl kommt so ${d.join(" · ")} = ${factorialM3(k)}-mal vor.\n${fmtK3(z.reduce((a, b) => a * b, 1))} : ${factorialM3(k)} = ${r}` };
 }
-function generateNGonDiagonals() { const n = rnd(5, 12); return { visual: null, prompt: `Wie viele Diagonalen hat ein ${n}-Eck?`, answerType: "number", correct: n * (n - 3) / 2 }; }
+function generateNGonDiagonals() { const n = rnd(4, 15), s = n * (n - 3); return { visual: null, prompt: `Wie viele Diagonalen hat ein ${n}-Eck?`, answerType: "number", correct: s / 2, solution: `Von jeder Ecke gehen ${n} − 3 = ${n - 3} Diagonalen aus (nicht zu sich selbst und nicht zu den beiden Nachbarn).\n${n} · ${n - 3} = ${s}, aber so ist jede Diagonale doppelt gezählt:\n${s} : 2 = ${s / 2}` }; }
 
 /* =========================================================================
    FACHBEGRIFFE (Basiswissen) – Multiple-Choice-Vokabeltrainer
@@ -6331,7 +6288,7 @@ function generateLineEquationFromGraphMC() {
 function generateLinearZero() {
   const m = rndNonZero(-5, 5), x0 = rnd(-8, 8), q = -m * x0;
   const fn = q === 0 ? `${cx(m)}x` : `${cx(m)}x ${sg(q)}`;
-  return { visual: null, prompt: `Bei welchem x schneidet die Gerade y = ${fn} die x-Achse?`, answerType: "number", correct: x0, solution: `Auf der x-Achse ist y = 0:\n0 = ${fn}\n${cx(m)}x = ${nm(-q)}\nx = ${nm(-q)} : ${nm(m)} = ${nm(x0)}` };
+  return { visual: null, prompt: `Bei welchem x schneidet die Gerade y = ${fn} die x-Achse?`, answerType: "number", correct: x0, solution: `Auf der x-Achse ist y = 0:\n0 = ${fn}\n${cx(m)}x = ${nm(-q)}${m === 1 ? "" : `\nx = ${nm(-q)} : ${kl(m)} = ${nm(x0)}`}` };
 }
 function generateValueTableMissing() {
   const m = rndNonZero(-4, 4), q = rnd(-6, 8), x0 = rnd(-2, 1);
@@ -6340,21 +6297,15 @@ function generateValueTableMissing() {
   const cell = "border:1px solid #94a3b8; padding:6px 10px; text-align:center;";
   const row = (label, vals) => `<tr><th style="${cell} background:#f1f5f9;">${label}</th>${vals.map(v => `<td style="${cell}">${v}</td>`).join("")}</tr>`;
   const visual = `<table style="border-collapse:collapse; margin:0 auto 12px; font-size:1.1rem; font-weight:700; background:#fff; color:#0f172a;">${row("x", xs.map(nm))}${row("y", ys.map((y, i) => i === miss ? "?" : nm(y)))}</table>`;
-  return { visual, prompt: "Die Wertetabelle gehört zu einer linearen Funktion. Welcher Wert fehlt?", answerType: "number", correct: ys[miss], solution: `Pro Schritt nach rechts ändert sich y um ${nm(ys[1])} − ${nm(ys[0])} = ${nm(m)}.\nAlso: ${nm(ys[miss - 1])} ${sg(m)} = ${nm(ys[miss])}\n(Geradengleichung: ${fmtLinearFn(m, q)})` };
+  return { visual, prompt: "Die Wertetabelle gehört zu einer linearen Funktion. Welcher Wert fehlt?", answerType: "number", correct: ys[miss], solution: `Pro Schritt nach rechts ändert sich y um ${nm(ys[1])} − ${kl(ys[0])} = ${nm(m)}.\nAlso: ${nm(ys[miss - 1])} ${sg(m)} = ${nm(ys[miss])}\n(Geradengleichung: ${fmtLinearFn(m, q)})` };
 }
 
 /* ---- Ungleichungen und Gleichungen mit Klammern (Jahr 3 / Jahr 1) ---- */
 function generateLinearInequalityMC() {
-  const a = rndNonZero(-6, 6) || 2, bound = rnd(-6, 8), b = rnd(-12, 12);
-  const rels = ["<", ">", "≤", "≥"], flip = { "<": ">", ">": "<", "≤": "≥", "≥": "≤" };
-  const rel = rels[rnd(0, 3)];
-  const c = a * bound + b;
-  const resRel = a < 0 ? flip[rel] : rel;
-  const lhs = `${cx(a)}x${b === 0 ? "" : " " + sg(b)}`;
-  const correct = `x ${resRel} ${nm(bound)}`;
-  const options = rels.map(r => `x ${r} ${nm(bound)}`);
-  const solution = `${lhs} ${rel} ${nm(c)}\n${cx(a)}x ${rel} ${nm(c - b)}   (${b >= 0 ? "−" : "+"} ${Math.abs(b)})\n` + (a < 0 ? `x ${resRel} ${nm(bound)}   (: ${nm(a)} – Division durch eine negative Zahl: Zeichen umdrehen!)` : `x ${resRel} ${nm(bound)}   (: ${nm(a)})`);
-  return { visual: null, prompt: `Löse die Ungleichung: ${lhs} ${rel} ${nm(c)}`, answerType: "mc", options, correct, solution, fixedOptions: true };
+  let a; do { a = rndNonZero(-6, 6); } while (a === 1);
+  const bound = rnd(-6, 8), b = rndNonZero(-12, 12), rels = ["<", ">", "≤", "≥"], flip = { "<": ">", ">": "<", "≤": "≥", "≥": "≤" };
+  const rel = pickOne(rels), c = a * bound + b, resRel = a < 0 ? flip[rel] : rel, lhs = `${cx(a)}x ${sg(b)}`, correct = `x ${resRel} ${nm(bound)}`;
+  return { visual: null, prompt: `Löse die Ungleichung: ${lhs} ${rel} ${nm(c)}`, answerType: "mc", options: rels.map(r => `x ${r} ${nm(bound)}`), correct, fixedOptions: true, solution: `${b > 0 ? "−" : "+"} ${Math.abs(b)}: ${cx(a)}x ${rel} ${nm(c - b)}\n: ${kl(a)}: ${correct}\n${a < 0 ? "Achtung: Division durch eine negative Zahl → Zeichen umdrehen!" : "Division durch eine positive Zahl: Das Zeichen bleibt."}` };
 }
 function generateEquationWithBrackets() {
   for (;;) {
@@ -6425,9 +6376,8 @@ function generateTriangleHeightHotspot() {
 
 /* ---- Zinseszins, Wachstumsfaktor, prozentuale Veränderung (Jahr 3) ---- */
 function generateCompoundInterest() {
-  const K = rnd(10, 200) * 100, p = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5][rnd(0, 7)], n = rnd(2, 6);
-  const f = 1 + p / 100, res = round2(K * Math.pow(f, n));
-  return { visual: null, prompt: `${K} Fr. werden zu ${p} % Jahreszins angelegt. Der Zins wird jedes Jahr dazugeschlagen (Zinseszins). Wie gross ist das Kapital nach ${n} Jahren (in Fr.)? (auf 2 Nachkommastellen runden)`, answerType: "number", correct: res, solution: `Wachstumsfaktor: 1 + ${p}/100 = ${f}\nNach ${n} Jahren: ${K} · ${f}^${n} = ${res.toFixed(2)} Fr.` };
+  const K = rnd(10, 200) * 100, p = pickOne([0.5, 1, 1.5, 2, 2.5, 3, 4, 5]), n = rnd(2, 6), f = Math.round(1000 + p * 10) / 1000, v = K * Math.pow(f, n), res = round2(v + 1e-9);
+  return { visual: null, prompt: `CHF ${fmtThousands(K)} werden zu ${p} % Jahreszins angelegt. Der Zins wird jedes Jahr gutgeschrieben und mitverzinst (Zinseszins). Wie gross ist das Kapital nach ${n} Jahren (in CHF)? (auf 2 Nachkommastellen runden)`, answerType: "number", correct: res, solution: `Jedes Jahr wächst das Kapital auf ${round1(100 + p)} %: Wachstumsfaktor ${f}\nNach ${n} Jahren: ${fmtThousands(K)} · ${f}^${n} ${caRel(v, res)} CHF ${res.toFixed(2)}` };
 }
 function generateGrowthFactor() {
   const t = rnd(0, 2);
@@ -6437,13 +6387,11 @@ function generateGrowthFactor() {
   return { visual: null, prompt: `Ein Wert wird mit dem Faktor ${f} multipliziert. Um wie viele Prozent verändert er sich? (Abnahme negativ angeben)`, answerType: "number", correct: up ? p : -p, solution: `${f} = ${Math.round(f * 100)} %\n${Math.round(f * 100)} % − 100 % = ${up ? "" : "−"}${p} %` };
 }
 function generatePercentChainChange() {
-  const vals = [10, 20, 25, 50];
-  const p = vals[rnd(0, 3)], q = vals[rnd(0, 3)];
-  const upFirst = Math.random() < 0.5;
-  const f1 = upFirst ? 1 + p / 100 : 1 - p / 100, f2 = upFirst ? 1 - q / 100 : 1 + q / 100;
-  const total = round2((f1 * f2 - 1) * 100);
-  const t1 = upFirst ? `steigt zuerst um ${p} %` : `sinkt zuerst um ${p} %`, t2 = upFirst ? `sinkt danach um ${q} %` : `steigt danach um ${q} %`;
-  return { visual: null, prompt: `Ein Preis ${t1} und ${t2}. Um wie viele Prozent hat er sich insgesamt verändert? (Abnahme negativ angeben)`, answerType: "number", correct: total, solution: `Faktoren multiplizieren (nicht Prozente addieren!):\n${round2(f1)} · ${round2(f2)} = ${round2(f1 * f2)}\n${round2(f1 * f2 * 100)} % − 100 % = ${nm(total)} %` };
+  const p = pickOne([10, 20, 25, 30, 40, 50]), q = pickOne([10, 20, 25, 30, 40, 50]);
+  let s1 = pickOne([1, -1]), s2 = Math.random() < 0.7 ? -s1 : s1;
+  const g1 = 100 + s1 * p, g2 = 100 + s2 * q, total = (g1 * g2 - 10000) / 100, f = g1 * g2 / 10000;
+  const w = (s, z) => `${s > 0 ? "steigt" : "sinkt"} ${z}`;
+  return { visual: null, prompt: `Ein Preis ${w(s1, "zuerst")} um ${p} % und ${w(s2, "danach")} um ${q} %. Um wie viele Prozent hat er sich insgesamt verändert? (Abnahme negativ angeben)`, answerType: "number", correct: total, solution: `Faktoren multiplizieren (nicht Prozente addieren!):\n${g1 / 100} · ${g2 / 100} = ${f}\n${round2(f * 100)} % − 100 % = ${nm(total)} %` };
 }
 
 /* ---- Überarbeitete bestehende Aufgaben ---- */
@@ -7156,10 +7104,14 @@ function generateSlopeHeight() {
 function generateGrowthTypeMC() {
   const t = rnd(0, 2), xs = [0, 1, 2, 3, 4];
   let ys, correct, sol;
-  if (t === 0) { const a = rnd(2, 40), d = rndNonZero(-8, 12); ys = xs.map(x => a + d * x); correct = "linear"; sol = `Die Differenzen sind immer gleich (${d > 0 ? "+" : ""}${d}) → linear`; }
+  if (t === 0) { const a = rnd(2, 40), d = rndNonZero(-8, 12); ys = xs.map(x => a + d * x); correct = "linear"; sol = `Die Differenzen sind immer gleich (${sg(d)}) → linear`; }
   else if (t === 1) { const [a, q] = pickOne([[2, 2], [3, 2], [5, 2], [1, 3], [2, 3], [16, 1.5], [32, 1.5], [800, 0.5], [256, 0.75], [100, 1.1]]); ys = xs.map(x => round2(a * Math.pow(q, x))); correct = "exponentiell"; sol = `Die Quotienten sind immer gleich (Faktor ${q}) → exponentiell`; }
-  else { const c = rnd(0, 5); ys = xs.map(x => x * x + c); correct = "weder noch"; sol = `Differenzen: ${ys.slice(1).map((y, i) => y - ys[i]).join(", ")} (nicht gleich)\nQuotienten sind auch nicht gleich → weder linear noch exponentiell`; }
-  return { visual: null, prompt: `Wie wächst y?\nx:  ${xs.join("   ")}\ny:  ${ys.join("   ")}`, answerType: "mc", options: ["linear", "exponentiell", "weder noch"], correct, fixedOptions: true, solution: sol };
+  else {
+    // Quadratisch wachsend oder mit wachsenden Zunahmen: weder gleiche Differenz noch gleicher Faktor
+    const c = rnd(1, 12), k = rnd(1, 3), l = rnd(0, 4); ys = xs.map(x => k * x * x + l * x + c); correct = "weder noch";
+    sol = `Differenzen: ${ys.slice(1).map((y, i) => y - ys[i]).join(", ")} (nicht gleich)\nQuotienten: ${ys.slice(1).map((y, i) => round2(y / ys[i])).join(", ")} (nicht gleich)\n→ weder linear noch exponentiell`;
+  }
+  return { visual: null, prompt: `Wie verändert sich y?\nx:  ${xs.join("   ")}\ny:  ${ys.map(nm).join("   ")}`, answerType: "mc", options: ["linear", "exponentiell", "weder noch"], correct, fixedOptions: true, solution: sol };
 }
 // M3 1b: Wachstumsfaktor ↔ Zuwachs in Prozent aus einer Tabelle
 function generateGrowthFromTable() {
@@ -7177,8 +7129,8 @@ function generateSimilarityFactor() {
 // M3 2a: Kartenmassstab
 function generateMapScale() {
   const scale = pickOne([10000, 25000, 50000, 100000, 200000]), t = rnd(0, 2);
-  if (t === 0) { const cm = rnd(2, 30) / 2, km = round2(cm * scale / 100000); return { visual: null, prompt: `Auf einer Karte im Massstab 1 : ${fmtThousands(scale)} misst eine Strecke ${cm} cm. Wie lang ist sie in Wirklichkeit (in km)?`, answerType: "number", correct: km, solution: `1 cm ≙ ${fmtThousands(scale)} cm = ${scale / 100000} km\n${cm} · ${scale / 100000} = ${km} km` }; }
-  if (t === 1) { const cm = rnd(1, 30) / 2, km = round2(cm * scale / 100000); return { visual: null, prompt: `Eine Wanderung ist ${km} km lang. Wie viele cm sind das auf einer Karte im Massstab 1 : ${fmtThousands(scale)}?`, answerType: "number", correct: cm, solution: `${km} km = ${fmtThousands(Math.round(km * 100000))} cm\n${fmtThousands(Math.round(km * 100000))} : ${fmtThousands(scale)} = ${cm} cm` }; }
+  if (t === 0) { let cm; do { cm = rnd(2, 30) / 2; } while (cm * scale % 1000); const km = round2(cm * scale / 100000); return { visual: null, prompt: `Auf einer Karte im Massstab 1 : ${fmtThousands(scale)} misst eine Strecke ${cm} cm. Wie lang ist sie in Wirklichkeit (in km)?`, answerType: "number", correct: km, solution: `1 cm ≙ ${fmtThousands(scale)} cm = ${scale / 100000} km\n${cm} · ${scale / 100000} = ${km} km` }; }
+  if (t === 1) { let cm; do { cm = rnd(2, 30) / 2; } while (cm * scale % 1000); const km = round2(cm * scale / 100000); return { visual: null, prompt: `Eine Wanderung ist ${km} km lang. Wie viele cm sind das auf einer Karte im Massstab 1 : ${fmtThousands(scale)}?`, answerType: "number", correct: cm, solution: `${km} km = ${fmtThousands(Math.round(km * 100000))} cm\n${fmtThousands(Math.round(km * 100000))} : ${fmtThousands(scale)} = ${cm} cm` }; }
   const cm = rnd(2, 12), km = cm * scale / 100000;
   return { visual: null, prompt: `${km} km in Wirklichkeit sind auf einer Karte ${cm} cm lang. Massstab 1 : x – wie gross ist x?`, answerType: "number", correct: scale, solution: `${km} km = ${fmtThousands(Math.round(km * 100000))} cm\n${fmtThousands(Math.round(km * 100000))} : ${cm} = ${fmtThousands(scale)} → 1 : ${fmtThousands(scale)}` };
 }
@@ -7194,10 +7146,10 @@ function generateCubeRoot() {
 function generateNetInterest() {
   const p = pickOne([0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]), big = Math.random() < 0.65;
   let K; do { K = rnd(20, 900) * 100; } while (big !== (K * p / 100 > 200));
-  const brutto = round2(K * p / 100), vst = brutto > 200 ? round2(brutto * 0.35) : 0, netto = round2(brutto - vst);
+  const brutto = round2(K * p / 100), vst = brutto > 200 ? round2(brutto * 0.35 + 1e-9) : 0, netto = round2(brutto - vst);
   const askVst = Math.random() < 0.35 && vst > 0;
-  const sol = `Bruttojahreszins: ${fmtThousands(K)} · ${p / 100} = ${chf(brutto)} Fr.\n` + (vst ? `Über 200 Fr. → Verrechnungssteuer 35 %: ${chf(brutto)} · 0.35 = ${chf(vst)} Fr.\nNettojahreszins: ${chf(brutto)} − ${chf(vst)} = ${chf(netto)} Fr.` : `Höchstens 200 Fr. → keine Verrechnungssteuer, Nettojahreszins = ${chf(netto)} Fr.`);
-  return { visual: null, prompt: `Auf einem Sparkonto liegen ${fmtThousands(K)} Fr. zu ${p} % Zins. Wie gross ist ${askVst ? "die Verrechnungssteuer" : "der Nettojahreszins"} (in Fr.)?\n(Verrechnungssteuer 35 %, nur wenn der Bruttojahreszins grösser als 200 Fr. ist)`, answerType: "number", correct: askVst ? vst : netto, solution: sol };
+  const sol = `Bruttojahreszins: ${fmtThousands(K)} · ${p / 100} = CHF ${chf(brutto)}\n` + (vst ? `Über CHF 200 → Verrechnungssteuer 35 %: ${chf(brutto)} · 0.35 = CHF ${chf(vst)}\nNettojahreszins: ${chf(brutto)} − ${chf(vst)} = CHF ${chf(netto)}` : `Höchstens CHF 200 → keine Verrechnungssteuer, Nettojahreszins = CHF ${chf(netto)}`);
+  return { visual: null, prompt: `Auf einem Sparkonto liegen CHF ${fmtThousands(K)} zu ${p} % Zins. Wie gross ist ${askVst ? "die Verrechnungssteuer" : "der Nettojahreszins"} (in CHF)?\n(Verrechnungssteuer 35 %, nur wenn der Bruttojahreszins grösser als CHF 200 ist)`, answerType: "number", correct: askVst ? vst : netto, solution: sol };
 }
 // M3 4b: Summe der natürlichen Zahlen 1 bis n (Gauss)
 function generateGaussSum() {
@@ -7207,20 +7159,20 @@ function generateGaussSum() {
 }
 // M3 4b: Autokosten pro Jahr und Kilometerkosten
 function generateCarCosts() {
-  const fix = rnd(40, 120) * 100, vc = pickOne([0.15, 0.2, 0.25, 0.3, 0.35]), km = rnd(5, 30) * 1000, year = round2(fix + vc * km), perKm = round2(year / km);
-  const intro = `Ein Auto hat fixe Kosten von ${fmtThousands(fix)} Fr. pro Jahr und variable Kosten von ${chf(vc)} Fr. pro km. Es fährt ${fmtThousands(km)} km im Jahr.`;
-  if (Math.random() < 0.5) return { visual: null, prompt: `${intro}\nWie hoch sind die Kosten pro Jahr (in Fr.)?`, answerType: "number", correct: year, solution: `Kosten pro Jahr = fixe Kosten + variable Kosten pro km · Fahrleistung\n${fmtThousands(fix)} + ${chf(vc)} · ${fmtThousands(km)} = ${fmtThousands(fix)} + ${fmtThousands(round2(vc * km))} = ${fmtThousands(year)} Fr.` };
-  return { visual: null, prompt: `${intro}\nWie hoch sind die Kilometerkosten (in Fr. pro km, auf Rappen runden)?`, answerType: "number", correct: perKm, solution: `Kosten pro Jahr: ${fmtThousands(fix)} + ${chf(vc)} · ${fmtThousands(km)} = ${fmtThousands(year)} Fr.\nKilometerkosten: ${fmtThousands(year)} : ${fmtThousands(km)} ≈ ${chf(perKm)} Fr. pro km` };
+  const fix = rnd(40, 120) * 100, vc = pickOne([0.15, 0.2, 0.25, 0.3, 0.35]), km = rnd(5, 30) * 1000, year = round2(fix + vc * km), perKm = round2(year / km + 1e-9);
+  const intro = `Ein Auto hat fixe Kosten von CHF ${fmtThousands(fix)} pro Jahr und variable Kosten von CHF ${chf(vc)} pro km. Es fährt ${fmtThousands(km)} km im Jahr.`;
+  if (Math.random() < 0.5) return { visual: null, prompt: `${intro}\nWie hoch sind die Kosten pro Jahr (in CHF)?`, answerType: "number", correct: year, solution: `Kosten pro Jahr = fixe Kosten + variable Kosten pro km · Fahrleistung\n${fmtThousands(fix)} + ${chf(vc)} · ${fmtThousands(km)} = ${fmtThousands(fix)} + ${fmtThousands(round2(vc * km))} = CHF ${fmtThousands(year)}` };
+  return { visual: null, prompt: `${intro}\nWie hoch sind die Kilometerkosten (in CHF pro km, auf Rappen runden)?`, answerType: "number", correct: perKm, solution: `Kosten pro Jahr: ${fmtThousands(fix)} + ${chf(vc)} · ${fmtThousands(km)} = CHF ${fmtThousands(year)}\nKilometerkosten: ${fmtThousands(year)} : ${fmtThousands(km)} ${caRel(year / km, perKm)} CHF ${chf(perKm)} pro km` };
 }
 // M3 5a: Kugelradius aus dem Volumen
 function generateSphereRadius() {
-  const r = rnd(2, 20), V = round1(4 / 3 * Math.PI * r * r * r), ans = round1(Math.cbrt(3 * V / (4 * Math.PI)));
-  return { visual: null, prompt: `Eine Kugel hat das Volumen ${V} cm³. Wie gross ist ihr Radius (in cm)? (auf 1 Dezimale runden)`, answerType: "number", correct: ans, solution: `V = 4 · π · r³ : 3 → r³ = 3 · V : (4 · π)\nr³ = 3 · ${V} : (4 · π) ≈ ${round1(3 * V / (4 * Math.PI))}\nr = ∛${round1(3 * V / (4 * Math.PI))} ≈ ${ans} cm` };
+  const V = pickOne([rnd(20, 500), rnd(500, 9000)]), r3 = round1(3 * V / (4 * Math.PI)), ans = round1(Math.cbrt(3 * V / (4 * Math.PI)));
+  return { visual: null, prompt: `Eine Kugel hat das Volumen ${V} cm³. Wie gross ist ihr Radius (in cm)? (auf 1 Dezimale runden)`, answerType: "number", correct: ans, solution: `V = 4 · π · r³ : 3, also r³ = 3 · V : (4 · π)\nr³ = 3 · ${V} : (4 · π) ≈ ${r3}\nr = ∛${r3} ≈ ${ans} cm` };
 }
 // M3 5c: Eckenwinkelsumme archimedischer Körper
 const VIELECK_NAMEN = { 3: "Dreieck", 4: "Quadrat", 5: "Fünfeck", 6: "Sechseck", 8: "Achteck", 10: "Zehneck" };
 function generateVertexAngleSum() {
-  const [cfg, body] = pickOne([[[5, 6, 6], "Fussball (Ikosaederstumpf)"], [[3, 4, 3, 4], "Kuboktaeder"], [[3, 6, 6], "Tetraederstumpf"], [[4, 6, 6], "Oktaederstumpf"], [[3, 8, 8], "Würfelstumpf"], [[3, 4, 4, 4], "Rhombenkuboktaeder"], [[3, 5, 3, 5], "Ikosidodekaeder"], [[3, 10, 10], "Dodekaederstumpf"], [[4, 6, 8], "Grosses Rhombenkuboktaeder"]]);
+  const [cfg, body] = pickOne([[[5, 6, 6], "Fussball (Ikosaederstumpf)"], [[3, 4, 3, 4], "Kuboktaeder"], [[3, 6, 6], "Tetraederstumpf"], [[4, 6, 6], "Oktaederstumpf"], [[3, 8, 8], "Würfelstumpf"], [[3, 4, 4, 4], "Rhombenkuboktaeder"], [[3, 5, 3, 5], "Ikosidodekaeder"], [[3, 10, 10], "Dodekaederstumpf"], [[4, 6, 8], "Grossen Rhombenkuboktaeder"]]);
   const ang = n => (n - 2) * 180 / n, sum = cfg.reduce((s, n) => s + ang(n), 0), desc = cfg.map(n => `${VIELECK_NAMEN[n]} (${ang(n)}°)`).join(" + ");
   const parts = cfg.map(n => VIELECK_NAMEN[n]).join(", ");
   if (Math.random() < 0.6) return { visual: null, prompt: `Beim ${body} treffen an jeder Ecke diese regelmässigen Vielecke zusammen: ${parts}. Wie gross ist die Eckenwinkelsumme (in °)?`, answerType: "number", correct: sum, solution: `Innenwinkel regelmässiges n-Eck: (n − 2) · 180° : n\n${desc} = ${sum}°` };
@@ -7238,8 +7190,12 @@ function generateDensity() {
 const KOERPER_GENITIV = { Würfel: "eines Würfels", Quader: "eines Quaders", Prisma: "eines Prismas", Pyramide: "einer Pyramide", Zylinder: "eines Zylinders", Kegel: "eines Kegels", Kugel: "einer Kugel" };
 const KOERPER_FORMELN = [["Würfel", "a³"], ["Quader", "a · b · c"], ["Prisma", "G · h"], ["Pyramide", "G · h : 3"], ["Zylinder", "π · r² · h"], ["Kegel", "π · r² · h : 3"], ["Kugel", "4 · π · r³ : 3"]];
 function generateSolidFormulaMC() {
-  const [body, correct] = pickOne(KOERPER_FORMELN), wrongs = shuffleArr(KOERPER_FORMELN.filter(f => f[1] !== correct).map(f => f[1])).slice(0, 3);
-  return { visual: null, prompt: `Mit welcher Formel berechnet man das Volumen ${KOERPER_GENITIV[body]}?`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: KOERPER_FORMELN.map(f => `${f[0]}: V = ${f[1]}`).join("\n") };
+  const [body, correct] = pickOne(KOERPER_FORMELN);
+  // Formeln, die für diesen Körper ebenfalls stimmen, dürfen nicht als falsche Antwort erscheinen
+  const auch = { Würfel: ["a · b · c", "G · h"], Quader: ["G · h"], Prisma: ["a · b · c", "a³", "π · r² · h"], Zylinder: ["G · h"], Kegel: ["G · h : 3"], Pyramide: ["π · r² · h : 3"], Kugel: [] }[body];
+  const wrongs = shuffleArr(KOERPER_FORMELN.map(f => f[1]).filter(f => f !== correct && !auch.includes(f))).slice(0, 3);
+  const why = { Würfel: "Drei gleich lange Kanten: a · a · a = a³", Quader: "Länge mal Breite mal Höhe, alle drei verschieden: a · b · c", Prisma: "Grundfläche mal Höhe: G · h", Pyramide: "Ein Drittel des Prismas mit gleicher Grundfläche und Höhe: G · h : 3", Zylinder: "Grundfläche (Kreis π · r²) mal Höhe: π · r² · h", Kegel: "Ein Drittel des Zylinders: π · r² · h : 3", Kugel: "4 · π · r³ : 3. Im Volumen steckt r³, weil es keine eigene Höhe gibt." }[body];
+  return { visual: null, prompt: `Mit welcher Formel berechnet man das Volumen ${KOERPER_GENITIV[body]}?`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: why };
 }
 // M3 7a: Formeln aus Geometrie und Physik nach einer Variablen auflösen
 function generateFormulaSolveM3() {
@@ -7261,7 +7217,7 @@ function generateIntegerInequality() {
   const bounded = sol[0] === -100 ? "max" : "min", ans = bounded === "max" ? sol[sol.length - 1] : sol[0], bound = (c - b) / a;
   const flip = a < 0, op2 = flip ? { "<": ">", "≤": "≥", ">": "<", "≥": "≤" }[op] : op;
   const lhs = `${a === 1 ? "" : a === -1 ? "−" : a < 0 ? "−" + -a : a}x${b ? (b > 0 ? " + " + b : " − " + -b) : ""}`;
-  return { visual: null, prompt: `${lhs} ${op} ${c}\nWie heisst die ${bounded === "max" ? "grösste" : "kleinste"} ganze Zahl, die die Ungleichung erfüllt?`, answerType: "number", correct: ans, solution: (b ? `${a === 1 ? "" : a === -1 ? "−" : a}x ${op} ${c - b}   | ${b > 0 ? "− " + b : "+ " + -b}\n` : "") + `x ${op2} ${c - b} : ${a}${round2(bound) === bound ? " = " + bound : " ≈ " + round2(bound)}   | : ${a}${flip ? " (negativ → Zeichen drehen!)" : ""}\n→ ${bounded === "max" ? "grösste" : "kleinste"} ganze Zahl: ${ans}` };
+  return { visual: null, prompt: `${lhs} ${op} ${nm(c)}\nWie heisst die ${bounded === "max" ? "grösste" : "kleinste"} ganze Zahl, die die Ungleichung erfüllt?`, answerType: "number", correct: ans, solution: (b ? `${a === 1 ? "" : a === -1 ? "−" : nm(a)}x ${op} ${nm(c - b)}   | ${b > 0 ? "− " + b : "+ " + -b}\n` : "") + `x ${op2} ${nm(c - b)} : ${kl(a)}${round2(bound) === bound ? " = " + nm(bound) : " ≈ " + nm(round2(bound))}   | : ${kl(a)}${flip ? " (negativ → Zeichen drehen!)" : ""}\n→ ${bounded === "max" ? "grösste" : "kleinste"} ganze Zahl: ${nm(ans)}` };
 }
 // M3 7b: Textaufgaben mit Gleichungssystemen
 function generateSystemWord() {
@@ -7269,14 +7225,14 @@ function generateSystemWord() {
   if (t === 0) {
     const k = rnd(50, 90) * 0.05, g = rnd(20, 40) * 0.05; let a1, b1, a2, b2; do { a1 = rnd(1, 4); b1 = rnd(1, 4); a2 = rnd(1, 4); b2 = rnd(1, 4); } while (a1 * b2 - a2 * b1 === 0);
     const p1 = round2(a1 * k + b1 * g), p2 = round2(a2 * k + b2 * g), askG = Math.random() < 0.5;
-    return { visual: null, prompt: `${a1} Kaffee und ${b1} Gipfeli kosten ${chf(p1)} Fr.\n${a2} Kaffee und ${b2} Gipfeli kosten ${chf(p2)} Fr.\nWie viel kostet ${askG ? "ein Gipfeli" : "ein Kaffee"} (in Fr.)?`, answerType: "number", correct: round2(askG ? g : k), solution: `${a1}k + ${b1}g = ${chf(p1)}\n${a2}k + ${b2}g = ${chf(p2)}\nGleichungssystem lösen (z.B. Additionsverfahren):\nk = ${chf(k)} Fr., g = ${chf(g)} Fr.` };
+    return { visual: null, prompt: `${a1} Kaffee und ${b1} Gipfeli kosten CHF ${chf(p1)}.\n${a2} Kaffee und ${b2} Gipfeli kosten CHF ${chf(p2)}.\nWie viel kostet ${askG ? "ein Gipfeli" : "ein Kaffee"} (in CHF)?`, answerType: "number", correct: round2(askG ? g : k), solution: `I: ${cx(a1)}k + ${cx(b1)}g = ${chf(p1)}\nII: ${cx(a2)}k + ${cx(b2)}g = ${chf(p2)}\n${addVerfahrenText(a1, b1, p1, a2, b2, p2, "k", "g", v => v.toFixed(2).replace("-", "−"))}` };
   }
   if (t === 1) {
     const h = rnd(5, 30), r = rnd(3, 20), heads = h + r, legs = 2 * h + 4 * r;
     return { visual: null, prompt: `Auf einem Bauernhof gibt es Hühner und Kaninchen. Zusammen haben sie ${heads} Köpfe und ${legs} Beine. Wie viele Kaninchen sind es?`, answerType: "number", correct: r, solution: `h + k = ${heads}\n2h + 4k = ${legs}\nErste Gleichung · 2: 2h + 2k = ${2 * heads}\nSubtrahieren: 2k = ${legs - 2 * heads} → k = ${r}` };
   }
   const e = rnd(12, 25), c = rnd(5, 11), ne = rnd(3, 20), nc = rnd(5, 30), n = ne + nc, sum = e * ne + c * nc;
-  return { visual: null, prompt: `Ein Museum verlangt ${e} Fr. für Erwachsene und ${c} Fr. für Kinder. ${n} Personen bezahlen zusammen ${fmtThousands(sum)} Fr. Wie viele Kinder waren dabei?`, answerType: "number", correct: nc, solution: `x + y = ${n}   (x Erwachsene, y Kinder)\n${e}x + ${c}y = ${sum}\nx = ${n} − y einsetzen: ${e} · (${n} − y) + ${c}y = ${sum}\n${e * n} − ${e - c}y = ${sum} → y = ${nc}` };
+  return { visual: null, prompt: `Ein Museum verlangt CHF ${e} für Erwachsene und CHF ${c} für Kinder. ${n} Personen bezahlen zusammen CHF ${sum} Wie viele Kinder waren dabei?`, answerType: "number", correct: nc, solution: `x + y = ${n}   (x Erwachsene, y Kinder)\n${e}x + ${c}y = ${sum}\nx = ${n} − y einsetzen: ${e} · (${n} − y) + ${c}y = ${sum}\n${e * n} − ${e - c}y = ${sum}\n${e - c}y = ${e * n - sum}, also y = ${nc}` };
 }
 // M3 8b: Goldener Schnitt (Major ≈ 0.618 · Strecke)
 function generateGoldenRatio() {
@@ -7684,13 +7640,13 @@ const JAHR3_CHAPTERS = [
     ex("m3-1b-prozent", "Zuwachs in Prozent aus der Tabelle", generateGrowthFromTable, "Wachstumsfaktor = neuer Wert : alter Wert. Faktor 1.2 heisst +20 %, Faktor 0.8 heisst −20 %.")
   ]),
   chapter("2a", "Ähnliche Figuren", [
-    ex("m3-2a-1", "Fehlende Seite berechnen", generateSimilarFigures, "Berechne den Streckfaktor k = EF : CD. Die fehlende Seite FG = BC · k.", true),
+    ex("m3-2a-1", "Fehlende Seite berechnen", generateSimilarFigures, "Berechne zuerst den Ähnlichkeitsfaktor k = Bildstrecke : Originalstrecke, also EF : CD. Dann FG = BC · k.", true),
     ex("m3-2a-faktor", "Ähnlichkeits- und Flächenfaktor", generateSimilarityFactor, "k = Bildstrecke : Originalstrecke. Flächen ändern sich mit k², Volumen mit k³."),
     ex("m3-2a-massstab", "Kartenmassstab", generateMapScale, "1 : 50 000 heisst: 1 cm auf der Karte sind 50 000 cm = 500 m = 0.5 km in Wirklichkeit. 1 km = 100 000 cm.")
   ]),
   chapter("2b", "Die Streckung/Ähnlichkeit bei Körpern", [
-    ex("m3-2b-vol", "Volumen nach Streckung", generateStretchVolume, "Bei linearer Streckung um Faktor k wird das Volumen k³-mal so gross.", true),
-    ex("m3-2b-surf", "Oberfläche nach Streckung", generateStretchSurface, "Bei linearer Streckung um Faktor k wird die Oberfläche k²-mal so gross.", true)
+    ex("m3-2b-vol", "Volumen nach Streckung", generateStretchVolume, "Bei einer Streckung mit dem Faktor k wird das Volumen k³-mal so gross, weil Länge, Breite und Höhe je mal k gerechnet werden.", true),
+    ex("m3-2b-surf", "Oberflächeninhalt nach Streckung", generateStretchSurface, "Bei einer Streckung mit dem Faktor k wird jede Fläche k²-mal so gross, also auch der ganze Oberflächeninhalt.", true)
   ]),
   chapter("3a", "Potenzen und Wurzeln", [
     ex("m3-3a-sci", "Wissenschaftliche Schreibweise", generateScientificNotation, "Verschiebe das Komma so, dass vor dem Komma genau eine Ziffer (1–9) steht. Die Anzahl verschobener Stellen ist der Exponent von 10 (nach rechts verschoben = negativ, nach links = positiv)."),
@@ -7708,7 +7664,7 @@ const JAHR3_CHAPTERS = [
     ex("m3-4a-jz", "Jahreszins berechnen", generateJahreszins, "Jahreszins = Kapital · Zinssatz : 100.", true),
     ex("m3-4a-mz", "Marchzins berechnen", generateMarchzins, "Marchzins = Kapital · Zinssatz : 100 · Tage : 360.", true),
     ex("m3-4a-zinseszins", "Zinseszins berechnen", generateCompoundInterest, "Beim Zinseszins wird der Zins jedes Jahr zum Kapital geschlagen. Kapital nach n Jahren = Anfangskapital · (1 + p/100)ⁿ.", true),
-    ex("m3-4a-netto", "Verrechnungssteuer und Nettozins", generateNetInterest, "Bruttojahreszins = Kapital · Zinssatz : 100. Ist er grösser als 200 Fr., werden 35 % Verrechnungssteuer abgezogen: Nettozins = Bruttozins − Verrechnungssteuer.", true)
+    ex("m3-4a-netto", "Verrechnungssteuer und Nettozins", generateNetInterest, "Bruttojahreszins = Kapital · Zinssatz : 100. Ist er grösser als CHF 200, werden 35 % Verrechnungssteuer abgezogen: Nettozins = Bruttozins − Verrechnungssteuer.", true)
   ]),
   chapter("4b", "Konsumkredit und Leasing", [
     ex("m3-4b-1", "Monatliche Rate berechnen", generateCreditRate, "Addiere Kreditbetrag und Zinsen/Kosten, teile die Summe durch die Anzahl Monatsraten.", true),
@@ -7767,11 +7723,11 @@ const JAHR3_CHAPTERS = [
   ]),
   chapter("9b", "Kombinatorik", [
     ex("m3-9b-1", "Anordnungen zählen", generatePermutations, "Für die 1. Position gibt es n Möglichkeiten, für die 2. Position noch (n−1), usw. Multipliziere alle Möglichkeiten (n Fakultät, n!)."),
-    ex("m3-9b-binom", "Binomialkoeffizient", generateBinomialCoefficient, "(n über k) = n! : (k! · (n−k)!)."),
-    ex("m3-9b-diagonalen", "Anzahl Diagonalen im n-Eck", generateNGonDiagonals, "Anzahl Diagonalen = n · (n − 3) : 2.")
+    ex("m3-9b-binom", "Binomialkoeffizient", generateBinomialCoefficient, "(n tief k), auch «n über k», zählt Auswahlen ohne Reihenfolge: n! : (k! · (n − k)!). Beispiel: (5 tief 2) = 5 · 4 : (2 · 1) = 10."),
+    ex("m3-9b-diagonalen", "Anzahl Diagonalen im n-Eck", generateNGonDiagonals, "Von jeder Ecke gehen n − 3 Diagonalen aus. Jede wird von beiden Enden her gezählt, darum: n · (n − 3) : 2.")
   ]),
   chapter("9c", "Die Umfrage", [
-    ex("m3-9c-1", "Hochrechnung berechnen", generateSurveyExtrapolation, "Hochrechnung = Gesamtzahl · (Anzahl in der Umfrage : Stichprobengrösse).", true),
+    ex("m3-9c-1", "Hochrechnung berechnen", generateSurveyExtrapolation, "Wie viele Male so gross ist die ganze Gruppe wie die Umfrage? Mit diesem Faktor die Anzahl aus der Umfrage multiplizieren.", true),
     ex("m3-9c-diagramm", "Prozentanteile aus Umfragewerten", generateChartAbsoluteToPercent, "Prozentsatz = Anzahl : Gesamtzahl · 100.")
   ])
 ];

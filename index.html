@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.3</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.4</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3507,8 +3507,11 @@ function generateCubeFormulaMC() {
 /* ---- Mathematik 2. Jahr: Generatoren ---- */
 function simplifyFraction(n, d) { const g = gcdFn(Math.abs(n), Math.abs(d)); return [n / g, d / g]; }
 function generateFractionCompare() {
-  const an = rnd(1, 9), ad = rnd(2, 10), bn = rnd(1, 9), bd = rnd(2, 10);
-  return { visual: null, prompt: `Stimmt die Aussage: ${an}/${ad} > ${bn}/${bd} ?`, answerType: "boolean", correct: (an / ad) > (bn / bd) ? 1 : 0, solution: `Gleichnamig machen (Nenner ${ad * bd}):\n${an}/${ad} = ${an * bd}/${ad * bd} und ${bn}/${bd} = ${bn * ad}/${ad * bd}\n${an * bd} ${an * bd > bn * ad ? ">" : an * bd < bn * ad ? "<" : "="} ${bn * ad} → die Aussage ist ${(an / ad) > (bn / bd) ? "wahr" : "falsch"}.` };
+  let an, ad, bn, bd;
+  // Beide Brüche ähnlich gross, damit man wirklich vergleichen muss
+  do { ad = rnd(2, 10); bd = rnd(2, 10); an = rnd(1, 9); bn = rnd(1, 9); } while (ad === bd || Math.abs(an / ad - bn / bd) > 0.35 || an > 2 * ad || bn > 2 * bd);
+  const L = lcmFn(ad, bd), x = an * L / ad, y = bn * L / bd;
+  return { visual: null, prompt: `Stimmt die Aussage: ${an}/${ad} > ${bn}/${bd} ?`, answerType: "boolean", correct: x > y ? 1 : 0, solution: `Gleichnamig machen (Nenner ${L}):\n${an}/${ad} = ${x}/${L} und ${bn}/${bd} = ${y}/${L}\n${x} ${x > y ? ">" : x < y ? "<" : "="} ${y} → die Aussage ist ${x > y ? "wahr" : "falsch"}.` };
 }
 function generateMixedToImproper() { const w = rnd(1, 8), n = rnd(1, 6), d = rnd(n + 1, 9); return { visual: null, prompt: `Wandle die gemischte Zahl ${w} ${n}/${d} in einen unechten Bruch um.`, answerType: "pair", pairStyle: "fraction", correct: [w * d + n, d], solution: `${w} Ganze = ${w * d}/${d}\n${w * d}/${d} + ${n}/${d} = ${w * d + n}/${d}` }; }
 function generateFractionNumberLineHotspot() {
@@ -3539,7 +3542,8 @@ function generateFractionNumberLineHotspot() {
     hotspotMode: "point",
     viewBox: "0 0 200 200",
     target: { x: px, y },
-    tolerance: 12
+    tolerance: 12,
+    solution: `Teile jedes Ganze in ${den} gleiche Teile und zähle von 0 aus ${num} davon ab.\n${num}/${den} ${caRel(value, Math.round(value * 100) / 100)} ${Math.round(value * 100) / 100}`
   };
 }
 const FRACTION_DECIMAL_PERCENT_VALUES = [
@@ -3551,17 +3555,18 @@ const FRACTION_DECIMAL_PERCENT_VALUES = [
   { num: 1, den: 25, dec: 0.04, pct: 4 }, { num: 1, den: 50, dec: 0.02, pct: 2 }, { num: 1, den: 100, dec: 0.01, pct: 1 }
 ];
 function generateFractionDecimalPercent() {
-  const v = FRACTION_DECIMAL_PERCENT_VALUES[rnd(0, FRACTION_DECIMAL_PERCENT_VALUES.length - 1)];
-  const types = ["bruch", "dezimal", "prozent"];
-  const from = types[rnd(0, 2)];
-  let to = types[rnd(0, 2)];
-  while (to === from) to = types[rnd(0, 2)];
-  const labels = { bruch: `${v.num}/${v.den}`, dezimal: `${v.dec}`, prozent: `${v.pct}%` };
+  const v = pickOne(FRACTION_DECIMAL_PERCENT_VALUES);
+  const [from, to] = shuffleArr(["bruch", "dezimal", "prozent"]);
+  const labels = { bruch: `${v.num}/${v.den}`, dezimal: `${v.dec}`, prozent: `${v.pct} %` };
   const targetName = { bruch: "einen Bruch", dezimal: "eine Dezimalzahl", prozent: "eine Prozentzahl" };
   const prompt = `Wandle ${labels[from]} in ${targetName[to]} um.` + (to === "prozent" ? " (nur Zahl, ohne %)" : "");
-  if (to === "bruch") return { visual: null, prompt, answerType: "pair", pairStyle: "fraction", correct: [v.num, v.den] };
-  if (to === "dezimal") return { visual: null, prompt, answerType: "number", correct: v.dec };
-  return { visual: null, prompt, answerType: "number", correct: v.pct };
+  const div = `${v.num} : ${v.den} = ${v.dec}`, places = String(v.dec).split(".")[1].length, p10 = Math.pow(10, places);
+  if (to === "bruch") {
+    const kurz = p10 === v.den ? "" : `, gekürzt ${v.num}/${v.den}`;
+    return { visual: null, prompt, answerType: "pair", pairStyle: "fraction", correct: [v.num, v.den], solution: (from === "prozent" ? `${v.pct} % = ${v.pct} : 100 = ${v.dec}\n` : "") + `${v.dec} = ${Math.round(v.dec * p10)}/${p10}${kurz}` };
+  }
+  if (to === "dezimal") return { visual: null, prompt, answerType: "number", correct: v.dec, solution: from === "bruch" ? `Zähler durch Nenner:\n${div}` : `% heisst «durch 100»:\n${v.pct} : 100 = ${v.dec}` };
+  return { visual: null, prompt, answerType: "number", correct: v.pct, solution: (from === "bruch" ? `Zähler durch Nenner: ${div}\n` : "") + `${v.dec} · 100 = ${v.pct}, also ${v.pct} %` };
 }
 function generateFractionAdd() {
   const A = rndProperFraction(2, 8), B = rndProperFraction(2, 8);
@@ -3578,58 +3583,55 @@ function generateFractionDiv() {
 }
 
 function generateEquation2Step() {
-  const a = rnd(2, 9), x = rnd(-12, 12), b = rnd(-25, 25);
-  const c = a * x + b; const sign = b >= 0 ? "+" : "−";
-  return { visual: null, prompt: `Löse: ${a}x ${sign} ${Math.abs(b)} = ${c}\nx = ?`, answerType: "number", correct: x, solution: linEqSolution(a, b, c, x) };
+  const a = rnd(2, 9), x = rnd(-12, 12), b = rndNonZero(-25, 25), c = a * x + b;
+  return { visual: null, prompt: `Löse: ${a}x ${sg(b)} = ${nm(c)}\nx = ?`, answerType: "number", correct: x, solution: `${linEqSolution(a, b, c, x)}\nProbe: ${a} · ${kl(x)} ${sg(b)} = ${nm(c)}` };
 }
-function seqResult(terms, correct) {
-  return { visual: null, prompt: `Wie lautet das nächste Glied der Zahlenfolge: ${terms.join(", ")}, ?`, answerType: "number", correct };
+function seqResult(terms, correct, why) {
+  return { visual: null, prompt: `Wie lautet das nächste Glied der Zahlenfolge: ${terms.join(", ")}, ?`, answerType: "number", correct, solution: `${why}\n→ ${terms[terms.length - 1]}, ${nm(correct)}` };
 }
 function seqFromOps(start, ops) {
   const terms = [start];
   for (const op of ops) terms.push(terms[terms.length - 1] + op);
-  return { shown: terms.slice(0, 4), correct: terms[4] };
+  return { shown: terms.slice(0, -1), correct: terms[ops.length] };
 }
 function generateSequenceArithmetic() {
   const start = rnd(1, 10), diff = rnd(2, 8) * (Math.random() < 0.5 ? 1 : -1);
   const { shown, correct } = seqFromOps(start, [diff, diff, diff, diff]);
-  return seqResult(shown, correct);
+  return seqResult(shown, correct, `Immer ${sg(diff)}.`);
 }
 function generateSequenceGeometricMul() {
   const f = [2, 3][rnd(0, 1)];
   const start = f === 3 ? rnd(1, 3) : rnd(1, 6);
   const terms = [start, start * f, start * f * f, start * f * f * f];
-  return seqResult(terms, start * Math.pow(f, 4));
+  return seqResult(terms, start * Math.pow(f, 4), `Immer · ${f}.`);
 }
 function generateSequenceGeometricDiv() {
   const f = [2, 3][rnd(0, 1)];
   const base = f === 3 ? rnd(1, 3) : rnd(1, 6);
   const start = base * Math.pow(f, 4);
   const terms = [start, start / f, start / f / f, start / f / f / f];
-  return seqResult(terms, base);
+  return seqResult(terms, base, `Immer : ${f}.`);
 }
 function generateSequenceQuadraticDiff() {
-  const start = rnd(1, 8);
-  const d = rnd(1, 4), inc = rnd(1, 3);
-  let curDiff = d;
-  const terms = [start];
-  for (let i = 0; i < 4; i++) { terms.push(terms[terms.length - 1] + curDiff); curDiff += inc; }
-  return seqResult(terms.slice(0, 4), terms[4]);
+  // 5 Glieder zeigen: mit 4 wäre z. B. 2, 3, 5, 8 nicht eindeutig (12 oder 13)
+  const start = rnd(1, 8), d = rnd(1, 4), inc = rnd(1, 3), ops = [0, 1, 2, 3, 4].map(i => d + i * inc);
+  const { shown, correct } = seqFromOps(start, ops);
+  return seqResult(shown, correct, `Die Unterschiede wachsen: ${ops.slice(0, 4).map(o => "+" + o).join(", ")}, also jetzt +${ops[4]}.`);
 }
 function generateSequenceAlternating() {
-  const start = rnd(1, 15);
-  const d1 = rnd(3, 9), d2 = rnd(3, 9);
-  const { shown, correct } = seqFromOps(start, [d1, -d2, d1, -d2]);
-  return seqResult(shown, correct);
+  const start = rnd(1, 15), d1 = rnd(3, 9), d2 = rnd(3, 9);
+  const { shown, correct } = seqFromOps(start, [d1, -d2, d1, -d2, d1]);
+  return seqResult(shown, correct, `Abwechselnd + ${d1} und − ${d2}. Jetzt kommt + ${d1}.`);
 }
 function generateSequenceFibonacciLike() {
-  const a0 = rnd(1, 6), a1 = rnd(1, 8), a2 = a0 + a1, a3 = a1 + a2, a4 = a2 + a3;
-  return seqResult([a0, a1, a2, a3], a4);
+  const t = [rnd(1, 6), rnd(1, 8)];
+  for (let i = 0; i < 4; i++) t.push(t[i] + t[i + 1]);
+  return seqResult(t.slice(0, 5), t[5], `Jedes Glied ist die Summe der beiden vorherigen: ${t[3]} + ${t[4]} = ${t[5]}.`);
 }
 function generateSequenceSquares() {
   const n0 = rnd(1, 4), c = rnd(0, 5);
-  const terms = [0, 1, 2, 3].map(k => Math.pow(n0 + k, 2) + c);
-  return seqResult(terms, Math.pow(n0 + 4, 2) + c);
+  const terms = [0, 1, 2, 3].map(k => Math.pow(n0 + k, 2) + c), last = n0 + 4, plus = c ? ` + ${c}` : "";
+  return seqResult(terms, last * last + c, `Quadratzahlen${c ? ` plus ${c}` : ""}: ${n0}^2${plus}, ${n0 + 1}^2${plus}, … Jetzt: ${last}^2${plus} = ${last * last + c}.`);
 }
 function generateSequence() {
   const kind = rnd(0, 6);
@@ -3666,43 +3668,39 @@ function generateRootMultiply() {
     // √(s·p²) · √(s·q²) = s·p·q  (Produkt der Radikanden ist eine Quadratzahl)
     let s, p, q, a, b;
     do {
-      s = ROOT_SQUAREFREE_BASES[rnd(0, ROOT_SQUAREFREE_BASES.length - 1)];
+      s = pickOne(ROOT_SQUAREFREE_BASES);
       p = rnd(1, 10); q = rnd(1, 10);
       a = s * p * p; b = s * q * q;
     } while (p === q || s * p * q > 20);
-    return { visual: null, prompt: `Berechne ohne Taschenrechner:\n√${a} · √${b} =`, answerType: "number", correct: s * p * q };
+    return { visual: null, prompt: `Berechne ohne Taschenrechner:\n√${a} · √${b} =`, answerType: "number", correct: s * p * q, solution: `Unter eine Wurzel schreiben:\n√${a} · √${b} = √(${a} · ${b}) = √${a * b} = ${s * p * q}` };
   }
   const u = rnd(2, 20), v = rnd(2, 9);
-  return { visual: null, prompt: `Berechne ohne Taschenrechner:\n√(${u * u} · ${v * v}) =`, answerType: "number", correct: u * v };
+  return { visual: null, prompt: `Berechne ohne Taschenrechner:\n√(${u * u} · ${v * v}) =`, answerType: "number", correct: u * v, solution: `Einzeln die Wurzel ziehen:\n√(${u * u} · ${v * v}) = √${u * u} · √${v * v} = ${u} · ${v} = ${u * v}` };
 }
 function generateRootDivide() {
   if (Math.random() < 0.6) {
     // √(b·r²) : √b = r
     let b, r, a;
-    do {
-      b = ROOT_DIV_DIVISORS[rnd(0, ROOT_DIV_DIVISORS.length - 1)];
-      r = rnd(2, 12);
-      a = b * r * r;
-    } while (a > 1500);
+    do { b = pickOne(ROOT_DIV_DIVISORS); r = rnd(2, 12); a = b * r * r; } while (a > 1500);
     const shown = Math.random() < 0.5 ? `√${a}/√${b}` : `√${a} : √${b}`;
-    return { visual: null, prompt: `Berechne ohne Taschenrechner:\n${shown} =`, answerType: "number", correct: r };
+    return { visual: null, prompt: `Berechne ohne Taschenrechner:\n${shown} =`, answerType: "number", correct: r, solution: `Unter eine Wurzel schreiben:\n√${a} : √${b} = √(${a} : ${b}) = √${r * r} = ${r}` };
   }
   let v, r;
   do { v = rnd(2, 6); r = rnd(2, 9); } while (v * r > 20);
   const a = (v * r) * (v * r), b = v * v;
-  return { visual: null, prompt: `Berechne ohne Taschenrechner:\n√(${a} : ${b}) =`, answerType: "number", correct: r };
+  return { visual: null, prompt: `Berechne ohne Taschenrechner:\n√(${a} : ${b}) =`, answerType: "number", correct: r, solution: `Einzeln die Wurzel ziehen:\n√(${a} : ${b}) = √${a} : √${b} = ${v * r} : ${v} = ${r}` };
 }
 // Potenzen mit gleichem Exponenten: a²·b² = (a·b)² und a² : b² = (a : b)².
 function generatePowerSameExponent() {
   if (Math.random() < 0.5) {
     let a, b;
     do { a = rnd(2, 25); b = rnd(2, 25); } while (!(a * b <= 20 || (a * b % 10 === 0 && a * b <= 100)));
-    return { visual: null, prompt: `Berechne ohne Taschenrechner:\n${a}^2 · ${b}^2 =`, answerType: "number", correct: (a * b) * (a * b) };
+    return { visual: null, prompt: `Berechne ohne Taschenrechner:\n${a}^2 · ${b}^2 =`, answerType: "number", correct: (a * b) * (a * b), solution: `Zuerst multiplizieren, dann quadrieren:\n${a}^2 · ${b}^2 = (${a} · ${b})^2 = ${a * b}^2 = ${a * b * a * b}` };
   }
   let a, b, r;
   do { b = rnd(2, 25); r = rnd(2, 15); a = b * r; } while (a > 120);
   const shown = Math.random() < 0.5 ? `${a}^2/${b}^2` : `${a}^2 : ${b}^2`;
-  return { visual: null, prompt: `Berechne ohne Taschenrechner:\n${shown} =`, answerType: "number", correct: r * r };
+  return { visual: null, prompt: `Berechne ohne Taschenrechner:\n${shown} =`, answerType: "number", correct: r * r, solution: `Zuerst dividieren, dann quadrieren:\n${a}^2 : ${b}^2 = (${a} : ${b})^2 = ${r}^2 = ${r * r}` };
 }
 // "Stimmt die Gleichung?": Rechenregeln gelten bei · und :, aber NICHT bei + und −.
 function generateRootRuleTruth() {
@@ -3731,24 +3729,35 @@ function generateRootRuleTruth() {
     else if (kind === 6) { text = `(${a} + ${b})² = ${a}² + ${b}²`; ok = false; }
     else { const hi = Math.max(a, b), lo = Math.min(a, b); text = `(${hi} − ${lo})² = ${hi}² − ${lo}²`; ok = false; }
   }
-  return { visual: null, prompt: `Stimmt diese Gleichung?\n${text}`, answerType: "boolean", correct: ok ? 1 : 0 };
+  // Beide Seiten einzeln ausrechnen
+  const val = s => { const m = /^(√?)\((\d+) (.) (\d+)\)(²?)$/.exec(s), op = (u, o, v) => o === "+" ? u + v : o === "−" ? u - v : o === "·" ? u * v : u / v; const k = op(Number(m[2]), m[3], Number(m[4])); return m[1] ? Math.sqrt(k) : k * k; };
+  const parts = text.split(" = "), l = val(parts[0]), m2 = /^√?(\d+)²? (.) √?(\d+)²?$/.exec(parts[1]), f = kind <= 3 ? Math.sqrt : v => v * v;
+  const u = f(Number(m2[1])), w = f(Number(m2[3])), rr = m2[2] === "+" ? u + w : m2[2] === "−" ? u - w : m2[2] === "·" ? u * w : u / w, l2 = Math.round(l * 100) / 100;
+  return { visual: null, prompt: `Stimmt diese Gleichung?\n${text}`, answerType: "boolean", correct: ok ? 1 : 0, solution: `Beide Seiten ausrechnen:\nlinks: ${parts[0]} ${caRel(l, l2)} ${l2}\nrechts: ${u} ${m2[2]} ${w} = ${rr}\n${ok ? "Mal und durch: aufteilen erlaubt." : "Plus und minus: aufteilen NICHT erlaubt."}` };
 }
 
-function generatePythagorasHyp() { const a = rnd(3, 20), b = rnd(3, 20); return { visual: null, prompt: `Ein rechtwinkliges Dreieck hat die Katheten ${a} cm und ${b} cm. Wie lang ist die Hypotenuse? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.sqrt(a * a + b * b) * 10) / 10, solution: `c² = a² + b² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}\nc = √${a * a + b * b} ≈ ${Math.round(Math.sqrt(a * a + b * b) * 10) / 10} cm` }; }
+function generatePythagorasHyp() { const a = rnd(3, 20), b = rnd(3, 20), q = a * a + b * b, c = round1(Math.sqrt(q)); return { visual: null, prompt: `Ein rechtwinkliges Dreieck hat die Katheten ${a} cm und ${b} cm. Wie lang ist die Hypotenuse (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: c, solution: `c² = a² + b² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${q}\nc = √${q} ${caRel(Math.sqrt(q), c)} ${c} cm` }; }
 function generatePythagorasLeg() {
   const a = rnd(3, 15), bReal = rnd(3, 15);
   const cRounded = Math.round(Math.sqrt(a * a + bReal * bReal) * 10) / 10;
   const correctB = Math.round(Math.sqrt(Math.max(0, cRounded * cRounded - a * a)) * 10) / 10;
   return { visual: null, prompt: `Ein rechtwinkliges Dreieck hat die Hypotenuse ${cRounded} cm und eine Kathete ${a} cm. Wie lang ist die andere Kathete? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: correctB, solution: `b² = c² − a² = ${cRounded}² − ${a}² = ${Math.round(cRounded * cRounded * 100) / 100} − ${a * a} = ${Math.round((cRounded * cRounded - a * a) * 100) / 100}\nb = √${Math.round((cRounded * cRounded - a * a) * 100) / 100} ≈ ${correctB} cm` };
 }
-function generatePythagorasLadder() { const wall = rnd(3, 12), ground = rnd(2, 8); return { visual: null, prompt: `Eine Leiter lehnt an einer Wand. Sie berührt die Wand auf ${wall} m Höhe, der Fuss steht ${ground} m von der Wand entfernt. Wie lang ist die Leiter? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.sqrt(wall * wall + ground * ground) * 10) / 10 }; }
-function generatePythagorasDiagonal() { const l = rnd(4, 20), b = rnd(4, 20); return { visual: null, prompt: `Berechne die Diagonale eines Rechtecks mit den Seiten ${l} cm und ${b} cm. (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.sqrt(l * l + b * b) * 10) / 10 }; }
+function generatePythagorasLadder() {
+  const ground = rnd(1, 3);
+  if (Math.random() < 0.5) {
+    const wall = rnd(3, 9), q = wall * wall + ground * ground, l = round1(Math.sqrt(q));
+    return { visual: null, prompt: `Eine Leiter lehnt an einer Wand. Sie berührt die Wand auf ${wall} m Höhe, der Fuss steht ${ground} m von der Wand entfernt. Wie lang ist die Leiter (in m)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: l, solution: `Die Leiter ist die Hypotenuse:\nl² = ${wall}² + ${ground}² = ${wall * wall} + ${ground * ground} = ${q}\nl = √${q} ${caRel(Math.sqrt(q), l)} ${l} m` };
+  }
+  const l = rnd(ground + 2, 10), q = l * l - ground * ground, h = round1(Math.sqrt(q));
+  return { visual: null, prompt: `Eine ${l} m lange Leiter lehnt an einer Wand. Der Fuss steht ${ground} m von der Wand entfernt. Wie hoch reicht die Leiter (in m)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: h, solution: `Die Leiter ist die Hypotenuse, die Höhe eine Kathete:\nh² = ${l}² − ${ground}² = ${l * l} − ${ground * ground} = ${q}\nh = √${q} ${caRel(Math.sqrt(q), h)} ${h} m` };
+}
+function generatePythagorasDiagonal() { const l = rnd(4, 20), b = rnd(4, 20), q = l * l + b * b, d = round1(Math.sqrt(q)); return { visual: null, prompt: `Wie lang ist die Diagonale eines Rechtecks mit den Seiten ${l} cm und ${b} cm (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: d, solution: `Die Diagonale ist die Hypotenuse:\nd² = ${l}² + ${b}² = ${l * l} + ${b * b} = ${q}\nd = √${q} ${caRel(Math.sqrt(q), d)} ${d} cm` }; }
 
 function generateProportionalCheck() {
-  const k = rnd(2, 6); const x1 = rnd(1, 8); let x2; do { x2 = rnd(1, 9); } while (x2 === x1);
-  const isProportional = Math.random() < 0.5;
-  const y1 = x1 * k, y2 = isProportional ? x2 * k : x2 * k + rnd(1, 5);
-  return { visual: null, prompt: `Wertepaare: ${pkt(x1, y1)} und ${pkt(x2, y2)}. Ist y direkt proportional zu x?`, answerType: "boolean", correct: (y1 / x1 === y2 / x2) ? 1 : 0, solution: `${y1} : ${x1} = ${Math.round(y1 / x1 * 100) / 100}, ${y2} : ${x2} = ${Math.round(y2 / x2 * 100) / 100}\n${isProportional ? "Gleicher Quotient → proportional" : "Verschiedene Quotienten → nicht proportional"}` };
+  const k = rnd(2, 6), xs = shuffleArr([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3).sort((a, b) => a - b), ok = Math.random() < 0.5;
+  const c = rndNonZero(1 - k, 5), ys = xs.map(x => k * x + (ok ? 0 : c)), q = xs.map((x, i) => Math.round(ys[i] / x * 100) / 100);
+  return { visual: null, prompt: `Wertepaare: ${xs.map((x, i) => pkt(x, ys[i])).join(", ")}\nSind y und x hier proportional?`, answerType: "boolean", correct: ok ? 1 : 0, solution: `Quotient y : x bei jedem Wertepaar:\n${xs.map((x, i) => `${ys[i]} : ${x} ${caRel(ys[i] / x, q[i])} ${q[i]}`).join("\n")}\n${ok ? "Überall gleich → proportional" : "Nicht überall gleich → nicht proportional"}` };
 }
 function generateDirectProportion() {
   const menge1 = rnd(2, 8); let menge2; do { menge2 = rnd(2, 15); } while (menge2 === menge1);
@@ -5208,67 +5217,70 @@ function generateCuboidSurface() { const a = rnd(2, 20), b = rnd(2, 20), c = rnd
 
 /* ---- Mathematik 2. Jahr: Ergänzungs-Generatoren ---- */
 function generateFractionSub() {
-  let A = rndProperFraction(2, 8), B = rndProperFraction(2, 8);
-  if (A.n * B.d < B.n * A.d) { const t = A; A = B; B = t; }
+  let A, B;
+  do { A = rndProperFraction(2, 8); B = rndProperFraction(2, 8); } while (A.n * B.d === B.n * A.d);
+  if (A.n * B.d < B.n * A.d) [A, B] = [B, A];
   const commonD = A.d * B.d, num = A.n * B.d - B.n * A.d;
   return { visual: null, prompt: `Berechne: ${A.n}/${A.d} − ${B.n}/${B.d} = ? (vollständig gekürzt)`, answerType: "pair", pairStyle: "fraction", correct: simplifyFraction(num, commonD), solution: fracAddSubSolution(A, B, false) };
 }
 function generateFractionVonM2() {
-  const dens = [2, 3, 4, 5, 6, 8, 10];
-  const d = dens[rnd(0, dens.length - 1)], n = rnd(1, d - 1);
-  const units = ["kg", "m", "Liter", "Fr."];
-  const unit = units[rnd(0, units.length - 1)];
-  const base = rnd(1, 20);
-  return { visual: null, prompt: `${n}/${d} von ${base} ${unit} = ? ${unit} (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round((base * n / d) * 100) / 100 };
+  const d = pickOne([2, 3, 4, 5, 6, 8, 10]);
+  let n; do { n = rnd(1, d - 1); } while (gcdFn(n, d) !== 1);
+  const unit = pickOne(["kg", "m", "Liter", "Fr."]), base = rnd(2, 40);
+  const v = base * n / d, r = Math.round(v * 100) / 100, exact = Math.abs(v - r) < 1e-9;
+  return { visual: null, prompt: `${n}/${d} von ${base} ${unit} = ? ${unit}${exact ? "" : " (auf 2 Nachkommastellen runden)"}`, answerType: "number", correct: r, solution: `Mal Zähler, durch Nenner:\n${base} · ${n} : ${d} = ${base * n} : ${d} ${exact ? "=" : "≈"} ${r} ${unit}` };
 }
 function generateSquareRootCompareMC() {
-  let vals = [];
-  for (let attempt = 0; attempt < 30; attempt++) {
+  let vals, sorted;
+  do {
     vals = [];
     for (let i = 0; i < 4; i++) {
-      if (Math.random() < 0.6) { const r = rnd(2, 95); vals.push({ label: `√${r}`, val: Math.sqrt(r) }); }
-      else { const n = rnd(2, 10); vals.push({ label: `${n}`, val: n }); }
+      if (Math.random() < 0.6) { const r = rnd(2, 99); vals.push({ label: `√${r}`, sq: r }); }
+      else { const n = rnd(2, 10); vals.push({ label: `${n}`, sq: n * n }); }
     }
-    const labels = new Set(vals.map(v => v.label));
-    const sorted = [...vals].sort((a, b) => b.val - a.val);
-    if (labels.size === 4 && sorted[0].val - sorted[1].val > 0.3) break;
-  }
-  const sorted = [...vals].sort((a, b) => b.val - a.val);
-  const correct = sorted[0].label;
-  const options = vals.map(v => v.label);
-  return { visual: null, prompt: `Welcher dieser Werte ist am grössten? ${options.join(",  ")}`, answerType: "mc", options, correct };
+    sorted = [...vals].sort((a, b) => b.sq - a.sq);
+  } while (new Set(vals.map(v => v.sq)).size < 4 || sorted[0].sq - sorted[1].sq > 25 || !/√/.test(sorted[0].label + sorted[1].label) || /√/.test(sorted[0].label) && /√/.test(sorted[1].label));
+  const root = v => /√/.test(v.label) ? `${v.label}: unter der Wurzel steht ${v.sq}` : `${v.label} = √${v.sq}, denn ${v.label}^2 = ${v.sq}`;
+  return { visual: null, prompt: `Welcher dieser Werte ist am grössten?`, answerType: "mc", options: vals.map(v => v.label), correct: sorted[0].label, solution: `Schreibe alle Zahlen als Wurzel und vergleiche, was darunter steht:\n${sorted.map(root).join("\n")}\n→ ${sorted[0].label} ist am grössten.` };
 }
 
-function generateThalesAngle() { const knownAngle = rnd(10, 80); return { visual: null, prompt: `Ein Dreieck ist einem Halbkreis einbeschrieben (Satz des Thales), der rechte Winkel liegt beim Punkt auf dem Kreis. Ein anderer Winkel im Dreieck beträgt ${knownAngle}°. Wie gross ist der dritte Winkel?`, answerType: "number", correct: 90 - knownAngle }; }
+function generateThalesAngle() { const knownAngle = rnd(10, 80); return { visual: null, prompt: `Die Punkte A und B sind die Enden eines Durchmessers, C liegt auf dem Kreis. Im Dreieck ABC ist der Winkel bei ${pickOne(["A", "B"])} ${knownAngle}° gross. Wie gross ist der dritte Winkel (weder dieser noch der bei C, in Grad)?`, answerType: "number", correct: 90 - knownAngle, solution: `Satz des Thales: Der Winkel bei C ist 90°.\nWinkelsumme: 180° − 90° − ${knownAngle}° = ${90 - knownAngle}°` }; }
 const PYTH_TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 12, 15], [10, 24, 26], [20, 21, 29], [9, 40, 41]];
 function generateRightTriangleTruth() {
-  const makeRight = Math.random() < 0.5;
-  let a, b, c;
-  if (makeRight) { const t = PYTH_TRIPLES[rnd(0, PYTH_TRIPLES.length - 1)]; const scale = rnd(1, 3); [a, b, c] = t.map(v => v * scale); }
-  else { do { a = rnd(3, 30); b = rnd(3, 30); c = rnd(3, 30); } while (a * a + b * b === c * c || a * a + c * c === b * b || b * b + c * c === a * a); }
-  return { visual: null, prompt: `Ein Dreieck hat die Seiten a = ${a} cm, b = ${b} cm, c = ${c} cm. Ist dieses Dreieck rechtwinklig?`, answerType: "boolean", correct: makeRight ? 1 : 0 };
+  const makeRight = Math.random() < 0.5, scale = rnd(1, 3);
+  let [p, q, r] = pickOne(PYTH_TRIPLES).map(v => v * scale);
+  // Sonst: fast rechtwinklig, aber ein mögliches Dreieck
+  if (!makeRight) { let o; do { o = [p, q, r + rndNonZero(-3, 3)]; } while (o[0] + o[1] <= o[2] || o[2] <= Math.max(o[0], o[1]) || o[0] ** 2 + o[1] ** 2 === o[2] ** 2); [p, q, r] = o; }
+  const [a, b, c] = shuffleArr([p, q, r]), s = p * p + q * q;
+  return { visual: null, prompt: `Ein Dreieck hat die Seiten a = ${a} cm, b = ${b} cm und c = ${c} cm. Ist dieses Dreieck rechtwinklig?`, answerType: "boolean", correct: makeRight ? 1 : 0, solution: `Die längste Seite (${r} cm) wäre die Hypotenuse:\n${p}² + ${q}² = ${p * p} + ${q * q} = ${s}\n${r}² = ${r * r}\n${makeRight ? "Beides ist gleich → rechtwinklig." : "Nicht gleich → nicht rechtwinklig."}` };
 }
 const THALES_STATEMENTS = [
-  { text: "Jeder Winkel im Halbkreis über dem Durchmesser ist ein rechter Winkel.", val: true },
-  { text: "Der Mittelpunkt des Thaleskreises liegt auf dem Umfang des Kreises.", val: false },
-  { text: "Der Durchmesser des Thaleskreises ist die Hypotenuse des rechtwinkligen Dreiecks.", val: true },
-  { text: "Der Satz des Thales gilt nur für gleichschenklige Dreiecke.", val: false },
-  { text: "Jeder Punkt auf dem Thaleskreis (ausser den Endpunkten des Durchmessers) bildet mit den Endpunkten des Durchmessers einen rechten Winkel.", val: true },
-  { text: "Der Radius des Thaleskreises entspricht der halben Länge des Durchmessers.", val: true },
-  { text: "Beim Satz des Thales liegt der rechte Winkel immer im Mittelpunkt des Kreises.", val: false }
+  { text: "Liegt C auf dem Halbkreis über dem Durchmesser AB, so ist der Winkel bei C immer 90°.", val: true, why: "Das ist genau der Satz des Thales." },
+  { text: "Der Mittelpunkt des Thaleskreises liegt auf der Kreislinie.", val: false, why: "Der Mittelpunkt liegt in der Mitte des Durchmessers, nicht auf der Kreislinie." },
+  { text: "Der Durchmesser des Thaleskreises ist die Hypotenuse des rechtwinkligen Dreiecks.", val: true, why: "Der rechte Winkel liegt bei C auf dem Kreis, ihm gegenüber liegt der Durchmesser AB: die Hypotenuse." },
+  { text: "Der Satz des Thales gilt nur für gleichschenklige Dreiecke.", val: false, why: "Er gilt für jeden Punkt C auf dem Kreis. Gleichschenklig ist das Dreieck nur, wenn C genau in der Mitte des Halbkreises liegt." },
+  { text: "Wandert C auf dem Halbkreis über AB, bleibt der Winkel bei C gleich gross.", val: true, why: "Der Winkel bei C ist überall auf dem Halbkreis 90° (ausser in A und B, dort gibt es kein Dreieck)." },
+  { text: "Der Radius des Thaleskreises ist halb so lang wie die Hypotenuse.", val: true, why: "Die Hypotenuse ist der Durchmesser, der Radius ist die Hälfte davon." },
+  { text: "Beim Satz des Thales liegt der rechte Winkel beim Mittelpunkt des Kreises.", val: false, why: "Der rechte Winkel liegt beim Punkt C auf der Kreislinie." },
+  { text: "Liegt C innerhalb des Halbkreises über AB, so ist der Winkel bei C ebenfalls 90°.", val: false, why: "Innerhalb des Halbkreises ist der Winkel grösser als 90°. Nur auf der Kreislinie ist er genau 90°." },
+  { text: "Liegt C ausserhalb des Kreises über AB, so ist der Winkel bei C kleiner als 90°.", val: true, why: "Je weiter C weg ist, desto kleiner wird der Winkel. Genau 90° ist er nur auf der Kreislinie." },
+  { text: "Im Thaleskreis über AB sind die Winkel bei A und B zusammen 90° gross.", val: true, why: "Winkelsumme 180° minus der rechte Winkel bei C: Für A und B bleiben zusammen 90°." }
 ];
-function generateThalesStatementTruth() { const s = THALES_STATEMENTS[rnd(0, THALES_STATEMENTS.length - 1)]; return { visual: null, prompt: s.text, answerType: "boolean", correct: s.val ? 1 : 0 }; }
-function generateSpaceDiagonal() { const a = rnd(3, 20), b = rnd(3, 20), c = rnd(3, 20); return { visual: null, prompt: `Ein Quader hat die Kanten ${a} cm, ${b} cm und ${c} cm. Wie lang ist die Körperdiagonale? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: Math.round(Math.sqrt(a * a + b * b + c * c) * 10) / 10 }; }
+function generateThalesStatementTruth() { const s = pickOne(THALES_STATEMENTS); return { visual: null, prompt: `Stimmt die Aussage?\n${s.text}`, answerType: "boolean", correct: s.val ? 1 : 0, solution: s.why }; }
+function generateSpaceDiagonal() { const a = rnd(3, 20), b = rnd(3, 20), c = rnd(3, 20), g = a * a + b * b, q = g + c * c, d = round1(Math.sqrt(q)); return { visual: null, prompt: `Ein Quader hat die Kanten ${a} cm, ${b} cm und ${c} cm. Wie lang ist die Raumdiagonale (in cm)? (auf 1 Nachkommastelle runden)`, answerType: "number", correct: d, solution: `1. Diagonale e der Grundfläche: e² = ${a}² + ${b}² = ${g}\n2. Raumdiagonale: d² = e² + ${c}² = ${g} + ${c * c} = ${q}\nd = √${q} ${caRel(Math.sqrt(q), d)} ${d} cm` }; }
 
 function generateProportionTypeMC() {
   const kind = rnd(0, 2);
-  const divisors = [2, 3, 4, 6, 8, 12];
-  let x1, x2, y1, y2, correct;
-  if (kind === 0) { const k = rnd(2, 9); x1 = rnd(2, 9); do { x2 = rnd(2, 9); } while (x2 === x1); y1 = x1 * k; y2 = x2 * k; correct = "proportional"; }
-  else if (kind === 1) { const prod = [24, 36, 48, 60][rnd(0, 3)]; const divs = divisors.filter(d => prod % d === 0); x1 = divs[rnd(0, divs.length - 1)]; do { x2 = divs[rnd(0, divs.length - 1)]; } while (x2 === x1); y1 = prod / x1; y2 = prod / x2; correct = "umgekehrt proportional"; }
-  else { x1 = rnd(2, 9); do { x2 = rnd(2, 9); } while (x2 === x1); y1 = rnd(2, 30); do { y2 = rnd(2, 30); } while (y1 * x2 === y2 * x1 || x1 * y1 === x2 * y2); correct = "weder noch"; }
-  const options = ["proportional", "umgekehrt proportional", "weder noch"];
-  return { visual: null, prompt: `Wertepaare: ${pkt(x1, y1)} und ${pkt(x2, y2)}. Wie hängen x und y zusammen?`, answerType: "mc", options, correct };
+  let x1, x2, y1, y2;
+  if (kind === 0) { const k = rnd(2, 9); do { x1 = rnd(2, 9); x2 = rnd(2, 9); } while (x2 === x1); y1 = x1 * k; y2 = x2 * k; }
+  else if (kind === 1) { const prod = pickOne([24, 36, 48, 60]), divs = [2, 3, 4, 6, 8, 12].filter(d => prod % d === 0); do { x1 = pickOne(divs); x2 = pickOne(divs); } while (x2 === x1); y1 = prod / x1; y2 = prod / x2; }
+  else {
+    // Gleiche Differenz oder gleiche Summe: sieht regelmässig aus, ist aber weder noch
+    do { x1 = rnd(2, 9); x2 = rnd(2, 9); const c = rnd(1, 9), s = rnd(12, 20), sum = Math.random() < 0.4; y1 = sum ? s - x1 : x1 + c; y2 = sum ? s - x2 : x2 + c; } while (x1 === x2 || y1 * x2 === y2 * x1 || x1 * y1 === x2 * y2);
+  }
+  const q = (y, x) => { const r = Math.round(y / x * 100) / 100; return `${y} : ${x} ${caRel(y / x, r)} ${r}`; };
+  const correct = ["proportional", "umgekehrt proportional", "weder noch"][kind];
+  return { visual: null, prompt: `Eine Zuordnung hat die Wertepaare ${pkt(x1, y1)} und ${pkt(x2, y2)}. Welche Art passt dazu?`, answerType: "mc", options: ["proportional", "umgekehrt proportional", "weder noch"], correct, solution: `Quotient y : x: ${q(y1, x1)} und ${q(y2, x2)}\nProdukt x · y: ${x1} · ${y1} = ${x1 * y1} und ${x2} · ${y2} = ${x2 * y2}\n→ ${kind === 0 ? "Quotient gleich: proportional" : kind === 1 ? "Produkt gleich: umgekehrt proportional" : "Beides verschieden: weder noch"}` };
 }
 
 // ---- Füllgraphen (M2 K3a): Gefäss ↔ Graph zuordnen ----
@@ -5615,20 +5627,19 @@ function coprimeNumeratorAtLeast2(d) {
 }
 function generateFractionEquationBothSides() {
   const denomPool = [3, 4, 5, 6, 7, 8, 9, 10];
-  let d1, d2, n1, n2, x, b1, b2, attempts = 0;
+  let d1, d2, n1, n2, x, b1, b2, L;
   do {
-    attempts++;
-    d1 = denomPool[rnd(0, denomPool.length - 1)];
-    do { d2 = denomPool[rnd(0, denomPool.length - 1)]; } while (d2 === d1);
+    d1 = pickOne(denomPool);
+    do { d2 = pickOne(denomPool); } while (d2 === d1);
     n1 = coprimeNumeratorAtLeast2(d1);
     n2 = coprimeNumeratorAtLeast2(d2);
-    const L = lcmFn(d1, d2);
-    const m = [-2, -1, 1, 2][rnd(0, 3)];
-    x = m * L;
-    b1 = rnd(-12, 12);
+    L = lcmFn(d1, d2);
+    x = pickOne([-2, -1, 1, 2]) * L;
+    b1 = rndNonZero(-12, 12);
     b2 = b1 + (n1 * x) / d1 - (n2 * x) / d2;
-  } while ((Math.abs(x) > 40 || Math.abs(b2) > 20) && attempts < 30);
-  return { visual: null, prompt: `Löse die Gleichung: ${n1}x/${d1} ${b1 >= 0 ? "+" : "−"} ${Math.abs(b1)} = ${n2}x/${d2} ${b2 >= 0 ? "+" : "−"} ${Math.abs(b2)}\nx = ?`, answerType: "number", correct: x };
+  } while (Math.abs(x) > 40 || Math.abs(b2) > 20 || b2 === 0);
+  const p = n1 * L / d1, q = n2 * L / d2, k = p - q, r = (b2 - b1) * L;
+  return { visual: null, prompt: `Löse die Gleichung: ${n1}x/${d1} ${sg(b1)} = ${n2}x/${d2} ${sg(b2)}\nx = ?`, answerType: "number", correct: x, solution: `Alles mal ${L} (kgV von ${d1} und ${d2}), dann fallen die Brüche weg:\n${p}x ${sg(b1 * L)} = ${q}x ${sg(b2 * L)}\n− ${q}x: ${cx(k)}x ${sg(b1 * L)} = ${nm(b2 * L)}\n${b1 > 0 ? "−" : "+"} ${Math.abs(b1 * L)}: ${cx(k)}x = ${nm(r)}${k === 1 ? "" : `\n: ${kl(k)}: x = ${nm(x)}`}` };
 }
 function factorialM3(n) { let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }
 function generateBinomialCoefficient() {
@@ -5878,7 +5889,7 @@ const EXERCISE_INFO = {
   "9a-form": { d: "Bestimme die Form (Quadrat, Rechteck, Dreiecksart) einer im Würfel markierten Fläche.", g: "Vierecke und Dreiecke innerhalb eines Würfels erkennen und benennen können." },
   "9a-ecken": { d: "Zähle die Ecken einer im Würfel markierten Fläche.", g: "Vierecke und Dreiecke innerhalb eines Würfels anhand ihrer Eckenzahl unterscheiden können." },
   "9a-winkel": { d: "Zähle die rechten Winkel einer im Würfel markierten Fläche.", g: "Eigenschaften (rechte Winkel) von Vierecken und Dreiecken im Würfel erkennen können." },
-  "9a-seiten": { d: "Entscheide, ob alle Seiten einer im Würfel markierten Fläche gleich lang sind.", g: "Seitenlängen (Kante, Flächen- und Körperdiagonale) im Würfel vergleichen können." },
+  "9a-seiten": { d: "Entscheide, ob alle Seiten einer im Würfel markierten Fläche gleich lang sind.", g: "Seitenlängen (Kante, Flächen- und Raumdiagonale) im Würfel vergleichen können." },
   "9b-vol": { d: "Berechne das Volumen eines Würfels.", g: "Volumenformel des Würfels anwenden." },
   "9b-surf": { d: "Berechne die Oberfläche eines Würfels.", g: "Oberflächenformel des Würfels anwenden." },
   "m2-1a-comp": { d: "Vergleiche zwei Brüche.", g: "Brüche der Grösse nach vergleichen können." },
@@ -6048,7 +6059,7 @@ const EXERCISE_INFO = {
   "m2-2a-thales": { d: "Berechne einen fehlenden Winkel in einem Dreieck am Thaleskreis.", g: "Den Satz des Thales anwenden." },
   "m2-2a-thales-tf": { d: "Beurteile Aussagen über Winkel am Thaleskreis.", g: "Den Satz des Thales erklären." },
   "m2-2b-check": { d: "Prüfe mit der Umkehrung des Pythagoras, ob ein Dreieck rechtwinklig ist.", g: "Mit der Umkehrung des Satzes von Pythagoras Rechtwinkligkeit prüfen." },
-  "m2-2d-raum": { d: "Berechne die Körperdiagonale eines Quaders.", g: "Mit Pythagoras Streckenlängen im Raum berechnen." },
+  "m2-2d-raum": { d: "Berechne die Raumdiagonale eines Quaders.", g: "Mit Pythagoras Streckenlängen im Raum berechnen." },
   "m2-3a-fuell": { d: "Ordne einem Gefäss den passenden Füllgraphen zu (oder umgekehrt).", g: "Einem Füllgraphen die passende Gefässform zuordnen und die Zuordnung begründen." },
   "m2-3a-wegzeit": { d: "Lies aus einem Weg-Zeit-Graphen ab: Halt, Tempo, Strecke, Geschwindigkeit.", g: "Einen Weg-Zeit-Graphen interpretieren und einzelne Bewegungsabschnitte beschreiben." },
   "m2-3a-weggeschichte": { d: "Ordne eine Wegbeschreibung dem passenden Graphen zu.", g: "Eine Wegbeschreibung den passenden Abschnitten eines Graphen zuordnen." },
@@ -6134,12 +6145,12 @@ function generateFindErrorEquation() {
   return generateLinearEquation();
 }
 function generateFindErrorFraction() {
-  for (let tries = 0; tries < 200; tries++) {
-    const b = rnd(2, 12), d = rnd(2, 12);
+  for (;;) { // nur wenige Paare lassen sich am Schluss kürzen: suchen, bis eines passt
+    const b = rnd(2, 15), d = rnd(2, 15);
     if (b === d) continue;
     const a = rnd(1, b - 1), c = rnd(1, d - 1);
     if (gcdFn(a, b) !== 1 || gcdFn(c, d) !== 1) continue;
-    const L = lcmFn(b, d); if (L === b || L === d || L > 60) continue;
+    const L = lcmFn(b, d); if (L === b || L === d || L > 90) continue;
     const n1 = a * (L / b), n2 = c * (L / d), sum = n1 + n2, g = gcdFn(sum, L);
     if (g === 1) continue;
     const errStep = rnd(0, 3);
@@ -6153,7 +6164,6 @@ function generateFindErrorFraction() {
     const solution = (errStep === 0 ? "Alle Schritte stimmen.\n" : `Fehler in Schritt ${errStep}. Richtig wäre:\n`) + `1) = ${n1}/${L} + ${n2}/${L}\n2) = ${sum}/${L}\n3) = ${sum / g}/${L / g}` + hint;
     return { visual: null, prompt, answerType: "mc", options: ["Schritt 1", "Schritt 2", "Schritt 3", "Kein Fehler"], correct, solution, fixedOptions: true };
   }
-  return generateFractionAdd();
 }
 
 /* ---- Überschlagen / Plausibilität ---- */
@@ -6667,6 +6677,8 @@ function generateGgtKgvWord() {
 
 /* ---- Ergänzungen nach Skripten M1–M3 (Lernziele ohne passende Übung, siehe Skill-Katalog_App.md) ---- */
 function round1(n) { return Math.round(n * 10) / 10; }
+// «=» bei genauem, «≈» bei gerundetem Wert
+function caRel(v, r) { return Math.abs(v - r) < 1e-9 ? "=" : "≈"; }
 function pickOne(arr) { return arr[rnd(0, arr.length - 1)]; }
 function chf(n) { return round2(n).toFixed(2); }
 function reducedFraction(n, d) { const g = gcdFn(n, d); return [n / g, d / g]; }
@@ -6884,7 +6896,7 @@ function generateProportionalWord() {
   else if (t === 1) { const c = rnd(5, 9); x1 = rnd(2, 6) * 50; x2 = rnd(2, 9) * 50; while (x2 === x1) x2 = rnd(2, 9) * 50; y1 = c * x1 / 100; y2 = c * x2 / 100; perOne = c / 100; unitY = "l"; prompt = `Ein Auto braucht für ${x1} km ${y1} Liter Benzin. Wie viele Liter braucht es für ${x2} km?`; }
   else if (t === 2) { const g = rnd(5, 15) * 10; x1 = pickOne([2, 4, 5, 6]); x2 = rnd(3, 12); while (x2 === x1) x2 = rnd(3, 12); y1 = g * x1; y2 = g * x2; perOne = g; unitY = "g"; prompt = `Für ${x1} Personen braucht man ${y1} g Teigwaren. Wie viele Gramm braucht man für ${x2} Personen?`; }
   else { const u = rnd(8, 40) * 0.5; x1 = rnd(2, 5); x2 = rnd(3, 15); while (x2 === x1) x2 = rnd(3, 15); y1 = round2(u * x1); y2 = round2(u * x2); perOne = round2(u); unitY = "Fr."; prompt = `${x1} m Stoff kosten ${chf(y1)} Fr. Wie viel kosten ${x2} m (in Fr.)?`; }
-  return { visual: null, prompt, answerType: "number", correct: round2(y2), solution: `Operator: ${x1} → 1 → ${x2}\n${y1} ${unitY} : ${x1} = ${perOne} ${unitY} (für 1)\n${perOne} · ${x2} = ${round2(y2)} ${unitY}\nOder als Verhältnisgleichung: y : ${x2} = ${y1} : ${x1}` };
+  return { visual: null, prompt, answerType: "number", correct: round2(y2), solution: (f => `Operator: ${x1} → 1 → ${x2}\n${f(y1)} ${unitY} : ${x1} = ${f(perOne)} ${unitY} (für 1)\n${f(perOne)} · ${x2} = ${f(round2(y2))} ${unitY}\nOder als Verhältnisgleichung: y : ${x2} = ${f(y1)} : ${x1}`)(unitY === "Fr." ? chf : String) };
 }
 // M2 3b: Preisvergleich über den Kilopreis (Verhältnis)
 function generatePriceCompareMC() {
@@ -7002,7 +7014,7 @@ function generateClockAngle() {
   if (t === 0) { const m = rnd(2, 55); return { visual: null, prompt: `Um wie viele Grad dreht sich der Minutenzeiger in ${m} Minuten?`, answerType: "number", correct: 6 * m, solution: `60 Minuten → 360°, also 1 Minute → 6°\n${m} · 6° = ${6 * m}°` }; }
   if (t === 1) { const h = rnd(1, 11); return { visual: null, prompt: `Um wie viele Grad dreht sich der Stundenzeiger in ${h} Stunden?`, answerType: "number", correct: 30 * h, solution: `12 Stunden → 360°, also 1 Stunde → 30°\n${h} · 30° = ${30 * h}°` }; }
   if (t === 2) { const m = rnd(1, 12) * 10; return { visual: null, prompt: `Um wie viele Grad dreht sich der Stundenzeiger in ${m} Minuten?`, answerType: "number", correct: m / 2, solution: `1 Stunde → 30°, also 1 Minute → 0.5°\n${m} · 0.5° = ${m / 2}°` }; }
-  const h = rnd(1, 11), w = Math.min(30 * h, 360 - 30 * h);
+  const h = pickOne([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]), w = Math.min(30 * h, 360 - 30 * h);
   return { visual: null, prompt: `Wie gross ist der kleinere Winkel zwischen Stunden- und Minutenzeiger um ${h}.00 Uhr?`, answerType: "number", correct: w, solution: `Zwischen zwei Stundenmarken liegen 30°.\nUm ${h}.00 Uhr: ${h} · 30° = ${30 * h}°` + (w !== 30 * h ? `, der kleinere Winkel ist 360° − ${30 * h}° = ${w}°` : "") };
 }
 // M2 4b: Volumen, Mantel- und Oberflächeninhalt gerader Prismen
@@ -7500,12 +7512,12 @@ const JAHR2_CHAPTERS = [
     ex("m2-1a-strahl", "Bruch auf dem Zahlenstrahl", generateFractionNumberLineHotspot, "Überlege, welchen Anteil der Bruch von der ganzen Strecke ausmacht (z.B. 3/4 liegt bei drei Vierteln des Weges), und tippe an diese Stelle auf dem Zahlenstrahl.")
   ]),
   chapter("1b", "Grundoperationen mit Brüchen", [
-    ex("m2-1b-add", "Brüche addieren", generateFractionAdd, "Bringe beide Brüche auf einen gemeinsamen Nenner (z.B. das Produkt der Nenner), addiere die Zähler, kürze am Schluss."),
-    ex("m2-1b-sub", "Brüche subtrahieren", generateFractionSub, "Bringe beide Brüche auf einen gemeinsamen Nenner (z.B. das Produkt der Nenner), subtrahiere die Zähler, kürze am Schluss."),
+    ex("m2-1b-add", "Brüche addieren", generateFractionAdd, "Bringe beide Brüche auf einen gemeinsamen Nenner (am besten das kgV der Nenner), addiere die Zähler, kürze am Schluss."),
+    ex("m2-1b-sub", "Brüche subtrahieren", generateFractionSub, "Bringe beide Brüche auf einen gemeinsamen Nenner (am besten das kgV der Nenner), subtrahiere die Zähler, kürze am Schluss."),
     ex("m2-1b-mul", "Brüche multiplizieren", generateFractionMul, "Multipliziere Zähler mit Zähler und Nenner mit Nenner, kürze am Schluss."),
     ex("m2-1b-div", "Brüche dividieren", generateFractionDiv, "Multipliziere mit der Kehrzahl des zweiten Bruchs (Zähler und Nenner vertauschen), dann wie bei der Multiplikation rechnen."),
     ex("m2-1b-fehler", "Fehler finden: Brüche addieren", generateFindErrorFraction, "Typische Fehler: beim Erweitern nur den Nenner verändern, die Nenner auch addieren oder beim Kürzen nur den Zähler teilen. Rechne jeden Schritt selbst nach."),
-    ex("m2-1b-wurzel", "Wurzeln vergleichen", generateSquareRootCompareMC, "Ziehe von jeder Wurzel näherungsweise die Quadratwurzel (z.B. mit dem Taschenrechner oder durch Abschätzen zwischen zwei Quadratzahlen) und vergleiche die Werte.")
+    ex("m2-1b-wurzel", "Wurzeln vergleichen", generateSquareRootCompareMC, "Schreibe auch die ganzen Zahlen als Wurzel, zum Beispiel 7 = √49. Dann musst du nur noch vergleichen, was unter den Wurzeln steht.")
   ]),
   chapter("1c", "Gleichungen, Folgen und Wurzeln", [
     ex("m2-1c-eq", "Lineare Gleichungen lösen", generateEquation2Step, "Bringe zuerst die Zahl ohne x auf die andere Seite, dann teile durch die Zahl vor dem x."),
@@ -7519,7 +7531,7 @@ const JAHR2_CHAPTERS = [
   ]),
   chapter("2a", "Sätze von Thales und Pythagoras", [
     ex("m2-2a-1", "Hypotenuse berechnen", generatePythagorasHyp, "Satz des Pythagoras: c = √(a² + b²).", true),
-    ex("m2-2a-thales", "Winkelberechnung am Thaleskreis", generateThalesAngle, "Der Winkel am Punkt auf dem Kreis ist immer 90°. Ziehe den bekannten Winkel und 90° von 180° ab.", true),
+    ex("m2-2a-thales", "Winkelberechnung am Thaleskreis", generateThalesAngle, "Satz des Thales: Der Winkel bei C auf dem Kreis ist immer 90°. Alle drei Winkel zusammen geben 180°.", true),
     ex("m2-2a-thales-tf", "Aussagen zu Thaleskreis-Winkeln beurteilen", generateThalesStatementTruth, "Der Satz des Thales: Liegt ein Dreieckspunkt auf einem Halbkreis über dem Durchmesser, ist der Winkel an diesem Punkt immer 90°."),
     ex("m2-2a-spezial", "Diagonale im Quadrat, Höhe im gleichseitigen Dreieck", generatePythagorasSpecial, "Suche das rechtwinklige Dreieck: Beim Quadrat sind beide Katheten gleich der Seite, beim gleichseitigen Dreieck ist eine Kathete die halbe Seite und die Hypotenuse die ganze Seite.", true),
     ex("m2-2a-distanz", "Distanz zweier Punkte", generatePointDistance, "Bestimme den waagrechten und den senkrechten Abstand der Punkte (Differenz der x- bzw. y-Werte). Das sind die Katheten, die Distanz ist die Hypotenuse.", true),
@@ -7531,12 +7543,12 @@ const JAHR2_CHAPTERS = [
     ex("m2-2b-check", "Rechtwinkligkeit prüfen", generateRightTriangleTruth, "Prüfe, ob die längste Seite im Quadrat gleich der Summe der Quadrate der beiden anderen Seiten ist (a² + b² = c²).", true)
   ]),
   chapter("2c", "Pythagoras praktisch", [
-    ex("m2-2c-1", "Leiter-Problem", generatePythagorasLadder, "Wand, Boden und Leiter bilden ein rechtwinkliges Dreieck. Die Leiter ist die Hypotenuse: c = √(a² + b²).", true),
+    ex("m2-2c-1", "Leiter-Problem", generatePythagorasLadder, "Wand, Boden und Leiter bilden ein rechtwinkliges Dreieck. Die Leiter ist die Hypotenuse. Ist die Leiter gesucht: Quadrate addieren. Ist die Höhe gesucht: Quadrate subtrahieren.", true),
     ex("m2-2c-alltag", "Pythagoras im Alltag", generatePythagorasEveryday, "Skizziere die Situation und finde das rechtwinklige Dreieck. Die längste Seite (gegenüber dem rechten Winkel) ist die Hypotenuse.", true)
   ]),
   chapter("2d", "Anwendungen des Pythagoras", [
     ex("m2-2d-1", "Rechteck-Diagonale", generatePythagorasDiagonal, "Die Diagonale eines Rechtecks ist die Hypotenuse eines rechtwinkligen Dreiecks aus den beiden Seiten: d = √(l² + b²).", true),
-    ex("m2-2d-raum", "Körperdiagonale im Quader", generateSpaceDiagonal, "Die Körperdiagonale (Raumdiagonale) eines Quaders berechnet sich mit d = √(a² + b² + c²) (Pythagoras im Raum, zweimal angewendet).", true)
+    ex("m2-2d-raum", "Raumdiagonale im Quader", generateSpaceDiagonal, "Zweimal Pythagoras: zuerst die Diagonale der Grundfläche, dann mit der Höhe die Raumdiagonale. Kurz: d = √(a² + b² + c²).", true)
   ]),
   chapter("3a", "Zuordnungen und Abhängigkeiten", [
     ex("m2-3a-1", "Proportional oder nicht?", generateProportionalCheck, "Bei direkter Proportionalität ist der Quotient y : x bei allen Wertepaaren immer gleich gross."),
@@ -7548,7 +7560,7 @@ const JAHR2_CHAPTERS = [
   chapter("3b", "Proportionalität", [
     ex("m2-3b-1", "Dreisatz (direkt)", generateDirectProportion, "Berechne zuerst den Preis für 1 Stück (durch die Menge teilen), dann multipliziere mit der gesuchten Menge.", true),
     ex("m2-3b-sach", "Proportionale Sachaufgaben", generateProportionalWord, "Operator-Methode: Rechne zuerst auf 1 (dividieren), dann auf die gesuchte Menge (multiplizieren). Oder: Verhältnisgleichung y : x = y₁ : x₁ aufstellen."),
-    ex("m2-3b-preisvergleich", "Preisvergleich (Kilopreis)", generatePriceCompareMC, "Berechne für beide Packungen den Preis für 1 kg (Preis : Gewicht in kg) und vergleiche.", true)
+    ex("m2-3b-preisvergleich", "Preisvergleich (Kilopreis)", generatePriceCompareMC, "Berechne für beide Packungen den Preis für 1 kg: Preis durch Gewicht in kg (250 g = 0.25 kg). Oder rechne beide Preise auf dieselbe Menge um.", true)
   ]),
   chapter("3c", "Umgekehrte Proportionalität", [
     ex("m2-3c-1", "Dreisatz (umgekehrt)", generateInverseProportion, "Bei umgekehrter Proportionalität bleibt das Produkt gleich: Arbeiter · Tage = konstant.", true),

@@ -2866,18 +2866,23 @@ const SHAPES = [
   { name: "Buchstabe X", axis: 4, rot: 4, why: "Die beiden Striche sind gleich lang und stehen senkrecht aufeinander. Achsen: beide Striche selbst, dazu die senkrechte und die waagrechte Mittellinie: 4 Achsen.", svg: `<line x1="55" y1="55" x2="145" y2="145" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="55" y1="145" x2="145" y2="55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` }
 ];
 function shapeSVG(shape) { if (shape.svg) return `<svg viewBox="0 0 200 200" class="mt-shape">${shape.svg}</svg>`; return `<svg viewBox="0 0 200 200" class="mt-shape"><polygon points="${shape.points}" fill="#dbeafe" stroke="#2563eb" stroke-width="4"/></svg>`; }
-function coordinateGridSVG(x, y) {
+function coordinateGridSVG(x, y, label) {
   const scale = 13, cx = 100, cy = 100;
   const px = cx + x * scale, py = cy - y * scale;
-  let lines = "";
+  let lines = "", marks = "";
   for (let i = -7; i <= 7; i++) {
     lines += `<line x1="${cx + i * scale}" y1="8" x2="${cx + i * scale}" y2="192" stroke="#e2e8f0"/>`;
     lines += `<line x1="8" y1="${cy - i * scale}" x2="192" y2="${cy - i * scale}" stroke="#e2e8f0"/>`;
   }
+  for (const i of [-5, 1, 5]) {
+    marks += `<line x1="${cx + i * scale}" y1="${cy - 2.5}" x2="${cx + i * scale}" y2="${cy + 2.5}" stroke="#334155" stroke-width="1.5"/><text x="${cx + i * scale}" y="${cy + 11}" font-size="8" text-anchor="middle" fill="#334155">${nm(i)}</text>`;
+    marks += `<line x1="${cx - 2.5}" y1="${cy - i * scale}" x2="${cx + 2.5}" y2="${cy - i * scale}" stroke="#334155" stroke-width="1.5"/><text x="${cx - 5}" y="${cy - i * scale + 3}" font-size="8" text-anchor="end" fill="#334155">${nm(i)}</text>`;
+  }
   return `<svg viewBox="0 0 200 200" class="mt-shape">${lines}
     <line x1="8" y1="${cy}" x2="192" y2="${cy}" stroke="#334155" stroke-width="2"/>
-    <line x1="${cx}" y1="8" x2="${cx}" y2="192" stroke="#334155" stroke-width="2"/>
-    <circle cx="${px}" cy="${py}" r="6" fill="#dc2626"/></svg>`;
+    <line x1="${cx}" y1="8" x2="${cx}" y2="192" stroke="#334155" stroke-width="2"/>${marks}
+    <text x="194" y="${cy - 5}" font-size="10" font-style="italic" text-anchor="end" fill="#334155">x</text><text x="${cx + 5}" y="14" font-size="10" font-style="italic" fill="#334155">y</text>
+    <circle cx="${px}" cy="${py}" r="5" fill="#dc2626"/>${label ? `<text x="${px + 7}" y="${py - 6}" font-size="12" font-weight="700" fill="#dc2626">${label}</text>` : ""}</svg>`;
 }
 
 /* ---- Mathematik 1. Jahr: Generatoren ---- */
@@ -2974,14 +2979,20 @@ function generatePercentToDecimal() { const p = rnd(1, 99); return { visual: nul
 function generateDecimalToPercent() { const d = rnd(1, 99) / 100; return { visual: null, prompt: `Wandle ${d} in Prozent um (nur Zahl, ohne %).`, answerType: "number", correct: Math.round(d * 100 * 100) / 100, solution: `${d} · 100 = ${Math.round(d * 100 * 100) / 100}\n(Komma 2 Stellen nach rechts) → ${Math.round(d * 100 * 100) / 100} %` }; }
 function generateFractionToDecimal() { const dens = [2, 4, 5, 8, 10, 20, 25, 50, 100]; const den = dens[rnd(0, dens.length - 1)]; const num = rnd(1, den - 1); return { visual: null, prompt: `Wandle den Bruch ${num}/${den} in eine Dezimalzahl um.`, answerType: "number", correct: Math.round((num / den) * 1000) / 1000, solution: (100 % den === 0 ? `Auf Hundertstel erweitern: ${num}/${den} = ${num * 100 / den}/100\n= ${Math.round((num / den) * 1000) / 1000}` : `${num} : ${den} = ${Math.round((num / den) * 1000) / 1000}`) }; }
 function generateDecimalToFraction() { const den = [10, 100][rnd(0, 1)]; const num = rnd(1, den - 1); const g = gcdFn(num, den); const redNum = num / g, redDen = den / g; return { visual: null, prompt: `Wandle ${num / den} in einen vollständig gekürzten Bruch um.`, answerType: "pair", pairStyle: "fraction", correct: [redNum, redDen], solution: `${num / den} = ${num}/${den}` + (g > 1 ? `\nKürzen durch ${g}: ${redNum}/${redDen}` : "") }; }
-function generateCoordinateRead() { const x = rnd(-6, 6), y = rnd(-6, 6); return { visual: coordinateGridSVG(x, y), prompt: `Welche Koordinaten hat der markierte Punkt?`, answerType: "pair", pairStyle: "coordinate", correct: [x, y] }; }
+function generateCoordinateRead() {
+  const x = rnd(-6, 6), y = rnd(-6, 6);
+  const wx = x === 0 ? "x = 0 (auf der y-Achse)" : `${Math.abs(x)} nach ${x > 0 ? "rechts" : "links"}: x = ${nm(x)}`;
+  const wy = y === 0 ? "y = 0 (auf der x-Achse)" : `${Math.abs(y)} nach ${y > 0 ? "oben" : "unten"}: y = ${nm(y)}`;
+  return { visual: coordinateGridSVG(x, y), prompt: `Welche Koordinaten hat der markierte Punkt?`, answerType: "pair", pairStyle: "coordinate", correct: [x, y], solution: `Vom Nullpunkt aus:\n${wx}\n${wy}\n→ ${pkt(x, y)}` };
+}
 function generateCoordinateOffset() {
   const dx = rndNonZero(-5, 5), dy = rndNonZero(-5, 5);
   let x, y;
   do { x = rnd(-6, 6); y = rnd(-6, 6); } while (x + dx < -6 || x + dx > 6 || y + dy < -6 || y + dy > 6);
-  const dxText = dx > 0 ? `${dx} nach rechts (x+${dx})` : `${Math.abs(dx)} nach links (x−${Math.abs(dx)})`;
-  const dyText = dy > 0 ? `${dy} nach oben (y+${dy})` : `${Math.abs(dy)} nach unten (y−${Math.abs(dy)})`;
-  return { visual: coordinateGridSVG(x, y), prompt: `Ausgehend vom markierten Punkt P liegt Q ${dxText} und ${dyText}. Welche Koordinaten hat Q?`, answerType: "pair", pairStyle: "coordinate", correct: [x + dx, y + dy] };
+  const dxText = `${Math.abs(dx)} nach ${dx > 0 ? "rechts" : "links"}`;
+  const dyText = `${Math.abs(dy)} nach ${dy > 0 ? "oben" : "unten"}`;
+  return { visual: coordinateGridSVG(x, y, "P"), prompt: `Der Punkt P wird um ${dxText} und ${dyText} verschoben. Welche Koordinaten hat der neue Punkt Q?`, answerType: "pair", pairStyle: "coordinate", correct: [x + dx, y + dy],
+    solution: `P${pkt(x, y)}\n${dxText}: x = ${nm(x)} ${sg(dx)} = ${nm(x + dx)}\n${dyText}: y = ${nm(y)} ${sg(dy)} = ${nm(y + dy)}\n→ Q${pkt(x + dx, y + dy)}` };
 }
 function coordinateGridSVGBlank() {
   const scale = 13, cx = 100, cy = 100;
@@ -3209,59 +3220,101 @@ function generateTriArea() { const g = rnd(4, 20), h = rnd(2, 16); return { visu
 function generateBoxVolume() { const l = rnd(2, 12), b = rnd(2, 12), h = rnd(2, 12); return { visual: null, prompt: `Berechne das Volumen eines Quaders mit den Kanten ${l} cm, ${b} cm und ${h} cm (in cm³).`, answerType: "number", correct: l * b * h, solution: `V = ${l} · ${b} · ${h} = ${l * b * h} cm³` }; }
 
 const NGON_NAMES = { 3: "drei", 4: "vier", 5: "fünf", 6: "sechs", 7: "sieben", 8: "acht", 9: "neun", 10: "zehn", 11: "elf", 12: "zwölf" };
-function nGonPrismSolid(n) { return { name: `${n}-eckiges Prisma (${NGON_NAMES[n]}eckige Grundfläche)`, faces: n + 2, edges: 3 * n, vertices: 2 * n }; }
-function nGonPyramidSolid(n) { return { name: `${n}-eckige Pyramide (${NGON_NAMES[n]}eckige Grundfläche)`, faces: n + 1, edges: 2 * n, vertices: n + 1 }; }
+const NGON_CAP = { 3: "Dreieck", 4: "Viereck", 5: "Fünfeck", 6: "Sechseck", 7: "Siebeneck", 8: "Achteck", 9: "Neuneck", 10: "Zehneck", 11: "Elfeck", 12: "Zwölfeck" };
+function nGonPrismSolid(n) { return { name: `ein ${NGON_NAMES[n]}seitiges Prisma (Grundfläche: ${NGON_CAP[n]})`, faces: n + 2, edges: 3 * n, vertices: 2 * n,
+  why: { faces: `Grundfläche + Deckfläche + ${n} Seitenflächen: 2 + ${n} = ${n + 2}`, edges: `${n} Kanten unten, ${n} oben, ${n} dazwischen: 3 · ${n} = ${3 * n}`, vertices: `${n} Ecken unten, ${n} oben: 2 · ${n} = ${2 * n}` } }; }
+function nGonPyramidSolid(n) { return { name: `eine ${NGON_NAMES[n]}seitige Pyramide (Grundfläche: ${NGON_CAP[n]})`, faces: n + 1, edges: 2 * n, vertices: n + 1,
+  why: { faces: `1 Grundfläche + ${n} Seitenflächen: 1 + ${n} = ${n + 1}`, edges: `${n} Kanten unten, ${n} Kanten zur Spitze: 2 · ${n} = ${2 * n}`, vertices: `${n} Ecken unten + die Spitze: ${n} + 1 = ${n + 1}` } }; }
 const SOLIDS_4A = [
-  { name: "Würfel", faces: 6, edges: 12, vertices: 8 },
-  { name: "Quader", faces: 6, edges: 12, vertices: 8 },
-  { name: "Tetraeder (Dreieckspyramide)", faces: 4, edges: 6, vertices: 4 },
-  ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(nGonPrismSolid),
-  ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(nGonPyramidSolid)
+  { ...nGonPrismSolid(4), name: "ein Würfel" },
+  { ...nGonPrismSolid(4), name: "ein Quader" },
+  { ...nGonPyramidSolid(3), name: "ein Tetraeder" },
+  { ...nGonPyramidSolid(4), name: "eine quadratische Pyramide" },
+  { name: "ein Oktaeder (zwei quadratische Pyramiden, an der Grundfläche zusammengeklebt)", faces: 8, edges: 12, vertices: 6,
+    why: { faces: "4 Dreiecke oben, 4 unten: 8", edges: "4 Kanten in der Mitte, 4 nach oben, 4 nach unten: 12", vertices: "4 Ecken in der Mitte, 1 oben, 1 unten: 6" } },
+  ...[3, 5, 6, 7, 8, 9, 10, 12].map(nGonPrismSolid),
+  ...[5, 6, 7, 8, 9, 10, 12].map(nGonPyramidSolid)
 ];
-function generateSolidFaces() { const s = SOLIDS_4A[rnd(0, SOLIDS_4A.length - 1)]; return { visual: null, prompt: `Wie viele Flächen hat ein ${s.name}?`, answerType: "number", correct: s.faces }; }
-function generateSolidEdges() { const s = SOLIDS_4A[rnd(0, SOLIDS_4A.length - 1)]; return { visual: null, prompt: `Wie viele Kanten hat ein ${s.name}?`, answerType: "number", correct: s.edges }; }
-function generateSolidVertices() { const s = SOLIDS_4A[rnd(0, SOLIDS_4A.length - 1)]; return { visual: null, prompt: `Wie viele Ecken hat ein ${s.name}?`, answerType: "number", correct: s.vertices }; }
+function generateSolidFaces() { const s = pickOne(SOLIDS_4A); return { visual: null, prompt: `Wie viele Flächen hat ${s.name}?`, answerType: "number", correct: s.faces, solution: s.why.faces }; }
+function generateSolidEdges() { const s = pickOne(SOLIDS_4A); return { visual: null, prompt: `Wie viele Kanten hat ${s.name}?`, answerType: "number", correct: s.edges, solution: s.why.edges }; }
+function generateSolidVertices() { const s = pickOne(SOLIDS_4A); return { visual: null, prompt: `Wie viele Ecken hat ${s.name}?`, answerType: "number", correct: s.vertices, solution: s.why.vertices }; }
 
 const DICE_PROB_SCENARIOS = [
-  { text: "eine gerade Zahl", n: 3 }, { text: "eine ungerade Zahl", n: 3 },
-  { text: "eine 6", n: 1 }, { text: "eine 1", n: 1 },
-  { text: "eine Zahl grösser als 4", n: 2 }, { text: "eine Zahl kleiner als 3", n: 2 },
-  { text: "eine Primzahl", n: 3 }, { text: "eine durch 3 teilbare Zahl", n: 2 },
-  { text: "eine Zahl mindestens 5", n: 2 }, { text: "eine Zahl höchstens 2", n: 2 },
-  { text: "eine 1 oder eine 6", n: 2 }, { text: "eine Zahl grösser als 2", n: 4 },
-  { text: "eine Zahl kleiner als 5", n: 4 }, { text: "keine 6", n: 5 },
-  { text: "keine 1", n: 5 }, { text: "eine gerade Primzahl", n: 1 },
-  { text: "eine ungerade Zahl grösser als 3", n: 1 }, { text: "eine Quadratzahl", n: 2 },
-  { text: "eine 4 oder eine 5", n: 2 }, { text: "eine Zahl über 3", n: 3 },
-  { text: "eine 2 oder eine 3", n: 2 }, { text: "eine ungerade Primzahl", n: 2 },
-  { text: "eine Zahl, die nicht durch 3 teilbar ist", n: 4 }, { text: "eine Zahl zwischen 1 und 6 (exklusiv)", n: 4 }
+  { text: "eine gerade Zahl", ok: [2, 4, 6] }, { text: "eine ungerade Zahl", ok: [1, 3, 5] },
+  { text: "eine 6", ok: [6] }, { text: "eine 1", ok: [1] },
+  { text: "eine Zahl grösser als 4", ok: [5, 6] }, { text: "eine Zahl kleiner als 3", ok: [1, 2] },
+  { text: "eine Primzahl", ok: [2, 3, 5] }, { text: "eine durch 3 teilbare Zahl", ok: [3, 6] },
+  { text: "mindestens eine 5 (also 5 oder mehr)", ok: [5, 6] }, { text: "höchstens eine 2 (also 2 oder weniger)", ok: [1, 2] },
+  { text: "eine 1 oder eine 6", ok: [1, 6] }, { text: "eine Zahl grösser als 2", ok: [3, 4, 5, 6] },
+  { text: "eine Zahl kleiner als 5", ok: [1, 2, 3, 4] }, { text: "keine 6", ok: [1, 2, 3, 4, 5] },
+  { text: "keine 1", ok: [2, 3, 4, 5, 6] }, { text: "eine gerade Primzahl", ok: [2] },
+  { text: "eine ungerade Zahl grösser als 3", ok: [5] }, { text: "eine Quadratzahl", ok: [1, 4] },
+  { text: "eine 4 oder eine 5", ok: [4, 5] }, { text: "eine Zahl grösser als 3", ok: [4, 5, 6] },
+  { text: "eine 2 oder eine 3", ok: [2, 3] }, { text: "eine ungerade Primzahl", ok: [3, 5] },
+  { text: "eine Zahl, die nicht durch 3 teilbar ist", ok: [1, 2, 4, 5] }, { text: "einen Teiler von 6", ok: [1, 2, 3, 6] }
 ];
 function generateDiceProb() {
-  const s = DICE_PROB_SCENARIOS[rnd(0, DICE_PROB_SCENARIOS.length - 1)];
-  return { visual: null, prompt: `Du wirfst einen Würfel. Wie gross ist die Wahrscheinlichkeit für ${s.text}?`, answerType: "pair", pairStyle: "fraction", correct: [s.n, 6], solution: `Günstige Ergebnisse: ${s.n}, mögliche Ergebnisse: 6\nP = ${s.n}/6` };
+  const s = pickOne(DICE_PROB_SCENARIOS), n = s.ok.length, g = gcdFn(n, 6);
+  return { visual: null, prompt: `Du wirfst einen Würfel. Wie gross ist die Wahrscheinlichkeit für ${s.text}?`, answerType: "pair", pairStyle: "fraction", correct: [n, 6], solution: `Günstig: ${s.ok.join(", ")} → ${n} ${n === 1 ? "Ergebnis" : "Ergebnisse"}\nMöglich: 1, 2, 3, 4, 5, 6 → 6 Ergebnisse\nWahrscheinlichkeit = ${n}/6${g > 1 ? ` = ${n / g}/${6 / g}` : ""}` };
 }
 function generateBagProb() {
-  const rot = rnd(1, 6), blau = rnd(1, 6);
-  const total = rot + blau;
-  const askRot = Math.random() < 0.5;
-  return { visual: null, prompt: `In einem Beutel sind ${rot} rote und ${blau} blaue Kugeln. Wie gross ist die Wahrscheinlichkeit, eine ${askRot ? "rote" : "blaue"} Kugel zu ziehen?`, answerType: "pair", pairStyle: "fraction", correct: [askRot ? rot : blau, total], solution: `Gesuchte Kugeln: ${askRot ? rot : blau}, alle Kugeln: ${rot} + ${blau} = ${total}\nP = ${askRot ? rot : blau}/${total}` };
+  const rot = rnd(1, 9), blau = rnd(1, 9), gelb = Math.random() < 0.4 ? rnd(1, 6) : 0;
+  const total = rot + blau + gelb;
+  const [name, k] = pickOne([["rote", rot], ["blaue", blau], ...(gelb ? [["gelbe", gelb]] : [])]);
+  const col = (n, w) => `${n} ${w} Kugel${n === 1 ? "" : "n"}`;
+  const parts = [col(rot, "rote"), col(blau, "blaue"), ...(gelb ? [col(gelb, "gelbe")] : [])];
+  const list = `${parts.slice(0, -1).join(", ")} und ${parts[parts.length - 1]}`;
+  const g = gcdFn(k, total);
+  return { visual: null, prompt: `In einem Beutel sind ${list}. Wie gross ist die Wahrscheinlichkeit, eine ${name} Kugel zu ziehen?`, answerType: "pair", pairStyle: "fraction", correct: [k, total], solution: `Gesuchte Kugeln: ${k}\nAlle Kugeln: ${[rot, blau, ...(gelb ? [gelb] : [])].join(" + ")} = ${total}\nWahrscheinlichkeit = ${k}/${total}${g > 1 ? ` = ${k / g}/${total / g}` : ""}` };
 }
 
-function generateNegativeCompare() { let a = rnd(-20, -1), b = rnd(-20, -1); if (a === b) b--; return { visual: null, prompt: `Stimmt die Aussage: ${a} < ${b} ?`, answerType: "boolean", correct: a < b ? 1 : 0 }; }
-function generateNegativeOrder() { const a = rndNonZero(-20, 20), b = rndNonZero(-20, 20); return { visual: null, prompt: `Welche Zahl ist grösser? Stimmt: ${a} > ${b} ?`, answerType: "boolean", correct: a > b ? 1 : 0 }; }
+function generateNegativeCompare() {
+  // Nahe Zahlen und Zifferntausch (−12/−21) sind die typischen Fallen
+  let a = rnd(-20, -1), b = Math.random() < 0.4 ? a + rndNonZero(-3, 3) : rnd(-20, -1);
+  if (b >= 0 || b === a) b = a - 1;
+  const less = Math.random() < 0.5, s = less ? "<" : ">", big = Math.max(a, b), small = Math.min(a, b);
+  return { visual: null, prompt: `Stimmt die Aussage: ${nm(a)} ${s} ${nm(b)}?`, answerType: "boolean", correct: (less ? a < b : a > b) ? 1 : 0, solution: `${nm(big)} liegt auf der Zahlengeraden weiter rechts als ${nm(small)}, ist also grösser:\n${nm(small)} < ${nm(big)}` };
+}
+function generateNegativeOrder() {
+  // Vier Zahlen, der Grösse nach geordnet; in der falschen Fassung sind zwei Nachbarn vertauscht
+  const set = new Set();
+  const n0 = rnd(5, 20); set.add(-n0); set.add(Math.random() < 0.5 ? -(n0 + rnd(1, 9)) : n0 - rnd(1, 4));
+  while (set.size < 4) set.add(rnd(-30, 20));
+  const up = Math.random() < 0.6, right = [...set].sort((a, b) => up ? a - b : b - a), sign = up ? " < " : " > ";
+  const shown = right.slice(), ok = Math.random() < 0.5;
+  if (!ok) {
+    // Bevorzugt zwei negative Zahlen vertauschen (häufigster Fehler)
+    const spots = [0, 1, 2], neg = spots.filter(i => right[i] < 0 && right[i + 1] < 0);
+    const i = pickOne(neg.length ? neg : spots);
+    [shown[i], shown[i + 1]] = [shown[i + 1], shown[i]];
+  }
+  return { visual: null, prompt: `Stimmt diese Ordnung?\n${shown.map(nm).join(sign)}`, answerType: "boolean", correct: ok ? 1 : 0, solution: `Von zwei Zahlen ist die grösser, die auf der Zahlengeraden weiter rechts liegt.\nRichtig: ${right.map(nm).join(sign)}` };
+}
 
 function generateQuadrant() {
   const x = rndNonZero(-6, 6), y = rndNonZero(-6, 6);
   const q = x > 0 && y > 0 ? 1 : x < 0 && y > 0 ? 2 : x < 0 && y < 0 ? 3 : 4;
-  return { visual: coordinateGridSVG(x, y), prompt: `In welchem Quadranten (I=1, II=2, III=3, IV=4) liegt der markierte Punkt?`, answerType: "number", correct: q };
+  const where = ["", "oben rechts", "oben links", "unten links", "unten rechts"][q];
+  return { visual: coordinateGridSVG(x, y), prompt: `In welchem Quadranten liegt der markierte Punkt? (1, 2, 3 oder 4)`, answerType: "number", correct: q, solution: `Der 1. Quadrant ist oben rechts, dann im Gegenuhrzeigersinn weiterzählen.\nDer Punkt liegt ${where}: ${q}. Quadrant` };
 }
 
-function generateNegOpMul() { const a = rndNonZero(-12, 12), b = rndNonZero(-12, 12); return { visual: null, prompt: `${a} · (${b}) =`, answerType: "number", correct: a * b, solution: `${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(a * b)}\nVorzeichen: ${(a < 0) === (b < 0) ? "gleich → positiv" : "verschieden → negativ"}: ${a * b}` }; }
-function generateNegOpDiv() { const b = rndNonZero(-12, 12); const r = rndNonZero(-12, 12); const a = b * r; return { visual: null, prompt: `${a} : (${b}) =`, answerType: "number", correct: r, solution: `${Math.abs(a)} : ${Math.abs(b)} = ${Math.abs(r)}\nVorzeichen: ${(a < 0) === (b < 0) ? "gleich → positiv" : "verschieden → negativ"}: ${r}` }; }
+function generateNegOpMul() {
+  let a, b; do { a = rndNonZero(-12, 12); b = rndNonZero(-12, 12); } while (a > 0 && b > 0);
+  return { visual: null, prompt: `${nm(a)} · ${kl(b)} =`, answerType: "number", correct: a * b, solution: `${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(a * b)}\nVorzeichen ${(a < 0) === (b < 0) ? "gleich → plus" : "verschieden → minus"}: ${nm(a * b)}` };
+}
+function generateNegOpDiv() {
+  let b, r; do { b = rndNonZero(-12, 12); r = rndNonZero(-12, 12); } while (Math.abs(b) === 1 || (b > 0 && r > 0));
+  const a = b * r;
+  return { visual: null, prompt: `${nm(a)} : ${kl(b)} =`, answerType: "number", correct: r, solution: `${Math.abs(a)} : ${Math.abs(b)} = ${Math.abs(r)}\nVorzeichen ${(a < 0) === (b < 0) ? "gleich → plus" : "verschieden → minus"}: ${nm(r)}` };
+}
 function generateNegOpAddSub() {
-  const a = rndNonZero(-20, 20), b = rndNonZero(-20, 20);
-  if (Math.random() < 0.5) return { visual: null, prompt: `${a} + (${b}) =`, answerType: "number", correct: a + b, solution: `+ (${b}) ist dasselbe wie ${b < 0 ? "− " + (-b) : "+ " + b}\n${a} ${b < 0 ? "− " + (-b) : "+ " + b} = ${a + b}` };
-  return { visual: null, prompt: `${a} − (${b}) =`, answerType: "number", correct: a - b, solution: `− (${b}) ist dasselbe wie ${b < 0 ? "+ " + (-b) : "− " + b}\n${a} ${b < 0 ? "+ " + (-b) : "− " + b} = ${a - b}` };
+  const plus = Math.random() < 0.5;
+  // Positive zweite Zahl ohne Klammer (−7 + 12), negative mit Klammer (−7 + (−12))
+  let a = rndNonZero(-20, 20), b = Math.random() < 0.7 ? rnd(-20, -1) : rnd(1, 20);
+  if (b > 0 && a > 0 && (plus || a >= b)) a = -a;
+  const r = plus ? a + b : a - b;
+  if (b > 0) return { visual: null, prompt: `${nm(a)} ${plus ? "+" : "−"} ${b} =`, answerType: "number", correct: r, solution: `Auf der Zahlengeraden bei ${nm(a)} starten, ${b} nach ${plus ? "rechts" : "links"}: ${nm(r)}` };
+  return { visual: null, prompt: `${nm(a)} ${plus ? "+" : "−"} (${nm(b)}) =`, answerType: "number", correct: r, solution: `${plus ? "Eine negative Zahl addieren = ihre Gegenzahl subtrahieren" : "Eine negative Zahl subtrahieren = ihre Gegenzahl addieren"}:\n${nm(a)} ${plus ? "−" : "+"} ${-b} = ${nm(r)}` };
 }
 
 function generateRectPerimeter() { const l = rnd(3, 25), b = rnd(3, 25); return { visual: null, prompt: `Berechne den Umfang eines Rechtecks mit Länge ${l} cm und Breite ${b} cm.`, answerType: "number", correct: 2 * (l + b), solution: `U = 2 · (${l} + ${b}) = 2 · ${l + b} = ${2 * (l + b)} cm` }; }
@@ -3805,19 +3858,23 @@ function generateCreditRate() {
   const kosten = Math.round(k * (rnd(3, 15) / 100));
   return { visual: null, prompt: `Ein Kredit über ${k} CHF wird in ${months} gleichen Monatsraten zurückbezahlt. Zusätzlich fallen ${kosten} CHF Zinsen und Kosten an. Wie hoch ist die monatliche Rate (in CHF)? (auf 5 Rappen runden)`, answerType: "number", correct: round5((k + kosten) / months), solution: `(${k} + ${kosten}) : ${months} = ${exact4((k + kosten) / months)} → ${chf(round5((k + kosten) / months))} CHF` };
 }
-function nGonAntiprismSolid(n) { return { name: `${n}-eckiges Antiprisma`, faces: 2 * n + 2, edges: 4 * n, vertices: 2 * n }; }
+function nGonAntiprismSolid(n) { return { name: `ein Antiprisma mit zwei parallelen ${NGON_CAP[n]}en und lauter Dreiecken als Seitenflächen`, faces: 2 * n + 2, edges: 4 * n, vertices: 2 * n,
+  why: { faces: `2 ${NGON_CAP[n]}e und 2 · ${n} = ${2 * n} Dreiecke: ${2 * n + 2}`, edges: `${n} Kanten unten, ${n} oben, ${2 * n} im Zickzack dazwischen: ${4 * n}`, vertices: `${n} Ecken unten, ${n} oben: ${2 * n}` } }; }
 const PLATONIC_SOLIDS = [
-  { name: "Tetraeder", faces: 4, edges: 6, vertices: 4 },
-  { name: "Würfel (Hexaeder)", faces: 6, edges: 12, vertices: 8 },
-  { name: "Oktaeder", faces: 8, edges: 12, vertices: 6 },
-  { name: "Dodekaeder", faces: 12, edges: 30, vertices: 20 },
-  { name: "Ikosaeder", faces: 20, edges: 30, vertices: 12 },
-  ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(nGonPrismSolid),
+  ...[["ein Tetraeder", 4, 3, 3], ["ein Würfel (Hexaeder)", 6, 4, 3], ["ein Oktaeder", 8, 3, 4], ["ein Dodekaeder", 12, 5, 3], ["ein Ikosaeder", 20, 3, 5]].map(([name, f, n, q]) => {
+    // f Flächen mit je n Ecken, in jeder Ecke treffen q Flächen zusammen
+    const k = f * n / 2, e = f * n / q;
+    return { name, faces: f, edges: k, vertices: e, why: {
+      faces: `Es sind ${f} kongruente regelmässige ${n === 3 ? "Dreiecke" : n === 4 ? "Vierecke (Quadrate)" : "Fünfecke"}.`,
+      edges: `${f} Flächen mit je ${n} Seiten, jede Kante gehört zu 2 Flächen:\n${f} · ${n} : 2 = ${k}`,
+      vertices: `${f} Flächen mit je ${n} Ecken, in jeder Ecke treffen sich ${q} Flächen:\n${f} · ${n} : ${q} = ${e}` } };
+  }),
+  ...[3, 5, 6, 7, 8, 9, 10, 12].map(nGonPrismSolid),
   ...[3, 4, 5, 6, 7, 8].map(nGonAntiprismSolid)
 ];
-function generatePlatonicFaces() { const s = PLATONIC_SOLIDS[rnd(0, PLATONIC_SOLIDS.length - 1)]; return { visual: null, prompt: `Wie viele Flächen hat ein ${s.name}?`, answerType: "number", correct: s.faces }; }
-function generatePlatonicEdges() { const s = PLATONIC_SOLIDS[rnd(0, PLATONIC_SOLIDS.length - 1)]; return { visual: null, prompt: `Wie viele Kanten hat ein ${s.name}?`, answerType: "number", correct: s.edges }; }
-function generatePlatonicVertices() { const s = PLATONIC_SOLIDS[rnd(0, PLATONIC_SOLIDS.length - 1)]; return { visual: null, prompt: `Wie viele Ecken hat ein ${s.name}?`, answerType: "number", correct: s.vertices }; }
+function generatePlatonicFaces() { const s = pickOne(PLATONIC_SOLIDS); return { visual: null, prompt: `Wie viele Flächen hat ${s.name}?`, answerType: "number", correct: s.faces, solution: s.why.faces }; }
+function generatePlatonicEdges() { const s = pickOne(PLATONIC_SOLIDS); return { visual: null, prompt: `Wie viele Kanten hat ${s.name}?`, answerType: "number", correct: s.edges, solution: s.why.edges }; }
+function generatePlatonicVertices() { const s = pickOne(PLATONIC_SOLIDS); return { visual: null, prompt: `Wie viele Ecken hat ${s.name}?`, answerType: "number", correct: s.vertices, solution: s.why.vertices }; }
 // Ecken, Kanten, Flächen nur von Körpern, die es wirklich gibt (Platonische Körper,
 // n-seitige Prismen, Pyramiden, Doppelpyramiden, Fussball, Kuboktaeder).
 function eulerBodies() {
@@ -3827,10 +3884,10 @@ function eulerBodies() {
 }
 function generateEulerFormula() {
   const [V, E, F] = pickOne(eulerBodies());
-  const which = rnd(0, 2), hint = "(Ecken − Kanten + Flächen = 2)";
-  if (which === 0) return { visual: null, prompt: `Ein Körper hat ${F} Flächen und ${E} Kanten. Wie viele Ecken hat er? ${hint}`, answerType: "number", correct: V, solution: `Ecken = 2 + Kanten − Flächen = 2 + ${E} − ${F} = ${V}` };
-  if (which === 1) return { visual: null, prompt: `Ein Körper hat ${V} Ecken und ${F} Flächen. Wie viele Kanten hat er? ${hint}`, answerType: "number", correct: E, solution: `Kanten = Ecken + Flächen − 2 = ${V} + ${F} − 2 = ${E}` };
-  return { visual: null, prompt: `Ein Körper hat ${V} Ecken und ${E} Kanten. Wie viele Flächen hat er? ${hint}`, answerType: "number", correct: F, solution: `Flächen = 2 − Ecken + Kanten = 2 − ${V} + ${E} = ${F}` };
+  const which = rnd(0, 2), hint = "(e + f = k + 2)", law = "Ecken + Flächen = Kanten + 2\n";
+  if (which === 0) return { visual: null, prompt: `Ein Körper hat ${F} Flächen und ${E} Kanten. Wie viele Ecken hat er? ${hint}`, answerType: "number", correct: V, solution: `${law}e + ${F} = ${E} + 2 = ${E + 2}\ne = ${E + 2} − ${F} = ${V}` };
+  if (which === 1) return { visual: null, prompt: `Ein Körper hat ${V} Ecken und ${F} Flächen. Wie viele Kanten hat er? ${hint}`, answerType: "number", correct: E, solution: `${law}${V} + ${F} = k + 2, also ${V + F} = k + 2\nk = ${V + F} − 2 = ${E}` };
+  return { visual: null, prompt: `Ein Körper hat ${V} Ecken und ${E} Kanten. Wie viele Flächen hat er? ${hint}`, answerType: "number", correct: F, solution: `${law}${V} + f = ${E} + 2 = ${E + 2}\nf = ${E + 2} − ${V} = ${F}` };
 }
 function generateFibonacciNext() {
   const a = rnd(1, 5), b = rnd(1, 8);
@@ -4709,8 +4766,10 @@ function lineChartSVG(labels, values, yMin, yMax, step, unit) {
   const pts = values.map((v, i) => `${x0 + i * dx},${y(v)}`);
   s += `<polyline points="${pts.join(" ")}" fill="none" stroke="#2563eb" stroke-width="2.5"/>`;
   values.forEach((v, i) => {
+    // Bei einem Tiefpunkt steht die Zahl unter dem Punkt, sonst läge sie auf der Linie
+    const low = (i === 0 || values[i - 1] > v) && (i === n - 1 || values[i + 1] > v) && y(v) + 13 < yBase - 1;
     s += `<circle cx="${x0 + i * dx}" cy="${y(v)}" r="3.5" fill="#2563eb"/>`;
-    s += `<text x="${x0 + i * dx}" y="${y(v) - 6}" font-size="9" font-weight="700" text-anchor="middle" fill="#1e3a8a">${v}</text>`;
+    s += `<text x="${x0 + i * dx + (i === 0 ? 7 : 0)}" y="${y(v) + (low ? 13 : -6)}" font-size="9" font-weight="700" text-anchor="middle" fill="#1e3a8a">${v}</text>`;
     s += `<text x="${x0 + i * dx}" y="${yBase + 15}" font-size="10" text-anchor="middle" fill="#334155">${labels[i]}</text>`;
   });
   s += `<line x1="${x0}" y1="${yBase}" x2="${x1}" y2="${yBase}" stroke="#334155" stroke-width="2"/>`;
@@ -4931,49 +4990,65 @@ function generateBoxVolumeK3() {
 }
 
 const SOLIDS_CLASSIFY = [
-  { desc: "6 quadratische Flächen, alle Kanten gleich lang", answer: "Würfel" },
-  { desc: "6 rechteckige Flächen, gegenüberliegende Kanten gleich lang, nicht alle Kanten gleich lang", answer: "Quader" },
-  { desc: "gerades Prisma mit dreieckiger Grundfläche", answer: "Prisma" },
-  { desc: "gerades Prisma mit fünfeckiger Grundfläche", answer: "Prisma" },
-  { desc: "gerades Prisma mit sechseckiger Grundfläche", answer: "Prisma" },
-  { desc: "Pyramide mit quadratischer Grundfläche und einer Spitze", answer: "Pyramide" },
-  { desc: "Pyramide mit dreieckiger Grundfläche (Tetraeder) und einer Spitze", answer: "Pyramide" }
+  { desc: "6 kongruente Quadrate als Flächen", answer: "Würfel", why: "Sind alle 6 Flächen gleich grosse Quadrate, ist es ein Würfel." },
+  { desc: "8 Ecken, 12 gleich lange Kanten, nur rechte Winkel", answer: "Würfel", why: "Alle Kanten gleich lang und nur rechte Winkel: ein Würfel." },
+  { desc: "6 rechteckige Flächen: 3 Paare kongruenter Rechtecke, nicht alle Kanten gleich lang", answer: "Quader", why: "3 Paare kongruenter Rechtecke hat der Quader. Wären alle Kanten gleich lang, wäre es ein Würfel." },
+  { desc: "nur rechteckige Flächen, je zwei gegenüberliegende sind kongruent, Länge, Breite und Höhe sind verschieden", answer: "Quader", why: "3 Paare kongruenter Rechtecke hat der Quader." },
+  ...[["Dreiecke", 3], ["Fünfecke", 5], ["Sechsecke", 6], ["Achtecke", 8]].flatMap(([pl, n]) => [
+    { desc: `Grund- und Deckfläche sind kongruente, parallele ${pl}, die ${n} Seitenflächen sind Rechtecke`, answer: "Prisma", why: "Zwei kongruente, parallele Vielecke und rechteckige Seitenflächen hat das Prisma." }]),
+  { desc: "5 Flächen: 2 Dreiecke und 3 Rechtecke", answer: "Prisma", why: "Die 2 Dreiecke sind Grund- und Deckfläche, die 3 Rechtecke die Seitenflächen: ein dreiseitiges Prisma." },
+  { desc: "8 Flächen: 2 Sechsecke und 6 Rechtecke", answer: "Prisma", why: "Die 2 Sechsecke sind Grund- und Deckfläche, die 6 Rechtecke die Seitenflächen: ein sechsseitiges Prisma." },
+  { desc: "5 Flächen: 1 Quadrat und 4 Dreiecke", answer: "Pyramide", why: "Nur eine Grundfläche (Quadrat), die Dreiecke treffen sich in der Spitze: eine quadratische Pyramide." },
+  { desc: "4 kongruente gleichseitige Dreiecke als Flächen", answer: "Pyramide", why: "Das ist ein Tetraeder, eine Pyramide mit einem Dreieck als Grundfläche." },
+  { desc: "7 Flächen: 1 Sechseck und 6 Dreiecke", answer: "Pyramide", why: "Nur eine Grundfläche (Sechseck), die Dreiecke treffen sich in der Spitze: eine sechsseitige Pyramide." },
+  { desc: "Die Grundfläche ist ein Fünfeck, die Seitenflächen sind Dreiecke, die sich in einem Punkt treffen", answer: "Pyramide", why: "Dreieckige Seitenflächen, die sich in der Spitze treffen, hat die Pyramide." }
 ];
 function generateSolidClassifyMC() {
-  const s = SOLIDS_CLASSIFY[rnd(0, SOLIDS_CLASSIFY.length - 1)];
-  const options = ["Würfel", "Quader", "Prisma", "Pyramide"].slice().sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `Welcher Körper wird hier beschrieben: ${s.desc}?`, answerType: "mc", options, correct: s.answer };
+  const s = pickOne(SOLIDS_CLASSIFY);
+  return { visual: null, prompt: `Welcher Name passt am genauesten?\n${s.desc.charAt(0).toUpperCase() + s.desc.slice(1)}.`, answerType: "mc", options: shuffleArr(["Würfel", "Quader", "Prisma", "Pyramide"]), correct: s.answer, solution: s.why };
 }
 
 function generateRelFreqFraction() {
   const total = pickOne([20, 30, 40, 50, 60, 80, 100, 120, 200]);
   const count = Math.round(total * rnd(40, 60) / 100); // Münze: ungefähr die Hälfte
-  return { visual: null, prompt: `Bei ${total} Münzwürfen kam ${count}× "Zahl". Wie lautet die relative Häufigkeit als Bruch?`, answerType: "pair", pairStyle: "fraction", correct: [count, total], solution: `relative Häufigkeit = Treffer : Würfe = ${count}/${total}` };
+  const g = gcdFn(count, total);
+  return { visual: null, prompt: `Bei ${total} Münzwürfen kam ${count}-mal «Zahl». Wie gross ist die relative Häufigkeit von «Zahl» als Bruch?`, answerType: "pair", pairStyle: "fraction", correct: [count, total], solution: `Relative Häufigkeit = Treffer : Würfe = ${count}/${total}${g > 1 ? ` = ${count / g}/${total / g}` : ""}` };
 }
 function generateRelFreqPercentM1() {
   const total = rnd(20, 300), count = Math.round(total * rnd(38, 62) / 100);
-  return { visual: null, prompt: `Bei ${total} Münzwürfen kam ${count}× "Kopf". Wie gross ist die relative Häufigkeit in Prozent? (auf eine ganze Zahl runden)`, answerType: "number", correct: Math.round((count / total) * 100), solution: `${count} : ${total} = ${Math.round(count / total * 1000) / 1000} → ${Math.round((count / total) * 100)} %` };
+  const p = Math.round(count * 100 / total), two = Math.round(count * 10000 / total) / 100;
+  const exact = two * total === count * 100;
+  return { visual: null, prompt: `Bei ${total} Münzwürfen kam ${count}-mal «Kopf». Wie gross ist die relative Häufigkeit in Prozent? (auf eine ganze Zahl runden)`, answerType: "number", correct: p, solution: `${count} : ${total} · 100 ${exact ? "=" : "≈"} ${two}${two === p ? " %" : ` → gerundet ${p} %`}` };
 }
 function generateCompareRelFreqMC() {
-  const names = ["Anna", "Ben", "Chiara", "David", "Elena", "Fabio"];
-  const i = rnd(0, names.length - 1); let j; do { j = rnd(0, names.length - 1); } while (j === i);
-  const nameA = names[i], nameB = names[j];
-  const totalA = rnd(10, 60), countA = rnd(1, totalA);
-  let totalB, countB;
-  if (Math.random() < 0.25) { const f = rnd(2, 3); totalB = totalA * f; countB = countA * f; }
-  else { totalB = rnd(10, 60); countB = rnd(1, totalB); }
-  const relA = countA / totalA, relB = countB / totalB;
-  const correct = Math.abs(relA - relB) < 1e-9 ? "gleich gross" : (relA > relB ? nameA : nameB);
-  const options = [nameA, nameB, "gleich gross"];
-  return { visual: null, prompt: `${nameA} trifft bei ${totalA} Würfen ${countA}× ins Ziel. ${nameB} trifft bei ${totalB} Würfen ${countB}× ins Ziel. Wer hat die höhere relative Trefferhäufigkeit?`, answerType: "mc", options, correct };
+  const [nameA, nameB] = shuffleArr(["Anna", "Ben", "Chiara", "David", "Elena", "Fabio"]);
+  const totals = [10, 20, 25, 40, 50];
+  let totalA, totalB, countA, countB, pA, pB;
+  const same = Math.random() < 0.25, trap = Math.random() < 0.6;
+  do {
+    totalA = pickOne(totals); totalB = pickOne(totals);
+    countA = rnd(2, totalA - 1); countB = rnd(2, totalB - 1);
+    pA = countA * 100 / totalA; pB = countB * 100 / totalB;
+    // Falle: Wer mehr Treffer hat, hat nicht unbedingt die höhere relative Häufigkeit.
+  } while (totalA === totalB || (same ? pA !== pB : pA === pB || (trap && (countA - countB) * (pA - pB) >= 0)));
+  const correct = pA === pB ? "gleich gross" : (pA > pB ? nameA : nameB);
+  const row = (n, c, t, p) => `${n}: ${c}/${t} = ${nm(Math.round(p * 10) / 10)} %`;
+  return { visual: null, prompt: `${nameA} trifft bei ${totalA} Würfen ${countA}-mal ins Ziel. ${nameB} trifft bei ${totalB} Würfen ${countB}-mal ins Ziel. Wer hat die höhere relative Trefferhäufigkeit?`, answerType: "mc", options: [nameA, nameB, "gleich gross"], correct,
+    solution: `${row(nameA, countA, totalA, pA)}\n${row(nameB, countB, totalB, pB)}\n→ ${correct}` };
 }
 
 const MAP_SCALES = [10000, 25000, 50000, 100000, 200000, 500000];
 function generateScale() {
-  const scale = MAP_SCALES[rnd(0, MAP_SCALES.length - 1)];
-  const cm = rnd(2, 20);
-  const realKm = (cm * scale) / 100000;
-  return { visual: null, prompt: `Eine Karte hat den Massstab 1:${fmtThousands(scale)}. Eine Strecke ist auf der Karte ${cm} cm lang. Wie viele km sind das in Wirklichkeit? (auf 2 Nachkommastellen runden)`, answerType: "number", correct: Math.round(realKm * 100) / 100 };
+  const scale = pickOne(MAP_SCALES), s = `1 : ${fmtThousands(scale)}`;
+  const kind = rnd(0, 2);
+  // Kartenlänge so, dass die wahre Strecke höchstens 2 Nachkommastellen in km hat
+  const cm = Math.random() < 0.7 ? rnd(2, 20) : rnd(1, 12) + 0.5;
+  const real = cm * scale, km = Math.round(real / 1000) / 100;
+  if (Math.abs(km * 100000 - real) > 1e-6) return generateScale();
+  const step = `1 cm auf der Karte = ${fmtThousands(scale)} cm = ${scale >= 100000 ? `${scale / 100000} km` : `${scale / 100} m`} in Wirklichkeit`;
+  if (kind === 0) return { visual: null, prompt: `Eine Karte hat den Massstab ${s}. Eine Strecke ist auf der Karte ${cm} cm lang. Wie viele km sind das in Wirklichkeit?`, answerType: "number", correct: km, solution: `${step}\n${cm} cm · ${fmtThousands(scale)} = ${fmtThousands(real)} cm = ${km} km` };
+  if (kind === 1) return { visual: null, prompt: `Eine Strecke ist in Wirklichkeit ${km} km lang. Wie viele cm sind das auf einer Karte im Massstab ${s}?`, answerType: "number", correct: cm, solution: `${km} km = ${fmtThousands(real)} cm\n${fmtThousands(real)} cm : ${fmtThousands(scale)} = ${cm} cm` };
+  return { visual: null, prompt: `Auf einer Karte ist eine Strecke ${cm} cm lang, in Wirklichkeit sind es ${km} km. Bestimme den Massstab: 1 : ?`, answerType: "number", correct: scale, solution: `${km} km = ${fmtThousands(real)} cm\n${fmtThousands(real)} : ${cm} = ${fmtThousands(scale)}\nMassstab ${s}` };
 }
 
 const QUAD_CLUES = [
@@ -5688,7 +5763,7 @@ const EXERCISE_INFO = {
   "5-dice": { d: "Berechne die Wahrscheinlichkeit für ein Ereignis beim Würfeln.", g: "Wahrscheinlichkeit als Verhältnis günstig : möglich berechnen." },
   "5-bag": { d: "Berechne die Wahrscheinlichkeit, eine bestimmte Kugel aus einem Beutel zu ziehen.", g: "Wahrscheinlichkeit als Verhältnis günstig : möglich berechnen." },
   "6a-compare": { d: "Vergleiche zwei negative Zahlen.", g: "Grössenvergleich bei negativen Zahlen sicher durchführen." },
-  "6a-order": { d: "Entscheide, welche von zwei ganzen Zahlen grösser ist.", g: "Ganze Zahlen der Grösse nach ordnen können." },
+  "6a-order": { d: "Entscheide, ob ganze Zahlen richtig nach der Grösse geordnet sind.", g: "Ganze Zahlen der Grösse nach ordnen können." },
   "6b-read": { d: "Lies die Koordinaten eines Punktes ab (auch mit negativen Werten).", g: "Sich im Koordinatensystem mit allen vier Quadranten orientieren." },
   "6b-offset": { d: "Bestimme die Koordinaten eines Punktes Q, der um eine angegebene Verschiebung vom markierten Punkt P entfernt liegt.", g: "Mit Koordinaten rechnen und Verschiebungen im Koordinatensystem verstehen." },
   "6b-quad": { d: "Bestimme, in welchem Quadranten ein Punkt liegt.", g: "Die vier Quadranten des Koordinatensystems kennen." },
@@ -5857,7 +5932,7 @@ const EXERCISE_INFO = {
   "5-relfreq-bruch": { d: "Gib die relative Häufigkeit von Treffern als Bruch an.", g: "Relative Häufigkeiten als Bruch angeben." },
   "5-relfreq-pct": { d: "Berechne die relative Häufigkeit in Prozent.", g: "Relative Häufigkeiten in Prozent berechnen." },
   "5-relfreq-vgl": { d: "Vergleiche die Trefferquoten zweier Personen.", g: "Relative Häufigkeiten berechnen und vergleichen." },
-  "6b-massstab": { d: "Rechne Kartendistanzen mit dem Massstab in wahre Distanzen um.", g: "Mit dem Massstab zwischen Karte und Wirklichkeit umrechnen." },
+  "6b-massstab": { d: "Rechne mit dem Massstab zwischen Karte und Wirklichkeit um oder bestimme den Massstab.", g: "Mit dem Massstab zwischen Karte und Wirklichkeit umrechnen." },
   "7b-clue": { d: "Erkenne die Vierecksform anhand ihrer Eigenschaften.", g: "Vierecksformen an ihren Eigenschaften erkennen." },
   "7b-drachen": { d: "Berechne den Flächeninhalt eines Drachens aus den Diagonalen.", g: "Den Flächeninhalt von Drachen (und Rhomben) berechnen." },
   "7b-umfang": { d: "Berechne den Umfang von Rhombus und Parallelenviereck.", g: "Den Umfang verschiedener Vierecke berechnen." },
@@ -5928,6 +6003,8 @@ function pkt(x, y) { const f = v => String(v).replace(/^-/, "−"); return `(${f
 function nm(n) { const r = Math.round(n * 1000) / 1000; return r < 0 ? "−" + String(-r) : String(r); }
 // "+ 5" bzw. "− 5" zum Anhängen an einen Term
 function sg(n) { return n < 0 ? `− ${nm(-n)}` : `+ ${nm(n)}`; }
+// Negative Zahlen hinter einem Rechenzeichen in Klammern: 4 · (−3), aber 4 · 3
+function kl(n) { return n < 0 ? `(${nm(n)})` : nm(n); }
 // Koeffizient vor x: 1 → "", −1 → "−", sonst die Zahl
 function cx(a) { return a === 1 ? "" : a === -1 ? "−" : nm(a); }
 function round2(n) { return Math.round(n * 100) / 100; }
@@ -6497,9 +6574,9 @@ function reducedFraction(n, d) { const g = gcdFn(n, d); return [n / g, d / g]; }
 // M1 6a: Rechnungen, die in den Minusbereich gehen (Zahlengerade, Temperatur, Kontostand)
 function generateNegativeContext() {
   const t = rnd(0, 4);
-  if (t === 0) { const a = rnd(-12, 3), d = rnd(4, 15); return { visual: null, prompt: `Am Morgen ist es ${a} °C. Bis am Mittag steigt die Temperatur um ${d} °C. Wie warm ist es am Mittag (in °C)?`, answerType: "number", correct: a + d, solution: `${a} + ${d} = ${a + d} °C` }; }
-  if (t === 1) { const a = rnd(-3, 8), d = rnd(5, 15); return { visual: null, prompt: `Am Abend ist es ${a} °C. In der Nacht sinkt die Temperatur um ${d} °C. Wie kalt ist es am Morgen (in °C)?`, answerType: "number", correct: a - d, solution: `${a} − ${d} = ${a - d} °C` }; }
-  if (t === 2) { const a = rnd(-15, -1), b = rnd(1, 15); return { visual: null, prompt: `Wie gross ist der Temperaturunterschied zwischen ${a} °C und ${b} °C (in °C)?`, answerType: "number", correct: b - a, solution: `Von ${a} bis 0: ${-a} °C, von 0 bis ${b}: ${b} °C\n${-a} + ${b} = ${b - a} °C` }; }
+  if (t === 0) { const a = rnd(-12, 3), d = rnd(4, 15); return { visual: null, prompt: `Am Morgen ist es ${a} °C. Bis am Mittag steigt die Temperatur um ${d} Grad. Wie warm ist es am Mittag (in °C)?`, answerType: "number", correct: a + d, solution: `${a} + ${d} = ${a + d} °C` }; }
+  if (t === 1) { const a = rnd(-3, 8), d = rnd(5, 15); return { visual: null, prompt: `Am Abend ist es ${a} °C. In der Nacht sinkt die Temperatur um ${d} Grad. Wie kalt ist es am Morgen (in °C)?`, answerType: "number", correct: a - d, solution: `${a} − ${d} = ${a - d} °C` }; }
+  if (t === 2) { const a = rnd(-15, -1), b = rnd(1, 15); return { visual: null, prompt: `Wie gross ist der Temperaturunterschied zwischen ${a} °C und ${b} °C (in Grad)?`, answerType: "number", correct: b - a, solution: `Von ${a} bis 0: ${-a} Grad, von 0 bis ${b}: ${b} Grad\n${-a} + ${b} = ${b - a} Grad` }; }
   if (t === 3) { const a = rnd(-20, -2), half = rnd(2, 12), b = a + 2 * half; return { visual: null, prompt: `Welche Zahl liegt auf der Zahlengeraden genau in der Mitte zwischen ${a} und ${b}?`, answerType: "number", correct: a + half, solution: `Abstand: ${b} − (${a}) = ${2 * half}, die Hälfte davon: ${half}\n${a} + ${half} = ${a + half}` }; }
   const s = rnd(20, 200), r = s + rnd(10, 150);
   return { visual: null, prompt: `Auf einem Konto sind ${s} Fr. Es wird eine Rechnung über ${r} Fr. bezahlt. Wie gross ist der Kontostand danach (in Fr.)?`, answerType: "number", correct: s - r, solution: `${s} − ${r} = ${s - r} Fr. (das Konto ist im Minus)` };
@@ -6508,13 +6585,13 @@ function generateNegativeContext() {
 function generateNegativePower() {
   const t = rnd(0, 2);
   if (t === 2) {
-    const b = rnd(2, 9), e = rnd(2, 9), pos = e % 2 === 0;
+    const b = rnd(1, 12), e = b === 1 ? pickOne([15, 16, 99, 100]) : rnd(2, 9), pos = e % 2 === 0;
     return { visual: null, prompt: `Ist das Ergebnis von (−${b})^${e} positiv oder negativ?`, answerType: "mc", options: ["positiv", "negativ"], correct: pos ? "positiv" : "negativ", fixedOptions: true, solution: `${e} Faktoren (−${b}): ${pos ? "gerade Anzahl Minuszeichen → positiv" : "ungerade Anzahl Minuszeichen → negativ"}` };
   }
-  const b = rnd(2, 5), e = rnd(2, b === 2 ? 6 : b === 3 ? 4 : 3);
-  if (t === 0) { const v = Math.pow(-b, e); return { visual: null, prompt: `Berechne: (−${b})^${e} =`, answerType: "number", correct: v, solution: `(−${b})^${e} = ${Array(e).fill(`(−${b})`).join(" · ")} = ${v}\n${e % 2 === 0 ? "Gerade" : "Ungerade"} Anzahl Minuszeichen → ${v > 0 ? "positiv" : "negativ"}` }; }
+  const [b, e] = pickOne([[2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [3, 2], [3, 3], [3, 4], [4, 2], [4, 3], [5, 2], [5, 3], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [10, 3], [11, 2], [12, 2], ...(t === 0 ? [[1, 7], [1, 10]] : [])]);
+  if (t === 0) { const v = Math.pow(-b, e); return { visual: null, prompt: `Berechne: (−${b})^${e} =`, answerType: "number", correct: v, solution: `(−${b})^${e} = ${Array(e).fill(`(−${b})`).join(" · ")} = ${nm(v)}\n${e % 2 === 0 ? "Gerade" : "Ungerade"} Anzahl Minuszeichen → ${v > 0 ? "positiv" : "negativ"}` }; }
   const v = -Math.pow(b, e);
-  return { visual: null, prompt: `Berechne: −${b}^${e} =`, answerType: "number", correct: v, solution: `Ohne Klammer gehört die Hochzahl nur zur ${b}:\n−${b}^${e} = −(${Array(e).fill(b).join(" · ")}) = ${v}` };
+  return { visual: null, prompt: `Berechne: −${b}^${e} =`, answerType: "number", correct: v, solution: `Ohne Klammer gehört der Exponent nur zur ${b}:\n−${b}^${e} = −(${Array(e).fill(b).join(" · ")}) = ${nm(v)}` };
 }
 // M1 6c: Temperaturen zwischen Celsius, Fahrenheit und Kelvin umrechnen
 function generateFahrenheit() {
@@ -7232,11 +7309,11 @@ const JAHR1_CHAPTERS = [
     ex("3c-schaetzen", "Flächen und Volumen schätzen", generateEstimate3C, "Vergleiche mit Bekanntem: Ein Zuckerwürfel hat etwa 1 cm³, ein Fussballfeld etwa 70 a.")
   ]),
   chapter("4a", "Geometrische Körper und ihre Netze", [
-    ex("4a-faces", "Flächen zählen", generateSolidFaces, "Zähle alle ebenen Begrenzungsflächen des Körpers."),
-    ex("4a-edges", "Kanten zählen", generateSolidEdges, "Zähle alle Linien, an denen zwei Flächen zusammentreffen."),
-    ex("4a-vertices", "Ecken zählen", generateSolidVertices, "Zähle alle Punkte, an denen mehrere Kanten zusammentreffen."),
-    ex("4a-klassify", "Körper klassifizieren", generateSolidClassifyMC, "Würfel und Quader haben 6 rechteckige/quadratische Flächen, ein Prisma hat zwei kongruente, parallele Grundflächen, eine Pyramide hat genau eine Spitze."),
-    ex("4a-euler", "Polyedersatz von Euler", generateEulerFormula, "Bei jedem Körper mit ebenen Flächen gilt: Ecken − Kanten + Flächen = 2. Setze die bekannten Zahlen ein und löse nach der gesuchten Grösse auf.")
+    ex("4a-faces", "Flächen zählen", generateSolidFaces, "Prisma: Grundfläche, Deckfläche und so viele Seitenflächen, wie die Grundfläche Seiten hat. Pyramide: nur eine Grundfläche und die Seitenflächen."),
+    ex("4a-edges", "Kanten zählen", generateSolidEdges, "Eine Kante ist die Strecke, an der zwei Flächen zusammenstossen. Zähle der Reihe nach: Kanten unten, Kanten oben, Kanten dazwischen."),
+    ex("4a-vertices", "Ecken zählen", generateSolidVertices, "In einer Ecke treffen mehrere Kanten zusammen. Zähle der Reihe nach: Ecken unten, dann Ecken oben (bei der Pyramide nur die Spitze)."),
+    ex("4a-klassify", "Körper klassifizieren", generateSolidClassifyMC, "Würfel: 6 kongruente Quadrate. Quader: 3 Paare kongruenter Rechtecke. Prisma: Grund- und Deckfläche kongruent und parallel, Seitenflächen Rechtecke. Pyramide: eine Grundfläche, dreieckige Seitenflächen bis zur Spitze."),
+    ex("4a-euler", "Polyedersatz von Euler", generateEulerFormula, "Polyedersatz von Euler: Ecken + Flächen = Kanten + 2 (e + f = k + 2). Setze die bekannten Zahlen ein und bestimme die fehlende.")
   ]),
   lockedChapter("4b", "Körper und ihre Ansichten"),
   chapter("5", "Regelmässigkeiten des Zufalls", [
@@ -7247,21 +7324,21 @@ const JAHR1_CHAPTERS = [
     ex("5-relfreq-vgl", "Zwei relative Häufigkeiten vergleichen", generateCompareRelFreqMC, "Berechne für beide Personen die relative Häufigkeit (Treffer : Versuche) und vergleiche die beiden Werte.")
   ]),
   chapter("6a", "Negative Zahlen", [
-    ex("6a-compare", "Negative Zahlen vergleichen", generateNegativeCompare, "Auf dem Zahlenstrahl ist eine Zahl grösser, wenn sie weiter rechts liegt. -3 ist grösser als -8."),
-    ex("6a-order", "Zahlen ordnen", generateNegativeOrder, "Je näher eine negative Zahl bei 0 ist, desto grösser ist sie."),
+    ex("6a-compare", "Negative Zahlen vergleichen", generateNegativeCompare, "Von zwei Zahlen ist diejenige grösser, die auf der Zahlengeraden weiter rechts liegt: −3 > −8."),
+    ex("6a-order", "Zahlen ordnen", generateNegativeOrder, "Denke an die Zahlengerade: links die kleinen, rechts die grossen Zahlen. Je näher eine negative Zahl bei 0 liegt, desto grösser ist sie: −2 > −9."),
     ex("6a-kontext", "Rechnen im Minusbereich", generateNegativeContext, "Stell dir die Zahlengerade (oder ein Thermometer) vor: Plus heisst nach rechts bzw. oben, Minus nach links bzw. unten. Beim Unterschied zählst du die Schritte bis 0 und von 0 aus weiter.")
   ]),
   chapter("6b", "Koordinaten", [
     ex("6b-read", "Punkte ablesen", generateCoordinateRead, "Die erste Zahl (x) ist der Wert auf der waagrechten Achse, die zweite (y) auf der senkrechten Achse."),
     ex("6b-offset", "Punkt verschieben", generateCoordinateOffset, "Lies zuerst die Koordinaten von P ab, dann rechne die Verschiebung auf x und y separat dazu bzw. davon ab."),
-    ex("6b-quad", "Quadranten bestimmen", generateQuadrant, "I: x>0,y>0 · II: x<0,y>0 · III: x<0,y<0 · IV: x>0,y<0."),
-    ex("6b-massstab", "Massstabsberechnungen", generateScale, "Multipliziere die Kartenstrecke mit dem zweiten Teil des Massstabs, um die wirkliche Strecke zu erhalten, und rechne dann in die gewünschte Einheit um.")
+    ex("6b-quad", "Quadranten bestimmen", generateQuadrant, "Der 1. Quadrant liegt oben rechts. Dann geht es im Gegenuhrzeigersinn weiter: 2. oben links, 3. unten links, 4. unten rechts."),
+    ex("6b-massstab", "Massstabsberechnungen", generateScale, "Karte → Wirklichkeit: Kartenlänge mal Massstabszahl. Wirklichkeit → Karte: durch die Massstabszahl. Rechne beides in cm: 1 km = 100'000 cm.")
   ]),
   chapter("6c", "Grundoperationen", [
-    ex("6c-addsub", "Addition/Subtraktion mit Vorzeichen", generateNegOpAddSub, "Zwei gleiche Vorzeichen hintereinander werden zu einem Pluszeichen, unterschiedliche zu einem Minuszeichen."),
+    ex("6c-addsub", "Addition/Subtraktion mit Vorzeichen", generateNegOpAddSub, "Eine negative Zahl subtrahieren heisst ihre Gegenzahl addieren: 17 − (−14) = 17 + 14. Eine negative Zahl addieren heisst ihre Gegenzahl subtrahieren: 42 + (−43) = 42 − 43."),
     ex("6c-mul", "Multiplikation mit Vorzeichen", generateNegOpMul, "Gleiche Vorzeichen ergeben ein positives Ergebnis, unterschiedliche ein negatives."),
     ex("6c-div", "Division mit Vorzeichen", generateNegOpDiv, "Gleiche Vorzeichen ergeben ein positives Ergebnis, unterschiedliche ein negatives."),
-    ex("6c-potenz", "Potenzen mit negativer Basis", generateNegativePower, "(−a)ⁿ: Bei gerader Hochzahl ist das Ergebnis positiv, bei ungerader negativ. Ohne Klammer (−aⁿ) gehört die Hochzahl nur zur Zahl, das Minus bleibt stehen."),
+    ex("6c-potenz", "Potenzen mit negativer Basis", generateNegativePower, "(−a)ⁿ: Bei geradem Exponenten ist das Ergebnis positiv, bei ungeradem negativ. Ohne Klammer (−aⁿ) gehört der Exponent nur zur Zahl, das Minus bleibt stehen: −5² = −25, aber (−5)² = 25."),
     ex("6c-fahrenheit", "Celsius, Fahrenheit, Kelvin", generateFahrenheit, "Setze die Temperatur in den Term ein und rechne Schritt für Schritt: F = C · 9 : 5 + 32, C = (F − 32) · 5 : 9, K = C + 273.")
   ]),
   chapter("7a", "Umfang und Flächeninhalt von Rechtecken", [
@@ -9259,6 +9336,7 @@ function formatCorrectAnswer(task) {
   if (task.answerType === "boolean") return task.correct ? "Wahr" : "Falsch";
   if (task.answerType === "hotspot") return "(siehe Markierung im Bild)";
   if (task.correctText) return task.correctText;
+  if (task.answerType === "number" && Number.isInteger(task.correct) && Math.abs(task.correct) >= 10000) return fmtThousands(task.correct);
   return String(task.correct);
 }
 function stackedFractionHtml(num, den) {

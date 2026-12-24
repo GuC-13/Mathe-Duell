@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.7</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.8</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2971,11 +2971,11 @@ function kopfSplitSolution(a, b, add) {
 function generateFractionExpand() { const bn = rnd(1, 8), bd = rnd(bn + 1, 9); const f = rnd(2, 5); return { visual: null, prompt: `Erweitere ${bn}/${bd} mit ${f}.`, answerType: "pair", pairStyle: "fraction", fractionExact: true, correct: [bn * f, bd * f], solution: `Zähler: ${bn} · ${f} = ${bn * f}\nNenner: ${bd} · ${f} = ${bd * f}\n→ ${bn * f}/${bd * f}` }; }
 function generateFractionReduce() {
   let bn = rnd(1, 6), bd = rnd(2, 7); if (bn === bd) bd++;
-  const g = gcdFn(bn, bd); bn = bn / g; bd = bd / g;
+  const g = gcdFn(bn, bd); bn = bn / g; bd = bd / g; if (bd === 1) { bd = bn + 1; } // nie eine ganze Zahl
   const f = rnd(2, 4);
   return { visual: null, prompt: `Kürze ${bn * f}/${bd * f} vollständig.`, answerType: "pair", pairStyle: "fraction", correct: [bn, bd], solution: `ggT von ${bn * f} und ${bd * f} ist ${f}.\n${bn * f} : ${f} = ${bn}, ${bd * f} : ${f} = ${bd}\n→ ${bn}/${bd}` };
 }
-function generatePercentToDecimal() { const p = rnd(1, 99); return { visual: null, prompt: `Wandle ${p}% in eine Dezimalzahl um.`, answerType: "number", correct: Math.round((p / 100) * 1000) / 1000, solution: `${p} % = ${p}/100 = ${p} : 100 = ${Math.round((p / 100) * 1000) / 1000}\n(Komma 2 Stellen nach links)` }; }
+function generatePercentToDecimal() { const p = rnd(1, 99); return { visual: null, prompt: `Wandle ${p} % in eine Dezimalzahl um.`, answerType: "number", correct: Math.round((p / 100) * 1000) / 1000, solution: `${p} % = ${p}/100 = ${p} : 100 = ${Math.round((p / 100) * 1000) / 1000}\n(Komma 2 Stellen nach links)` }; }
 function generateDecimalToPercent() { const d = rnd(1, 99) / 100; return { visual: null, prompt: `Wandle ${d} in Prozent um (nur Zahl, ohne %).`, answerType: "number", correct: Math.round(d * 100 * 100) / 100, solution: `${d} · 100 = ${Math.round(d * 100 * 100) / 100}\n(Komma 2 Stellen nach rechts) → ${Math.round(d * 100 * 100) / 100} %` }; }
 function generateFractionToDecimal() { const dens = [2, 4, 5, 8, 10, 20, 25, 50, 100]; const den = dens[rnd(0, dens.length - 1)]; const num = rnd(1, den - 1); return { visual: null, prompt: `Wandle den Bruch ${num}/${den} in eine Dezimalzahl um.`, answerType: "number", correct: Math.round((num / den) * 1000) / 1000, solution: (100 % den === 0 ? `Auf Hundertstel erweitern: ${num}/${den} = ${num * 100 / den}/100\n= ${Math.round((num / den) * 1000) / 1000}` : `${num} : ${den} = ${Math.round((num / den) * 1000) / 1000}`) }; }
 function generateDecimalToFraction() { const den = [10, 100][rnd(0, 1)]; const num = rnd(1, den - 1); const g = gcdFn(num, den); const redNum = num / g, redDen = den / g; return { visual: null, prompt: `Wandle ${num / den} in einen vollständig gekürzten Bruch um.`, answerType: "pair", pairStyle: "fraction", correct: [redNum, redDen], solution: `${num / den} = ${num}/${den}` + (g > 1 ? `\nKürzen durch ${g}: ${redNum}/${redDen}` : "") }; }
@@ -3015,7 +3015,8 @@ function generatePointPlacementHotspot() {
     hotspotMode: "point",
     viewBox: "0 0 200 200",
     target: { x: cx + x * scale, y: cy - y * scale },
-    tolerance: 7
+    tolerance: 7,
+    solution: `Vom Nullpunkt aus zuerst waagrecht (x = ${nm(x)}): ${x === 0 ? "nicht verschieben" : `${Math.abs(x)} nach ${x > 0 ? "rechts" : "links"}`}\nDann senkrecht (y = ${nm(y)}): ${y === 0 ? "nicht verschieben" : `${Math.abs(y)} nach ${y > 0 ? "oben" : "unten"}`}`
   };
 }
 const UNIT_SETS = [
@@ -3028,7 +3029,10 @@ const UNIT_SETS = [
   { from: "min", to: "h", factor: 1 / 60, values: [6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54, 60, 90, 120, 150, 180] },
   { from: "h", to: "min", factor: 60 }
 ];
-function generateUnitConversion() { const s = UNIT_SETS[rnd(0, UNIT_SETS.length - 1)]; const val = s.values ? s.values[rnd(0, s.values.length - 1)] : rnd(1, 50); return { visual: null, prompt: `Wandle um: ${val} ${s.from} = ? ${s.to}`, answerType: "number", correct: Math.round(val * s.factor * 1000) / 1000 }; }
+function generateUnitConversion() {
+  const s = pickOne(UNIT_SETS), val = s.values ? pickOne(s.values) : rnd(1, 50), r = Math.round(val * s.factor * 1000) / 1000, up = s.factor > 1, k = up ? s.factor : Math.round(1 / s.factor);
+  return { visual: null, prompt: `Wandle um: ${val} ${s.from} = ? ${s.to}`, answerType: "number", correct: r, solution: `1 ${up ? s.from : s.to} = ${k} ${up ? s.to : s.from}, also ${up ? "mal" : "durch"} ${k}:\n${val} ${up ? "·" : ":"} ${k} = ${r} ${s.to}` };
+}
 const AREA_UNIT_SETS = [
   { from: "mm²", to: "cm²", factor: 0.01 }, { from: "cm²", to: "mm²", factor: 100 },
   { from: "cm²", to: "dm²", factor: 0.01 }, { from: "dm²", to: "cm²", factor: 100 },
@@ -3092,7 +3096,7 @@ function generateGgt() {
   const a = g * m, b = g * n;
   return { visual: null, prompt: `Wie lautet der grösste gemeinsame Teiler (ggT) von ${a} und ${b}?`, answerType: "number", correct: g, solution: `${a} = ${g} · ${m}\n${b} = ${g} · ${n}\n${m} und ${n} haben ausser 1 keinen gemeinsamen Teiler → ggT = ${g}` };
 }
-function generateKgvBW() { const a = rnd(2, 15), b = rnd(2, 15); return { visual: null, prompt: `Wie lautet das kleinste gemeinsame Vielfache (kgV) von ${a} und ${b}?`, answerType: "number", correct: lcmFn(a, b), solution: kgvSolution(a, b) }; }
+function generateKgvBW() { const a = rnd(2, 15); let b; do { b = rnd(2, 15); } while (b === a); return { visual: null, prompt: `Wie lautet das kleinste gemeinsame Vielfache (kgV) von ${a} und ${b}?`, answerType: "number", correct: lcmFn(a, b), solution: kgvSolution(a, b) }; }
 
 const PROPORTIONALITY_SCENARIOS = [
   { text: "Die Anzahl gekaufter Äpfel und der Gesamtpreis (bei gleichbleibendem Preis pro Apfel).", type: "proportional" },
@@ -3102,35 +3106,35 @@ const PROPORTIONALITY_SCENARIOS = [
   { text: "Die Anzahl Arbeiter:innen und die Zeit, die sie für eine gleich grosse Arbeit benötigen (bei gleicher Leistung pro Person).", type: "umgekehrt proportional" },
   { text: "Die Geschwindigkeit eines Autos und die Fahrzeit für eine feste Strecke.", type: "umgekehrt proportional" },
   { text: "Die Anzahl Gäste an einer Party und die Anzahl Pizzastücke pro Person (bei gleich vielen Pizzen insgesamt).", type: "umgekehrt proportional" },
-  { text: "Die Anzahl Tage und die tägliche Sparrate, um einen festen Gesamtbetrag zusammenzubekommen.", type: "umgekehrt proportional" },
+  { text: "Die Anzahl Tage und der Betrag, den man pro Tag sparen muss, um einen festen Gesamtbetrag zu erreichen.", type: "umgekehrt proportional" },
   { text: "Das Alter einer Person und ihre Körpergrösse.", type: "nicht proportional" },
   { text: "Die Seitenlänge eines Quadrats und sein Flächeninhalt.", type: "nicht proportional" },
   { text: "Die Anzahl Jahre und der Kontostand bei einem Sparkonto mit Zinseszins.", type: "nicht proportional" },
-  { text: "Die Grösse eines Kindes und sein Alter in den ersten 18 Lebensjahren.", type: "nicht proportional" },
+  { text: "Die Anzahl gefahrener Kilometer und der Taxipreis (Grundgebühr und fester Preis pro Kilometer).", type: "nicht proportional" },
   { text: "Die Anzahl Kinobesuche und die Gesamtkosten (bei gleichbleibendem Ticketpreis).", type: "proportional" },
   { text: "Die Masse eines Gegenstands aus einem bestimmten Material und sein Volumen (bei gleichbleibender Dichte).", type: "proportional" },
   { text: "Die Anzahl Kopien und die Kosten (bei gleichbleibendem Preis pro Kopie).", type: "proportional" },
   { text: "Die Anzahl gekaufter Kilogramm Äpfel und die Anzahl Franken auf der Rechnung (bei gleichbleibendem Kilopreis).", type: "proportional" },
-  { text: "Die Anzahl Kassen, die in einem Supermarkt geöffnet sind, und die Wartezeit pro Kunde (bei gleich vielen Kunden insgesamt).", type: "umgekehrt proportional" },
+  { text: "Die Anzahl gleicher Pumpen und die Zeit, die sie zusammen zum Leeren eines Beckens brauchen.", type: "umgekehrt proportional" },
   { text: "Die Anzahl Malerinnen und die Zeit, die sie zusammen für das Streichen einer Wand benötigen (bei gleicher Leistung pro Person).", type: "umgekehrt proportional" },
   { text: "Die Anzahl Freund:innen, die sich einen Kuchen fester Grösse teilen, und die Grösse des Stücks pro Person.", type: "umgekehrt proportional" },
   { text: "Der Druck eines Gases und sein Volumen bei gleichbleibender Temperatur (Gesetz von Boyle-Mariotte).", type: "umgekehrt proportional" },
   { text: "Die Seitenlänge eines Würfels und sein Volumen.", type: "nicht proportional" },
-  { text: "Die Anzahl Jahre und der zurückgelegte Bremsweg eines Autos bei gleichbleibender Geschwindigkeit.", type: "nicht proportional" },
+  { text: "Die Geschwindigkeit eines Autos und die Länge seines Bremswegs.", type: "nicht proportional" },
   { text: "Die Fallzeit eines Gegenstands und die zurückgelegte Fallstrecke (freier Fall).", type: "nicht proportional" },
   { text: "Das Alter eines Baumes und sein Stammumfang.", type: "nicht proportional" }
 ];
 function generateProportionalityType() {
-  const s = PROPORTIONALITY_SCENARIOS[rnd(0, PROPORTIONALITY_SCENARIOS.length - 1)];
-  const options = ["proportional", "umgekehrt proportional", "nicht proportional"].slice().sort(() => Math.random() - 0.5);
-  return { visual: null, prompt: `${s.text} Wie hängen die beiden Grössen zusammen?`, answerType: "mc", options, correct: s.type };
+  const s = pickOne(PROPORTIONALITY_SCENARIOS);
+  const why = { "proportional": "Verdoppelt man die erste Grösse, verdoppelt sich auch die zweite.", "umgekehrt proportional": "Verdoppelt man die erste Grösse, halbiert sich die zweite.", "nicht proportional": "Verdoppelt man die erste Grösse, wird die zweite weder genau doppelt noch genau halb so gross." }[s.type];
+  return { visual: null, prompt: `${s.text} Wie hängen die beiden Grössen zusammen?`, answerType: "mc", options: mcShuffle(["proportional", "umgekehrt proportional", "nicht proportional"]), correct: s.type, solution: `${why}\n→ ${s.type}` };
 }
 function generateAdd() { const a = rnd(10, 999), b = rnd(10, 999); return { visual: null, prompt: `${a} + ${b} =`, answerType: "number", correct: a + b, solution: kopfSplitSolution(a, b, true) }; }
 function generateSub() { const a = rnd(10, 999); const b = rnd(10, a); return { visual: null, prompt: `${a} − ${b} =`, answerType: "number", correct: a - b, solution: kopfSplitSolution(a, b, false) }; }
 function generateMul() { const a = rnd(2, 20), b = rnd(2, 20); return { visual: null, prompt: `${a} · ${b} =`, answerType: "number", correct: a * b, solution: a > 10 || b > 10 ? `Zerlegen: ${Math.max(a, b)} · ${Math.min(a, b)} = 10 · ${Math.min(a, b)} + ${Math.max(a, b) - 10} · ${Math.min(a, b)} = ${10 * Math.min(a, b)} + ${(Math.max(a, b) - 10) * Math.min(a, b)} = ${a * b}` : `${a} · ${b} = ${a * b}` }; }
 function generateDiv() { const b = rnd(2, 12), r = rnd(2, 12); const a = b * r; return { visual: null, prompt: `${a} : ${b} =`, answerType: "number", correct: r, solution: `Umkehraufgabe: ? · ${b} = ${a}\n${r} · ${b} = ${a}, also ${a} : ${b} = ${r}` }; }
 function generateRounding() {
-  const targets = [10, 100, 1000]; const t = targets[rnd(0, targets.length - 1)]; const n = rnd(t, t * 10);
+  const targets = [10, 100, 1000]; const t = targets[rnd(0, targets.length - 1)]; let n; do { n = rnd(t, t * 10); } while (n % t === 0);
   const label = t === 10 ? "Zehner" : t === 100 ? "Hunderter" : "Tausender";
   const dig = Math.floor(n / (t / 10)) % 10;
   return { visual: null, prompt: `Runde ${n} auf ${label}.`, answerType: "number", correct: Math.round(n / t) * t, solution: `Entscheidend ist die Ziffer rechts von der ${label}stelle: ${dig}\n${dig >= 5 ? "5 oder mehr → aufrunden" : "weniger als 5 → abrunden"}: ${Math.round(n / t) * t}` };
@@ -3168,7 +3172,8 @@ function generateRightAngleHotspot() {
     hotspotMode: "point",
     viewBox: "0 0 200 200",
     target,
-    tolerance: 18
+    tolerance: 45, // auch Tippen in den Winkel hinein zählt
+    solution: "Ein rechter Winkel misst 90°, wie die Ecke eines Blattes oder des Geodreiecks. Dreh den Kopf oder das Blatt in Gedanken mit."
   };
 }
 
@@ -3186,8 +3191,8 @@ function generateMedian() {
 }
 function generateRange() { const n = 5; const vals = Array.from({ length: n }, () => rnd(1, 40)); return { visual: null, prompt: `Bestimme die Spannweite (Maximum − Minimum) dieser Zahlen: ${vals.join(", ")}`, answerType: "number", correct: Math.max(...vals) - Math.min(...vals), solution: `Maximum ${Math.max(...vals)}, Minimum ${Math.min(...vals)}\n${Math.max(...vals)} − ${Math.min(...vals)} = ${Math.max(...vals) - Math.min(...vals)}` }; }
 
-function generatePercentValue() { const grund = rnd(20, 400), satz = rnd(5, 90); return { visual: null, prompt: `Wie viel sind ${satz}% von ${grund}?`, answerType: "number", correct: Math.round(grund * satz / 100 * 100) / 100, solution: `1 % von ${grund} = ${grund} : 100 = ${grund / 100}\n${satz} % = ${grund / 100} · ${satz} = ${Math.round(grund * satz / 100 * 100) / 100}` }; }
-function generatePercentBase() { const satz = rnd(5, 80); const grund = rnd(20, 300); const wert = Math.round(grund * satz / 100); return { visual: null, prompt: `${wert} ist ${satz}% von welcher Zahl?`, answerType: "number", correct: Math.round((wert / (satz / 100)) * 100) / 100, solution: `${satz} % ≙ ${wert}\n1 % ≙ ${wert} : ${satz} = ${Math.round(wert / satz * 10000) / 10000}\n100 % ≙ ${Math.round((wert / (satz / 100)) * 100) / 100}` }; }
+function generatePercentValue() { const grund = rnd(20, 400), satz = rnd(5, 90); return { visual: null, prompt: `Wie viel sind ${satz} % von ${grund}?`, answerType: "number", correct: Math.round(grund * satz / 100 * 100) / 100, solution: `1 % von ${grund} = ${grund} : 100 = ${grund / 100}\n${satz} % = ${grund / 100} · ${satz} = ${Math.round(grund * satz / 100 * 100) / 100}` }; }
+function generatePercentBase() { const satz = rnd(5, 80); const grund = rnd(20, 300); const wert = Math.round(grund * satz / 100); return { visual: null, prompt: `${wert} ist ${satz} % von welcher Zahl?`, answerType: "number", correct: Math.round((wert / (satz / 100)) * 100) / 100, solution: `${satz} % ≙ ${wert}\n1 % ≙ ${wert} : ${satz} = ${Math.round(wert / satz * 10000) / 10000}\n100 % ≙ ${Math.round((wert / (satz / 100)) * 100) / 100}` }; }
 function generatePercentRate() { const grund = rnd(20, 300); const satzZiel = rnd(5, 90); const wert = Math.round(grund * satzZiel / 100); return { visual: null, prompt: `Wie viel Prozent ist ${wert} von ${grund}? (nur Zahl, ohne %)`, answerType: "number", correct: Math.round((wert / grund) * 100 * 100) / 100, solution: `${wert} : ${grund} = ${Math.round(wert / grund * 10000) / 10000}\n· 100 = ${Math.round((wert / grund) * 100 * 100) / 100} %` }; }
 
 function generateRectArea() { const l = rnd(3, 20), b = rnd(3, 20); return { visual: null, prompt: `Berechne die Fläche eines Rechtecks mit Länge ${l} cm und Breite ${b} cm (in cm²).`, answerType: "number", correct: l * b, solution: `A = Länge · Breite = ${l} · ${b} = ${l * b} cm²` }; }
@@ -3746,7 +3751,7 @@ function generateDirectProportion() {
   const menge1 = rnd(2, 8); let menge2; do { menge2 = rnd(2, 15); } while (menge2 === menge1);
   const stueck = rnd(4, 60) * 0.05; // Stückpreis in 5 Rappen
   const preis1 = Math.round(menge1 * stueck * 100) / 100, preis2 = Math.round(menge2 * stueck * 100) / 100;
-  return { visual: null, prompt: `${menge1} Stück kosten ${preis1.toFixed(2)} Fr. Wie viel kosten ${menge2} Stück (in Fr.)?`, answerType: "number", correct: preis2, solution: `1 Stück: ${preis1.toFixed(2)} : ${menge1} = ${stueck.toFixed(2)} Fr.\n${menge2} Stück: ${stueck.toFixed(2)} · ${menge2} = ${preis2.toFixed(2)} Fr.` };
+  return { visual: null, prompt: `${menge1} Stück kosten CHF ${preis1.toFixed(2)}. Wie viel kosten ${menge2} Stück (in CHF)?`, answerType: "number", correct: preis2, solution: `1 Stück: ${preis1.toFixed(2)} : ${menge1} = CHF ${stueck.toFixed(2)}\n${menge2} Stück: ${stueck.toFixed(2)} · ${menge2} = CHF ${preis2.toFixed(2)}` };
 }
 function generateInverseProportion() {
   let a1, a2; do { a1 = rnd(2, 10); a2 = rnd(2, 10); } while (a1 === a2);
@@ -4722,7 +4727,7 @@ function generateFractionOfQuantity() {
   let n; do { n = rnd(1, d - 1); } while (gcdFn(n, d) !== 1);
   const mult = rnd(2, 12);
   const total = d * mult;
-  const units = ["kg", "cm", "Fr.", "Liter", "m"];
+  const units = ["kg", "cm", "Franken", "Liter", "m"];
   const unit = units[rnd(0, units.length - 1)];
   return { visual: null, prompt: `${n}/${d} von ${total} ${unit} = ? ${unit}`, answerType: "number", correct: (total / d) * n, solution: `1/${d} von ${total} = ${total} : ${d} = ${total / d}\n${n}/${d} = ${total / d} · ${n} = ${(total / d) * n} ${unit}` };
 }
@@ -4732,7 +4737,7 @@ function generateFractionToPercentM1() {
 }
 function generatePercentToFractionM1() {
   const v = FRACTION_DECIMAL_PERCENT_VALUES[rnd(0, FRACTION_DECIMAL_PERCENT_VALUES.length - 1)];
-  return { visual: null, prompt: `Wandle ${v.pct}% in einen vollständig gekürzten Bruch um.`, answerType: "pair", pairStyle: "fraction", correct: [v.num, v.den] };
+  return { visual: null, prompt: `Wandle ${v.pct} % in einen vollständig gekürzten Bruch um.`, answerType: "pair", pairStyle: "fraction", correct: [v.num, v.den] };
 }
 function formatClock(h, m) { return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; }
 function generateTimeSpan() {
@@ -4993,7 +4998,7 @@ function generateTimeCalcK3() {
 }
 // Prozentanteil einer Grösse: 30 % von 250 cm (über 1 % oder 10 %)
 function generatePercentOfQuantityK3() {
-  const unit = pickOne(["cm", "m", "mm", "g", "kg", "l", "dl", "cl", "Fr."]);
+  const unit = pickOne(["cm", "m", "mm", "g", "kg", "l", "dl", "cl", "Franken"]);
   let p, base, val;
   do {
     p = Math.random() < 0.6 ? pickOne([10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 5, 15, 35, 85]) : rnd(1, 99);
@@ -5189,7 +5194,7 @@ function generateFractionSub() {
 function generateFractionVonM2() {
   const d = pickOne([2, 3, 4, 5, 6, 8, 10]);
   let n; do { n = rnd(1, d - 1); } while (gcdFn(n, d) !== 1);
-  const unit = pickOne(["kg", "m", "Liter", "Fr."]), base = rnd(2, 40);
+  const unit = pickOne(["kg", "m", "Liter", "Franken"]), base = rnd(2, 40);
   const v = base * n / d, r = Math.round(v * 100) / 100, exact = Math.abs(v - r) < 1e-9;
   return { visual: null, prompt: `${n}/${d} von ${base} ${unit} = ? ${unit}${exact ? "" : " (auf 2 Nachkommastellen runden)"}`, answerType: "number", correct: r, solution: `Mal Zähler, durch Nenner:\n${base} · ${n} : ${d} = ${base * n} : ${d} ${exact ? "=" : "≈"} ${r} ${unit}` };
 }
@@ -5641,14 +5646,14 @@ const FACHBEGRIFFE = [
   { term: "Dividend", expl: "Die Zahl, die geteilt wird", tier: 1 },
   { term: "Divisor", expl: "Die Zahl, durch die geteilt wird", tier: 1 },
   { term: "Quotient", expl: "Ergebnis einer Division", tier: 1 },
-  { term: "Rest", expl: "Was bei einer Division mit Rest übrig bleibt", tier: 1 },
-  { term: "Primzahl", expl: "Zahl, die nur durch 1 und sich selbst teilbar ist", tier: 1 },
+  { term: "Rest", expl: "Was übrig bleibt, wenn eine Division nicht aufgeht", tier: 1 },
+  { term: "Primzahl", expl: "Zahl mit genau zwei Teilern: 1 und sich selbst", tier: 1 },
   { term: "Teiler", expl: "Zahl, durch die eine andere ohne Rest teilbar ist", tier: 1 },
-  { term: "Vielfaches", expl: "Ergebnis der Multiplikation einer Zahl mit einer ganzen Zahl", tier: 1 },
+  { term: "Vielfaches", expl: "Ergebnis, wenn man eine Zahl mit einer natürlichen Zahl multipliziert", tier: 1 },
   { term: "ggT", expl: "Grösster gemeinsamer Teiler zweier Zahlen", tier: 1 },
   { term: "kgV", expl: "Kleinstes gemeinsames Vielfaches zweier Zahlen", tier: 1 },
   { term: "Runden", expl: "Eine Zahl auf eine bestimmte Stelle genau annähern", tier: 1 },
-  { term: "Punkt-vor-Strich", expl: "Regel: Malnehmen/Teilen vor Plus/Minus rechnen", tier: 1 },
+  { term: "Punkt-vor-Strich", expl: "Regel: Multiplikation und Division vor Addition und Subtraktion", tier: 1 },
   { term: "Primfaktorzerlegung", expl: "Eine Zahl als Produkt von Primzahlen schreiben", tier: 1 },
   { term: "Zähler", expl: "Obere Zahl eines Bruchs", tier: 1 },
   { term: "Nenner", expl: "Untere Zahl eines Bruchs", tier: 1 },
@@ -5658,9 +5663,9 @@ const FACHBEGRIFFE = [
   { term: "Kürzen", expl: "Zähler und Nenner durch dieselbe Zahl teilen", tier: 1 },
   { term: "Erweitern", expl: "Zähler und Nenner mit derselben Zahl multiplizieren", tier: 1 },
   { term: "Kehrzahl", expl: "Bruch mit vertauschtem Zähler und Nenner", tier: 1 },
-  { term: "Grundwert", expl: "Die Ausgangsgrösse, von der ein Prozentsatz berechnet wird", tier: 1 },
-  { term: "Prozentsatz", expl: "Angabe in Prozent (%)", tier: 1 },
-  { term: "Prozentwert", expl: "Ergebnis der Prozentrechnung vom Grundwert", tier: 1 },
+  { term: "Grundwert", expl: "Das Ganze (100 %), von dem ein Prozentsatz berechnet wird", tier: 1 },
+  { term: "Prozentsatz", expl: "Anteil am Ganzen, in Prozent angegeben", tier: 1 },
+  { term: "Prozentwert", expl: "Grösse des Teils, der zum Prozentsatz gehört", tier: 1 },
   { term: "Symmetrieachse", expl: "Linie, an der eine Figur gespiegelt werden kann", tier: 1 },
   { term: "Achsensymmetrie", expl: "Eigenschaft einer Figur, an einer Achse spiegelbar zu sein", tier: 1 },
   { term: "Drehsymmetrie", expl: "Eigenschaft einer Figur, sich bei Drehung wieder zu decken", tier: 1 },
@@ -5672,8 +5677,8 @@ const FACHBEGRIFFE = [
   { term: "Diagonale", expl: "Verbindungslinie zwischen zwei nicht benachbarten Ecken", tier: 1 },
   { term: "Rechteck", expl: "Viereck mit vier rechten Winkeln", tier: 1 },
   { term: "Quadrat", expl: "Rechteck mit vier gleich langen Seiten", tier: 1 },
-  { term: "Umfang", expl: "Länge der Aussenlinie einer Figur", tier: 1 },
-  { term: "Fläche", expl: "Grösse der von einer Figur bedeckten Fläche", tier: 1 },
+  { term: "Umfang", expl: "Länge des ganzen Randes einer Figur", tier: 1 },
+  { term: "Flächeninhalt", expl: "Anzahl Einheitsquadrate (z.B. 1 cm²), die in eine Figur passen", tier: 1 },
   { term: "Volumen", expl: "Rauminhalt eines Körpers", tier: 1 },
   { term: "Netz (eines Körpers)", expl: "Auseinandergefaltete Oberfläche eines Körpers", tier: 1 },
   { term: "Kante", expl: "Linie, an der zwei Flächen eines Körpers zusammentreffen", tier: 1 },
@@ -5688,21 +5693,21 @@ const FACHBEGRIFFE = [
   { term: "Gleichschenkliges Dreieck", expl: "Dreieck mit zwei gleich langen Seiten", tier: 1 },
   { term: "Rechtwinkliges Dreieck", expl: "Dreieck mit einem rechten Winkel", tier: 1 },
   { term: "Radius", expl: "Abstand vom Mittelpunkt zum Kreisrand", tier: 1 },
-  { term: "Durchmesser", expl: "Doppelter Radius, Linie durch den Mittelpunkt", tier: 1 },
+  { term: "Durchmesser", expl: "Strecke durch den Mittelpunkt von Kreisrand zu Kreisrand", tier: 1 },
   { term: "Ganze Zahl", expl: "Positive und negative Zahlen sowie Null, ohne Nachkommastellen", tier: 1 },
 
   { term: "Term", expl: "Rechenausdruck mit Zahlen und/oder Variablen", tier: 2 },
   { term: "Variable", expl: "Platzhalter (Buchstabe) für eine Zahl", tier: 2 },
   { term: "Gleichung", expl: "Zwei Terme, die durch ein Gleichheitszeichen verbunden sind", tier: 2 },
   { term: "Lösung (einer Gleichung)", expl: "Wert, der die Gleichung erfüllt", tier: 2 },
-  { term: "Potenz", expl: "Zahl, die mit sich selbst multipliziert wird (Basis hoch Exponent)", tier: 2 },
+  { term: "Potenz", expl: "Kurzform für ein Produkt aus gleichen Faktoren, z.B. 2 · 2 · 2", tier: 2 },
   { term: "Basis", expl: "Die Zahl, die potenziert wird", tier: 2 },
-  { term: "Exponent", expl: "Zeigt an, wie oft die Basis mit sich selbst multipliziert wird", tier: 2 },
+  { term: "Exponent", expl: "Gibt an, wie oft die Basis als Faktor vorkommt", tier: 2 },
   { term: "Quadratzahl", expl: "Ergebnis einer Zahl hoch 2", tier: 2 },
-  { term: "Quadratwurzel", expl: "Umkehrung des Quadrierens", tier: 2 },
+  { term: "Quadratwurzel", expl: "Positive Zahl, die mit sich selbst multipliziert die gegebene Zahl ergibt", tier: 2 },
   { term: "Parallelenviereck", expl: "Viereck mit zwei Paaren paralleler Seiten", tier: 2 },
   { term: "Rhombus", expl: "Parallelenviereck mit vier gleich langen Seiten", tier: 2 },
-  { term: "Trapez", expl: "Viereck mit genau einem Paar paralleler Seiten", tier: 2 },
+  { term: "Trapez", expl: "Viereck, bei dem zwei gegenüberliegende Seiten parallel sind", tier: 2 },
   { term: "Prisma", expl: "Körper mit zwei deckungsgleichen, parallelen Grundflächen", tier: 2 },
   { term: "Pyramide", expl: "Körper mit einer Grundfläche und einer Spitze", tier: 2 },
   { term: "Zylinder", expl: "Körper mit zwei kreisförmigen Grundflächen", tier: 2 },
@@ -5726,7 +5731,7 @@ const FACHBEGRIFFE = [
   { term: "Gleichungssystem", expl: "Mehrere Gleichungen mit denselben Unbekannten", tier: 3 },
   { term: "Lineare Funktion", expl: "Funktion, deren Graph eine Gerade ist", tier: 3 },
   { term: "Steigung", expl: "Gibt an, wie steil eine Gerade verläuft", tier: 3 },
-  { term: "y-Achsenabschnitt", expl: "Punkt, an dem eine Gerade die y-Achse schneidet", tier: 3 },
+  { term: "y-Achsenabschnitt", expl: "y-Wert, bei dem eine Gerade die y-Achse schneidet", tier: 3 },
   { term: "Wertetabelle", expl: "Tabelle mit Eingabewerten und zugehörigen Funktionswerten", tier: 3 },
   { term: "Kegel", expl: "Körper mit einer kreisförmigen Grundfläche und einer Spitze", tier: 3 },
   { term: "Kugel", expl: "Körper, dessen Oberfläche überall gleich weit vom Mittelpunkt entfernt ist", tier: 3 },
@@ -5741,23 +5746,20 @@ const FACHBEGRIFFE = [
   { term: "Kombinatorik", expl: "Lehre vom Zählen von Möglichkeiten", tier: 3 },
   { term: "Permutation", expl: "Anordnung von Elementen in einer bestimmten Reihenfolge", tier: 3 }
 ];
+const FACH_AUCH = [
+  ["Rechteck", "Quadrat", "Rhombus", "Parallelenviereck", "Trapez"], ["Würfel", "Quader", "Prisma", "Zylinder", "Platonischer Körper"], ["Pyramide", "Kegel"],
+  ["Gleichseitiges Dreieck", "Gleichschenkliges Dreieck", "Rechtwinkliges Dreieck"], ["Hypotenuse", "Kathete"], ["Umfang", "Kreisumfang"], ["Radius", "Durchmesser", "Diagonale"],
+  ["Symmetrieachse", "Achsensymmetrie"], ["Drehsymmetrie", "Punktspiegelung"], ["Zins", "Jahreszins", "Prozentwert"], ["Zinssatz", "Prozentsatz"], ["Kapital", "Grundwert"],
+  ["Lösung (einer Gleichung)", "Lösungsmenge"], ["Potenz", "Produkt", "Quadratzahl", "Vielfaches"], ["Teiler", "Divisor", "ggT", "Faktor"], ["Vielfaches", "kgV"], ["Wahrscheinlichkeit", "Relative Häufigkeit"],
+  ["Winkel", "Spitzer Winkel", "Rechter Winkel", "Stumpfer Winkel"], ["Senkrecht", "Rechter Winkel"], ["Ähnlichkeit", "Massstab", "Streckfaktor"], ["Gleichung", "Quadratische Gleichung"], ["Quotient", "Echter Bruch", "Unechter Bruch"]
+];
 function generateFachbegriff(maxTier) {
-  const pool = FACHBEGRIFFE.filter(f => f.tier <= maxTier);
-  const item = pool[rnd(0, pool.length - 1)];
-  const askForExpl = Math.random() < 0.5;
-  const correctText = askForExpl ? item.expl : item.term;
-  const shuffled = pool.filter(f => f !== item).sort(() => Math.random() - 0.5);
-  const distractors = [];
-  for (const d of shuffled) {
-    const text = askForExpl ? d.expl : d.term;
-    if (text !== correctText && !distractors.includes(text)) distractors.push(text);
-    if (distractors.length === 3) break;
-  }
-  const options = [correctText, ...distractors].sort(() => Math.random() - 0.5);
-  const prompt = askForExpl
-    ? `Was bedeutet der Fachbegriff: „${item.term}“?`
-    : `Welcher Fachbegriff passt zu dieser Erklärung: „${item.expl}“?`;
-  return { visual: null, prompt, answerType: "mc", options, correct: correctText };
+  const pool = FACHBEGRIFFE.filter(f => f.tier <= maxTier), item = pickOne(pool), askForExpl = Math.random() < 0.5, key = askForExpl ? "expl" : "term";
+  // Begriffe, die auch passen könnten (z.B. Quadrat bei «Viereck mit vier rechten Winkeln»), nie als falsche Antwort zeigen
+  const auch = FACH_AUCH.filter(g => g.includes(item.term)).flat();
+  const options = mcShuffle([item, ...mcShuffle(pool.filter(f => f !== item && !auch.includes(f.term))).slice(0, 3)].map(f => f[key]));
+  const prompt = askForExpl ? `Was bedeutet der Fachbegriff «${item.term}»?` : `Welcher Fachbegriff passt zu dieser Erklärung?\n«${item.expl}»`;
+  return { visual: null, prompt, answerType: "mc", options, correct: item[key], solution: `${item.term}: ${item.expl}` };
 }
 
 /* =========================================================================
@@ -6163,7 +6165,7 @@ function generateEstimateMC() {
     exact = round2(a * b); over = `${roundSig1(a)} · ${roundSig1(b)} = ${roundSig1(a) * roundSig1(b)}`;
     prompt = `Überschlage: Welches Ergebnis passt zu ${a} · ${b}?`;
   }
-  const fmt = v => String(Math.round(v * 100) / 100);
+  const fmt = v => String(Math.round(v * 100) / 100).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
   const correct = fmt(exact);
   const options = mcShuffle([correct, fmt(exact * 10), fmt(exact / 10), fmt(exact * 100)]);
   return { visual: null, prompt: prompt + " (ohne genau zu rechnen)", answerType: "mc", options, correct, solution: `Runde auf eine Stelle und rechne im Kopf:\n${over}\nDas passt nur zu ${correct}.` };
@@ -6178,23 +6180,23 @@ function generateWordProblem() {
     const n = rnd(2, 5), p = rnd(12, 48) / 10, s = rnd(10, 35) / 10;
     const price = round2(Math.round(p * 20) / 20), stift = round2(Math.round(s * 20) / 20);
     const total = round2(n * price + stift), pay = total <= 16 ? 20 : 50, back = round2(pay - total);
-    return { visual: null, prompt: `${name} kauft ${n} Hefte zu je ${price.toFixed(2)} Fr. und einen Stift zu ${stift.toFixed(2)} Fr. ${name} bezahlt mit einer ${pay}-Franken-Note. Wie viel Rückgeld gibt es (in Fr.)?`, answerType: "number", correct: back, solution: `Hefte: ${n} · ${price.toFixed(2)} = ${round2(n * price).toFixed(2)} Fr.\nTotal: ${round2(n * price).toFixed(2)} + ${stift.toFixed(2)} = ${total.toFixed(2)} Fr.\nRückgeld: ${pay} − ${total.toFixed(2)} = ${back.toFixed(2)} Fr.` };
+    return { visual: null, prompt: `${name} kauft ${n} Hefte zu je CHF ${price.toFixed(2)} und einen Stift zu CHF ${stift.toFixed(2)}. ${name} bezahlt mit einer ${pay}-Franken-Note. Wie viel Rückgeld gibt es (in CHF)?`, answerType: "number", correct: back, solution: `Hefte: ${n} · ${price.toFixed(2)} = CHF ${round2(n * price).toFixed(2)}\nTotal: ${round2(n * price).toFixed(2)} + ${stift.toFixed(2)} = CHF ${total.toFixed(2)}\nRückgeld: ${pay} − ${total.toFixed(2)} = CHF ${back.toFixed(2)}` };
   }
   if (t === 1) {
     const h = rnd(6, 16), m = rnd(0, 59), dur = rnd(25, 170);
     const end = h * 60 + m + dur, eh = Math.floor(end / 60), em = end % 60;
     const f = (H, M) => `${H}:${String(M).padStart(2, "0")}`;
-    return { visual: null, prompt: `Ein Zug fährt um ${f(h, m)} Uhr ab und kommt um ${f(eh, em)} Uhr an. Wie viele Minuten dauert die Fahrt?`, answerType: "number", correct: dur, solution: `Von ${f(h, m)} bis ${f(h + 1, 0)}: ${60 - m} min\nVon ${f(h + 1, 0)} bis ${f(eh, em)}: ${dur - (60 - m)} min\nTotal: ${dur} min` };
+    return { visual: null, prompt: `Ein Zug fährt um ${f(h, m)} Uhr ab und kommt um ${f(eh, em)} Uhr an. Wie viele Minuten dauert die Fahrt?`, answerType: "number", correct: dur, solution: m + dur < 60 ? `Beide Zeiten liegen in derselben Stunde:\n${em} − ${m} = ${dur} min` : `Von ${f(h, m)} bis ${f(h + 1, 0)}: ${60 - m} min\nVon ${f(h + 1, 0)} bis ${f(eh, em)}: ${dur - (60 - m)} min\nTotal: ${dur} min` };
   }
   if (t === 2) {
-    const base = [2, 4, 5][rnd(0, 2)], g = base * rnd(25, 80) / base, per = rnd(30, 90) * 5 / 5;
-    const amount = per * base, target = [3, 6, 8, 10, 12].filter(x => x !== base)[rnd(0, 3)];
+    const base = [2, 4, 5][rnd(0, 2)], per = rnd(30, 90);
+    const amount = per * base, target = pickOne([3, 6, 8, 10, 12]);
     const res = round2(amount / base * target);
     return { visual: null, prompt: `Ein Rezept für ${base} Personen braucht ${amount} g Mehl. Wie viel Mehl (in g) braucht man für ${target} Personen?`, answerType: "number", correct: res, solution: `Für 1 Person: ${amount} : ${base} = ${round2(amount / base)} g\nFür ${target} Personen: ${round2(amount / base)} · ${target} = ${res} g` };
   }
   if (t === 3) {
     const n = rnd(14, 26), per = rnd(18, 65) * 5, total = n * per;
-    return { visual: null, prompt: `Ein Klassenlager für ${n} Schülerinnen und Schüler kostet total ${total} Fr. Die Kosten werden gleichmässig aufgeteilt. Wie viel bezahlt eine Person (in Fr.)?`, answerType: "number", correct: per, solution: `${total} : ${n} = ${per} Fr.` };
+    return { visual: null, prompt: `Ein Klassenlager für ${n} Schülerinnen und Schüler kostet total CHF ${total}. Die Kosten werden gleichmässig aufgeteilt. Wie viel bezahlt eine Person (in CHF)?`, answerType: "number", correct: per, solution: `${total} : ${n} = CHF ${per}` };
   }
   if (t === 4) {
     const l = rnd(6, 25), b = rnd(4, 18), tor = rnd(1, 3);
@@ -6203,7 +6205,7 @@ function generateWordProblem() {
   }
   const start = rnd(10, 60), rate = [2.5, 4, 5, 7.5, 8, 10][rnd(0, 5)], goal = start + rate * rnd(4, 14) - rnd(0, 2);
   const weeks = Math.ceil((goal - start) / rate);
-  return { visual: null, prompt: `${name} hat ${start} Fr. und spart jede Woche ${rate} Fr. dazu. Nach wie vielen Wochen hat ${name} zum ersten Mal mindestens ${goal} Fr.?`, answerType: "number", correct: weeks, solution: `Es fehlen ${goal} − ${start} = ${round2(goal - start)} Fr.\n${round2(goal - start)} : ${rate} = ${round2((goal - start) / rate)} Wochen\nAufrunden (sonst reicht es noch nicht): ${weeks} Wochen\nKontrolle: ${start} + ${weeks} · ${rate} = ${round2(start + weeks * rate)} Fr.` };
+  return { visual: null, prompt: `${name} hat CHF ${start} und spart jede Woche CHF ${rate} dazu. Nach wie vielen Wochen hat ${name} zum ersten Mal mindestens CHF ${goal}?`, answerType: "number", correct: weeks, solution: `Es fehlen ${goal} − ${start} = CHF ${round2(goal - start)}\n${round2(goal - start)} : ${rate} = ${round2((goal - start) / rate)} Wochen\nAufrunden (sonst reicht es noch nicht): ${weeks} Wochen\nKontrolle: ${start} + ${weeks} · ${rate} = CHF ${round2(start + weeks * rate)}` };
 }
 
 /* ---- Basiswissen: Dezimalzahlen und Brüche im Kopf ---- */
@@ -6584,13 +6586,13 @@ function generateSituationTermMC() {
   const t = rnd(0, 7);
   let prompt, correct, wrongs, sol;
   if (t === 0) { const k = rnd(2, 5); let c; do { c = rnd(1, 9); } while (c === k); const less = Math.random() < 0.5; prompt = `Im Sack A sind x Kugeln. Im Sack B sind ${c} Kugel${c > 1 ? "n" : ""} ${less ? "weniger" : "mehr"} als die ${["", "", "doppelte", "dreifache", "vierfache", "fünffache"][k]} Anzahl von A. Welcher Term passt zu B?`; const s = less ? "−" : "+"; correct = `${k} · x ${s} ${c}`; wrongs = [`${c} · x ${s} ${k}`, `${k} · (x ${s} ${c})`, `x ${s} ${k} · ${c}`]; sol = `${["", "", "doppelte", "dreifache", "vierfache", "fünffache"][k]} Anzahl: ${k} · x, dann ${less ? "minus" : "plus"} ${c} → ${correct}`; }
-  else if (t === 1) { const p = rnd(2, 4); let g; do { g = rnd(3, 9); } while (g === p); prompt = `Ein Taxi kostet ${g} Fr. Grundpreis und ${p} Fr. pro Kilometer. Term für die Kosten bei k Kilometern?`; correct = `${g} + ${p} · k`; wrongs = [`${p} + ${g} · k`, `(${g} + ${p}) · k`, `${g} · ${p} + k`]; sol = `Grundpreis einmal: ${g}, dazu ${p} Fr. für jeden der k Kilometer: ${p} · k → ${correct}`; }
+  else if (t === 1) { const p = rnd(2, 4); let g; do { g = rnd(3, 9); } while (g === p); prompt = `Ein Taxi kostet CHF ${g} Grundpreis und CHF ${p} pro Kilometer. Term für die Kosten bei k Kilometern?`; correct = `${g} + ${p} · k`; wrongs = [`${p} + ${g} · k`, `(${g} + ${p}) · k`, `${g} · ${p} + k`]; sol = `Grundpreis einmal: ${g}, dazu CHF ${p} für jeden der k Kilometer: ${p} · k → ${correct}`; }
   else if (t === 2) { prompt = `Ein Rechteck hat die Länge l und die Breite b. Welcher Term beschreibt den Umfang?`; correct = `2 · l + 2 · b`; wrongs = [`l · b`, `2 · l · b`, `l + b`]; sol = `Der Umfang besteht aus zwei Längen und zwei Breiten: 2 · l + 2 · b (oder 2 · (l + b)).`; }
   else if (t === 3) { const d = rnd(2, 8); const names = ["Anna", "Ben", "Chiara", "David", "Elena"]; const nm1 = names[rnd(0, 4)]; prompt = `${nm1} ist a Jahre alt. Der Bruder ist ${d} Jahre jünger. Wie alt ist der Bruder?`; correct = `a − ${d}`; wrongs = [`a + ${d}`, `${d} − a`, `${d} · a`]; sol = `jünger → weniger Jahre: a − ${d}`; }
-  else if (t === 4) { const p = rnd(2, 6); let c; do { c = rnd(1, 5); } while (c === p); prompt = `Sarah kauft n kg Äpfel zu ${p} Fr. pro kg und eine Tasche für ${c} Fr. Welcher Term beschreibt den Preis?`; correct = `${p} · n + ${c}`; wrongs = [`${p} · (n + ${c})`, `${c} · n + ${p}`, `n + ${p} + ${c}`]; sol = `n kg zu je ${p} Fr.: ${p} · n, dazu einmal ${c} Fr. → ${correct}`; }
+  else if (t === 4) { const p = rnd(2, 6); let c; do { c = rnd(1, 5); } while (c === p); prompt = `Sarah kauft n kg Äpfel zu CHF ${p} pro kg und eine Tasche für CHF ${c}. Welcher Term beschreibt den Preis?`; correct = `${p} · n + ${c}`; wrongs = [`${p} · (n + ${c})`, `${c} · n + ${p}`, `n + ${p} + ${c}`]; sol = `n kg zu je CHF ${p}: ${p} · n, dazu einmal CHF ${c} → ${correct}`; }
   else if (t === 5) { const v = rnd(5, 12) * 10; prompt = `Ein Zug fährt t Stunden lang mit ${v} km pro Stunde. Welcher Term beschreibt die Strecke in km?`; correct = `${v} · t`; wrongs = [`${v} + t`, `${v} : t`, `t : ${v}`]; sol = `In jeder Stunde ${v} km → nach t Stunden ${v} · t km.`; }
-  else if (t === 6) { prompt = `Ein Velo kostet v Franken. Der Helm kostet 25 Fr. weniger als das halbe Velo. Welcher Term beschreibt den Preis des Helms?`; correct = `v : 2 − 25`; wrongs = [`(v − 25) : 2`, `2 · v − 25`, `25 − v : 2`]; sol = `Halbes Velo: v : 2, davon 25 Fr. weniger → v : 2 − 25`; }
-  else { const e = rnd(6, 12), k = rnd(3, 5); prompt = `Erwachsene zahlen ${e} Fr., Kinder ${k} Fr. Welcher Term beschreibt den Preis für a Erwachsene und b Kinder?`; correct = `${e} · a + ${k} · b`; wrongs = [`${k} · a + ${e} · b`, `(${e} + ${k}) · a · b`, `${e} + ${k} · (a + b)`]; sol = `a Erwachsene zu je ${e} Fr.: ${e} · a, b Kinder zu je ${k} Fr.: ${k} · b → ${correct}`; }
+  else if (t === 6) { prompt = `Ein Velo kostet v Franken. Der Helm kostet CHF 25 weniger als das halbe Velo. Welcher Term beschreibt den Preis des Helms?`; correct = `v : 2 − 25`; wrongs = [`(v − 25) : 2`, `2 · v − 25`, `25 − v : 2`]; sol = `Halbes Velo: v : 2, davon CHF 25 weniger → v : 2 − 25`; }
+  else { const e = rnd(6, 12), k = rnd(3, 5); prompt = `Erwachsene zahlen CHF ${e}, Kinder CHF ${k}. Welcher Term beschreibt den Preis für a Erwachsene und b Kinder?`; correct = `${e} · a + ${k} · b`; wrongs = [`${k} · a + ${e} · b`, `(${e} + ${k}) · a · b`, `${e} + ${k} · (a + b)`]; sol = `a Erwachsene zu je CHF ${e}: ${e} · a, b Kinder zu je CHF ${k}: ${k} · b → ${correct}`; }
   return { visual: null, prompt, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution: sol };
 }
 // 2b: Term zu einer Wertetabelle finden
@@ -6661,7 +6663,7 @@ function generateNegativeContext() {
   if (t === 2) { const a = rnd(-15, -1), b = rnd(1, 15); return { visual: null, prompt: `Wie gross ist der Temperaturunterschied zwischen ${a} °C und ${b} °C (in Grad)?`, answerType: "number", correct: b - a, solution: `Von ${a} bis 0: ${-a} Grad, von 0 bis ${b}: ${b} Grad\n${-a} + ${b} = ${b - a} Grad` }; }
   if (t === 3) { const a = rnd(-20, -2), half = rnd(2, 12), b = a + 2 * half; return { visual: null, prompt: `Welche Zahl liegt auf der Zahlengeraden genau in der Mitte zwischen ${a} und ${b}?`, answerType: "number", correct: a + half, solution: `Abstand: ${b} − (${a}) = ${2 * half}, die Hälfte davon: ${half}\n${a} + ${half} = ${a + half}` }; }
   const s = rnd(20, 200), r = s + rnd(10, 150);
-  return { visual: null, prompt: `Auf einem Konto sind ${s} Fr. Es wird eine Rechnung über ${r} Fr. bezahlt. Wie gross ist der Kontostand danach (in Fr.)?`, answerType: "number", correct: s - r, solution: `${s} − ${r} = ${s - r} Fr. (das Konto ist im Minus)` };
+  return { visual: null, prompt: `Auf einem Konto sind CHF ${s}. Es wird eine Rechnung über CHF ${r} bezahlt. Wie gross ist der Kontostand danach (in CHF)?`, answerType: "number", correct: s - r, solution: `${s} − ${r} = CHF ${s - r} (das Konto ist im Minus)` };
 }
 // M1 6c: Potenzen mit negativer Basis – Vorzeichen voraussagen
 function generateNegativePower() {
@@ -6698,7 +6700,7 @@ function generateTextEquation() {
   if (t === 0) { const x = rnd(2, 20), k = rnd(2, 9), c = rnd(1, 30), r = k * x + c; return { visual: null, prompt: `Ich denke mir eine Zahl, multipliziere sie mit ${k} und addiere ${c}. Ich erhalte ${r}. Wie heisst die Zahl?`, answerType: "number", correct: x, solution: `${k} · x + ${c} = ${r}   | − ${c}\n${k} · x = ${r - c}   | : ${k}\nx = ${x}` }; }
   if (t === 1) { const x = rnd(5, 40), s = 3 * x + 3; return { visual: null, prompt: `Die Summe von drei aufeinanderfolgenden natürlichen Zahlen ist ${s}. Wie heisst die kleinste der drei Zahlen?`, answerType: "number", correct: x, solution: `x + (x + 1) + (x + 2) = ${s}\n3x + 3 = ${s}   | − 3\n3x = ${s - 3}   | : 3\nx = ${x}\nDie Zahlen: ${x}, ${x + 1}, ${x + 2}` }; }
   if (t === 2) { const x = rnd(9, 12), k = rnd(3, 4), S = (k + 1) * x; return { visual: null, prompt: `Die Mutter von Tim ist ${k}-mal so alt wie Tim. Zusammen sind sie ${S} Jahre alt. Wie alt ist Tim?`, answerType: "number", correct: x, solution: `x + ${k}x = ${S}\n${k + 1}x = ${S}   | : ${k + 1}\nx = ${x}\nTim ist ${x}, die Mutter ${k * x} Jahre alt.` }; }
-  if (t === 3) { const x = rnd(10, 60), d = rnd(5, 30), S = 2 * x + d; return { visual: null, prompt: `Anna und Ben teilen ${S} Fr. so, dass Ben ${d} Fr. mehr erhält als Anna. Wie viel erhält Anna (in Fr.)?`, answerType: "number", correct: x, solution: `x + (x + ${d}) = ${S}\n2x + ${d} = ${S}   | − ${d}\n2x = ${2 * x}   | : 2\nx = ${x}` }; }
+  if (t === 3) { const x = rnd(10, 60), d = rnd(5, 30), S = 2 * x + d; return { visual: null, prompt: `Anna und Ben teilen CHF ${S} so, dass Ben CHF ${d} mehr erhält als Anna. Wie viel erhält Anna (in CHF)?`, answerType: "number", correct: x, solution: `x + (x + ${d}) = ${S}\n2x + ${d} = ${S}   | − ${d}\n2x = ${2 * x}   | : 2\nx = ${x}` }; }
   const b = rnd(3, 20), d = rnd(2, 10), U = 4 * b + 2 * d;
   return { visual: null, prompt: `Ein Rechteck ist ${d} cm länger als breit. Sein Umfang beträgt ${U} cm. Wie breit ist es (in cm)?`, answerType: "number", correct: b, solution: `2 · (b + b + ${d}) = ${U}\n4b + ${2 * d} = ${U}   | − ${2 * d}\n4b = ${4 * b}   | : 4\nb = ${b} cm` };
 }
@@ -6862,11 +6864,11 @@ function generatePythagorasEveryday() {
 function generateProportionalWord() {
   const t = rnd(0, 3);
   let x1, x2, y1, y2, prompt, unitY, perOne;
-  if (t === 0) { const u = rnd(12, 60) * 0.25; x1 = rnd(2, 6); x2 = rnd(2, 12); while (x2 === x1) x2 = rnd(2, 12); y1 = round2(u * x1); y2 = round2(u * x2); perOne = round2(u); unitY = "Fr."; prompt = `${x1} kg Kirschen kosten ${chf(y1)} Fr. Wie viel kosten ${x2} kg (in Fr.)?`; }
+  if (t === 0) { const u = rnd(12, 60) * 0.25; x1 = rnd(2, 6); x2 = rnd(2, 12); while (x2 === x1) x2 = rnd(2, 12); y1 = round2(u * x1); y2 = round2(u * x2); perOne = round2(u); unitY = "Franken"; prompt = `${x1} kg Kirschen kosten CHF ${chf(y1)}. Wie viel kosten ${x2} kg (in CHF)?`; }
   else if (t === 1) { const c = rnd(5, 9); x1 = rnd(2, 6) * 50; x2 = rnd(2, 9) * 50; while (x2 === x1) x2 = rnd(2, 9) * 50; y1 = c * x1 / 100; y2 = c * x2 / 100; perOne = c / 100; unitY = "l"; prompt = `Ein Auto braucht für ${x1} km ${y1} Liter Benzin. Wie viele Liter braucht es für ${x2} km?`; }
   else if (t === 2) { const g = rnd(5, 15) * 10; x1 = pickOne([2, 4, 5, 6]); x2 = rnd(3, 12); while (x2 === x1) x2 = rnd(3, 12); y1 = g * x1; y2 = g * x2; perOne = g; unitY = "g"; prompt = `Für ${x1} Personen braucht man ${y1} g Teigwaren. Wie viele Gramm braucht man für ${x2} Personen?`; }
-  else { const u = rnd(8, 40) * 0.5; x1 = rnd(2, 5); x2 = rnd(3, 15); while (x2 === x1) x2 = rnd(3, 15); y1 = round2(u * x1); y2 = round2(u * x2); perOne = round2(u); unitY = "Fr."; prompt = `${x1} m Stoff kosten ${chf(y1)} Fr. Wie viel kosten ${x2} m (in Fr.)?`; }
-  return { visual: null, prompt, answerType: "number", correct: round2(y2), solution: (f => `Operator: ${x1} → 1 → ${x2}\n${f(y1)} ${unitY} : ${x1} = ${f(perOne)} ${unitY} (für 1)\n${f(perOne)} · ${x2} = ${f(round2(y2))} ${unitY}\nOder als Verhältnisgleichung: y : ${x2} = ${f(y1)} : ${x1}`)(unitY === "Fr." ? chf : String) };
+  else { const u = rnd(8, 40) * 0.5; x1 = rnd(2, 5); x2 = rnd(3, 15); while (x2 === x1) x2 = rnd(3, 15); y1 = round2(u * x1); y2 = round2(u * x2); perOne = round2(u); unitY = "Franken"; prompt = `${x1} m Stoff kosten CHF ${chf(y1)}. Wie viel kosten ${x2} m (in CHF)?`; }
+  return { visual: null, prompt, answerType: "number", correct: round2(y2), solution: (f => `Operator: ${x1} → 1 → ${x2}\n${f(y1)} ${unitY} : ${x1} = ${f(perOne)} ${unitY} (für 1)\n${f(perOne)} · ${x2} = ${f(round2(y2))} ${unitY}\nOder als Verhältnisgleichung: y : ${x2} = ${f(y1)} : ${x1}`)(unitY === "Franken" ? chf : String) };
 }
 // M2 3b: Preisvergleich über den Kilopreis (Verhältnis)
 function generatePriceCompareMC() {
@@ -6878,7 +6880,7 @@ function generatePriceCompareMC() {
     k1 = p1 / g1 * 1000; k2 = p2 / g2 * 1000;
   } while (g1 === g2 || p1 < 0.5 || p2 < 0.5 || Math.abs(k1 - k2) < 0.15);
   const correct = k1 < k2 ? "Packung A" : "Packung B";
-  return { visual: null, prompt: `${prod}: Packung A: ${g1} g für ${chf(p1)} Fr.\nPackung B: ${g2} g für ${chf(p2)} Fr.\nWelche Packung ist im Verhältnis günstiger?`, answerType: "mc", options: ["Packung A", "Packung B"], correct, fixedOptions: true, solution: `Kilopreis (Preis : Gewicht in kg):\nA: ${chf(p1)} : ${g1 / 1000} ≈ ${chf(k1)} Fr. pro kg\nB: ${chf(p2)} : ${g2 / 1000} ≈ ${chf(k2)} Fr. pro kg\n→ ${correct} ist günstiger.` };
+  return { visual: null, prompt: `${prod}: Packung A: ${g1} g für CHF ${chf(p1)}\nPackung B: ${g2} g für CHF ${chf(p2)}\nWelche Packung ist im Verhältnis günstiger?`, answerType: "mc", options: ["Packung A", "Packung B"], correct, fixedOptions: true, solution: `Kilopreis (Preis : Gewicht in kg):\nA: ${chf(p1)} : ${g1 / 1000} ≈ CHF ${chf(k1)} pro kg\nB: ${chf(p2)} : ${g2 / 1000} ≈ CHF ${chf(k2)} pro kg\n→ ${correct} ist günstiger.` };
 }
 // M2 3c: Sachprobleme mit umgekehrt proportionalen Grössen (Produktgleichung)
 function generateInverseWord() {
@@ -6886,7 +6888,7 @@ function generateInverseWord() {
     { r: [3, 12], y: [2, 12], f: (x1, y1, x2) => `${x1} gleich starke Pumpen leeren ein Becken in ${y1} Stunden. Wie viele Stunden brauchen ${x2} Pumpen?`, u: "h" },
     { r: [4, 12], y: [6, 30], f: (x1, y1, x2) => `Ein Futtervorrat reicht für ${x1} Pferde ${y1} Tage. Wie viele Tage reicht er für ${x2} Pferde?`, u: "Tage" },
     { r: [3, 8], y: [10, 40], f: (x1, y1, x2) => `Bei ${x1 * 10} km/h dauert eine Fahrt ${y1 * 3} Minuten. Wie viele Minuten dauert sie bei ${x2 * 10} km/h?`, u: "min", scaleX: 10, scaleY: 3 },
-    { r: [2, 8], y: [12, 60], f: (x1, y1, x2) => `Wenn ${x1} Personen ein Geschenk bezahlen, zahlt jede ${y1} Fr. Wie viel zahlt jede, wenn ${x2} Personen mitmachen (in Fr.)?`, u: "Fr." }
+    { r: [2, 8], y: [12, 60], f: (x1, y1, x2) => `Wenn ${x1} Personen ein Geschenk bezahlen, zahlt jede CHF ${y1}. Wie viel zahlt jede, wenn ${x2} Personen mitmachen (in CHF)?`, u: "Franken" }
   ]);
   let x1, y1, x2;
   do { x1 = rnd(ctx.r[0], ctx.r[1]); x2 = rnd(ctx.r[0], ctx.r[1]); y1 = rnd(ctx.y[0], ctx.y[1]); } while (x1 === x2 || (x1 * y1) % x2 !== 0);
@@ -6896,7 +6898,7 @@ function generateInverseWord() {
 // M2 3c: Alltagssituation beurteilen – proportional, umgekehrt proportional oder weder noch.
 // Gezogen wird ohne Zurücklegen (erst wenn alle Situationen dran waren, wird neu gemischt).
 const ZUORDNUNG_SITUATIONEN = [
-  { t: "Die Anzahl Brötchen (alle gleich teuer) und der Gesamtpreis.", a: "proportional", b: "Proportional: Doppelt so viele Brötchen kosten doppelt so viel; 0 Brötchen kosten 0 Fr." },
+  { t: "Die Anzahl Brötchen (alle gleich teuer) und der Gesamtpreis.", a: "proportional", b: "Proportional: Doppelt so viele Brötchen kosten doppelt so viel; 0 Brötchen kosten CHF 0." },
   { t: "Die Anzahl Liter Benzin und der Preis an der Tankstelle.", a: "proportional", b: "Proportional: Jeder Liter kostet gleich viel: doppelt so viele Liter → doppelter Preis." },
   { t: "Die Anzahl Arbeitsstunden und der Lohn bei festem Stundenlohn.", a: "proportional", b: "Proportional: Pro Stunde gibt es immer gleich viel: dreimal so lang arbeiten → dreimal so viel Lohn." },
   { t: "Die Fahrzeit bei konstanter Geschwindigkeit und die zurückgelegte Strecke.", a: "proportional", b: "Proportional: In jeder Minute legt man gleich viel zurück: doppelte Zeit → doppelte Strecke." },
@@ -6912,7 +6914,7 @@ const ZUORDNUNG_SITUATIONEN = [
   { t: "Die Anzahl Kilogramm Kartoffeln und der Preis (fester Kilopreis).", a: "proportional", b: "Proportional: Jedes Kilogramm kostet gleich viel: doppelte Menge → doppelter Preis." },
   { t: "Ein Betrag in Euro und der gleiche Betrag in Franken (fester Kurs, keine Gebühr).", a: "proportional", b: "Proportional: Man rechnet immer mit demselben Faktor um: doppelter Euro-Betrag → doppelter Franken-Betrag." },
   { t: "Eine Länge auf der Landeskarte (Massstab 1 : 25 000) und die Länge in Wirklichkeit.", a: "proportional", b: "Proportional: Jeder Zentimeter auf der Karte entspricht 250 m: doppelte Kartenlänge → doppelte wirkliche Länge." },
-  { t: "Die Anzahl Zuschauer:innen und die Einnahmen bei einem Eintritt von 15 Fr.", a: "proportional", b: "Proportional: Jede Person zahlt 15 Fr.: doppelt so viele Zuschauer:innen → doppelte Einnahmen." },
+  { t: "Die Anzahl Zuschauer:innen und die Einnahmen bei einem Eintritt von CHF 15.", a: "proportional", b: "Proportional: Jede Person zahlt CHF 15: doppelt so viele Zuschauer:innen → doppelte Einnahmen." },
   { t: "Die Anzahl Tage und das Futter, das ein Hund frisst (jeden Tag gleich viel).", a: "proportional", b: "Proportional: Pro Tag gleich viel Futter: dreimal so viele Tage → dreimal so viel Futter." },
   { t: "Die Anzahl Umdrehungen eines Velorads und die zurückgelegte Strecke.", a: "proportional", b: "Proportional: Bei jeder Umdrehung rollt das Rad gleich weit: doppelt so viele Umdrehungen → doppelte Strecke." },
   { t: "Die Anzahl gleich grosser Fliesen und die Fläche, die sie bedecken.", a: "proportional", b: "Proportional: Jede Fliese bedeckt gleich viel: doppelt so viele Fliesen → doppelte Fläche." },
@@ -6929,17 +6931,17 @@ const ZUORDNUNG_SITUATIONEN = [
   { t: "Die Anzahl Kinder, die gemeinsam ein Geschenk bezahlen, und der Betrag pro Kind.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Kinder → jedes zahlt die Hälfte; der Gesamtpreis bleibt gleich." },
   { t: "Die Länge und die Breite von Rechtecken, die alle 24 m² gross sind.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Länge · Breite = 24 m² bleibt gleich: doppelte Länge → halbe Breite." },
   { t: "Die Anzahl Lastwagen (gleiche Ladung) und die Anzahl Fahrten pro Lastwagen, um einen Kieshaufen wegzuführen.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Lastwagen → jeder fährt halb so oft; das Produkt bleibt gleich." },
-  { t: "Der Betrag, den man täglich spart, und die Anzahl Tage, bis man 300 Fr. hat.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viel pro Tag → halb so viele Tage; Betrag · Tage = 300 Fr. bleibt gleich." },
+  { t: "Der Betrag, den man täglich spart, und die Anzahl Tage, bis man CHF 300 hat.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viel pro Tag → halb so viele Tage; Betrag · Tage = CHF 300 bleibt gleich." },
   { t: "Die Anzahl Seiten, die man pro Tag liest, und die Anzahl Tage, bis ein Buch fertig gelesen ist.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Seiten pro Tag → halb so viele Tage; die Seitenzahl des Buchs bleibt gleich." },
   { t: "Die Anzahl Gläser und die Menge pro Glas, wenn eine 1.5-l-Flasche gleichmässig verteilt wird.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Gläser → halb so viel pro Glas; die Gesamtmenge bleibt 1.5 l." },
   { t: "Die Anzahl gleich grosser Gruppen und die Anzahl Kinder pro Gruppe in einer Klasse mit 24 Kindern.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Gruppen → halb so viele Kinder pro Gruppe; Gruppen · Kinder = 24." },
   { t: "Die Anzahl gleich schneller Rasenmäher und die Zeit, um ein Fussballfeld zu mähen.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Rasenmäher → halb so lange; das Produkt bleibt gleich." },
   { t: "Die Geschwindigkeit einer Läuferin und die Zeit, die sie für 10 km braucht.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so schnell → halb so lange; Geschwindigkeit · Zeit = 10 km bleibt gleich." },
   { t: "Die Anzahl gleich grosser Stücke, in die man eine Pizza schneidet, und die Grösse eines Stücks.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Stücke → jedes ist halb so gross; die ganze Pizza bleibt gleich." },
-  { t: "Der Preis pro Kilogramm und die Menge, die man mit 20 Fr. kaufen kann.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelter Kilopreis → halbe Menge; Kilopreis · Menge = 20 Fr. bleibt gleich." },
+  { t: "Der Preis pro Kilogramm und die Menge, die man mit CHF 20 kaufen kann.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelter Kilopreis → halbe Menge; Kilopreis · Menge = CHF 20 bleibt gleich." },
   { t: "Die Wassermenge pro Minute aus dem Hahn und die Zeit, um eine Badewanne zu füllen.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viel Wasser pro Minute → halb so lange; die Wassermenge der Wanne bleibt gleich." },
   { t: "Die Länge eines Schritts und die Anzahl Schritte für 100 m.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so lange Schritte → halb so viele Schritte; Schrittlänge · Anzahl = 100 m." },
-  { t: "Die Anzahl Monatsraten und die Höhe einer Rate für ein Velo zu 1200 Fr. (ohne Zinsen).", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Raten → jede Rate halb so hoch; Raten · Betrag = 1200 Fr." },
+  { t: "Die Anzahl Monatsraten und die Höhe einer Rate für ein Velo zu CHF 1200 (ohne Zinsen).", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Raten → jede Rate halb so hoch; Raten · Betrag = CHF 1200." },
   { t: "Die Anzahl gleich grosser Busse und die Anzahl Personen pro Bus, wenn 300 Personen gleichmässig verteilt werden.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Busse → halb so viele Personen pro Bus; das Produkt bleibt 300." },
   { t: "Die Anzahl gleich schneller Druckmaschinen und die Zeit, um eine feste Anzahl Zeitungen zu drucken.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Doppelt so viele Maschinen → halb so lange; das Produkt bleibt gleich." },
   { t: "Die Grundfläche eines Quaders und seine Höhe, wenn das Volumen immer 1 Liter beträgt.", a: "umgekehrt proportional", b: "Umgekehrt proportional: Grundfläche · Höhe = 1 l bleibt gleich: doppelte Grundfläche → halbe Höhe." },
@@ -6949,13 +6951,13 @@ const ZUORDNUNG_SITUATIONEN = [
   { t: "Das Alter eines Kindes und seine Körpergrösse.", a: "weder noch", b: "Weder noch: Ein Kind wächst nicht gleichmässig und ist bei der Geburt schon etwa 50 cm gross; mit doppeltem Alter ist es nicht doppelt so gross." },
   { t: "Die Seitenlänge eines Quadrats und sein Flächeninhalt.", a: "weder noch", b: "Weder noch: Doppelte Seitenlänge → vierfache Fläche, nicht doppelte." },
   { t: "Die Kantenlänge eines Würfels und sein Volumen.", a: "weder noch", b: "Weder noch: Doppelte Kante → achtfaches Volumen, nicht doppeltes." },
-  { t: "Die gefahrenen Kilometer und der Taxipreis (6 Fr. Grundgebühr + 3 Fr. pro km).", a: "weder noch", b: "Weder noch: Wegen der Grundgebühr kosten 0 km schon 6 Fr.; 2 km (12 Fr.) kosten nicht das Doppelte von 1 km (9 Fr.)." },
-  { t: "Die Anzahl Besuche und die Kosten im Fitnesscenter (50 Fr. Einschreibegebühr + 10 Fr. pro Besuch).", a: "weder noch", b: "Weder noch: 1 Besuch kostet 60 Fr., 2 Besuche 70 Fr. – nicht das Doppelte. Die Einschreibegebühr verhindert Proportionalität." },
+  { t: "Die gefahrenen Kilometer und der Taxipreis (CHF 6 Grundgebühr + CHF 3 pro km).", a: "weder noch", b: "Weder noch: Wegen der Grundgebühr kosten 0 km schon CHF 6; 2 km (CHF 12) kosten nicht das Doppelte von 1 km (CHF 9)." },
+  { t: "Die Anzahl Besuche und die Kosten im Fitnesscenter (CHF 50 Einschreibegebühr + CHF 10 pro Besuch).", a: "weder noch", b: "Weder noch: 1 Besuch kostet CHF 60, 2 Besuche CHF 70 – nicht das Doppelte. Die Einschreibegebühr verhindert Proportionalität." },
   { t: "Die Schuhgrösse und das Alter einer Person.", a: "weder noch", b: "Weder noch: Es gibt keinen festen Zusammenhang: Erwachsene werden älter, ohne dass die Schuhe grösser werden." },
   { t: "Die Fallzeit eines Steins und die Fallstrecke (freier Fall).", a: "weder noch", b: "Weder noch: Der Stein wird immer schneller: doppelte Zeit → etwa vierfache Strecke." },
   { t: "Die Brenndauer einer 20 cm langen Kerze, die pro Stunde 2 cm kürzer wird, und ihre Restlänge.", a: "weder noch", b: "Weder noch: Die Länge nimmt pro Stunde immer um 2 cm ab (gleiche Differenz). Das Produkt bleibt aber nicht gleich: 1 h → 18 cm, 2 h → 16 cm." },
   { t: "Die Uhrzeit und die Temperatur draussen.", a: "weder noch", b: "Weder noch: Die Temperatur steigt und sinkt im Lauf des Tages; es gibt keinen festen Faktor und kein festes Produkt." },
-  { t: "Die Anzahl Jahre und der Kontostand bei Zinseszins (Startbetrag 1000 Fr.).", a: "weder noch", b: "Weder noch: Nach 0 Jahren sind schon 1000 Fr. auf dem Konto, und der Zuwachs wird jedes Jahr grösser – nicht proportional." },
+  { t: "Die Anzahl Jahre und der Kontostand bei Zinseszins (Startbetrag CHF 1000).", a: "weder noch", b: "Weder noch: Nach 0 Jahren sind schon CHF 1000 auf dem Konto, und der Zuwachs wird jedes Jahr grösser – nicht proportional." },
   { t: "Der Radius eines Kreises und sein Flächeninhalt.", a: "weder noch", b: "Weder noch: Fläche = π · r²: doppelter Radius → vierfache Fläche." },
   { t: "Die Körpergrösse und das Gewicht eines Menschen.", a: "weder noch", b: "Weder noch: Grössere Menschen sind oft schwerer, aber nicht in einem festen Verhältnis." },
   { t: "Die Anzahl Tore in einem Fussballspiel und die Anzahl Zuschauer:innen.", a: "weder noch", b: "Weder noch: Diese Grössen hängen nicht in einer festen Regel zusammen." },
@@ -6963,13 +6965,13 @@ const ZUORDNUNG_SITUATIONEN = [
   { t: "Das Alter eines Autos und sein Wert.", a: "weder noch", b: "Weder noch: Der Wert sinkt, aber nicht so, dass Alter · Wert gleich bleibt; und es wird auch nicht im gleichen Verhältnis mehr." },
   { t: "Die Hausnummer und die Anzahl Personen, die im Haus wohnen.", a: "weder noch", b: "Weder noch: Hausnummer und Bewohnerzahl haben nichts miteinander zu tun." },
   { t: "Die Lernzeit für eine Prüfung und die Note.", a: "weder noch", b: "Weder noch: Mehr Lernen hilft oft, aber doppelte Lernzeit gibt nicht die doppelte Note." },
-  { t: "Die Parkdauer und die Gebühr im Parkhaus (erste Stunde gratis, danach 2 Fr. pro Stunde).", a: "weder noch", b: "Weder noch: 1 h kostet 0 Fr., 2 h kosten 2 Fr., 3 h kosten 4 Fr. – kein fester Faktor." },
+  { t: "Die Parkdauer und die Gebühr im Parkhaus (erste Stunde gratis, danach CHF 2 pro Stunde).", a: "weder noch", b: "Weder noch: 1 h kostet CHF 0, 2 h kosten CHF 2, 3 h kosten CHF 4 – kein fester Faktor." },
   { t: "Der Durchmesser einer Pizza und die Menge Teig (gleiche Dicke).", a: "weder noch", b: "Weder noch: Doppelter Durchmesser → vierfache Fläche, also vierfache Teigmenge." },
   { t: "Die Anzahl Personen im Lift und die Fahrzeit vom Erdgeschoss in den 5. Stock.", a: "weder noch", b: "Weder noch: Die Fahrzeit bleibt etwa gleich, egal wie viele Personen mitfahren." },
   { t: "Die Geschwindigkeit eines Autos und sein Bremsweg.", a: "weder noch", b: "Weder noch: Doppelte Geschwindigkeit → etwa vierfacher Bremsweg." },
   { t: "Die Heizdauer und die Temperatur von Wasser im Kochtopf (Start bei 20 °C).", a: "weder noch", b: "Weder noch: Nach 0 Minuten ist das Wasser schon 20 °C warm; doppelte Zeit gibt nicht doppelte Temperatur, und bei 100 °C ist Schluss." },
   { t: "Der Monat im Jahr und die Niederschlagsmenge.", a: "weder noch", b: "Weder noch: Es regnet je nach Monat unterschiedlich viel, ohne feste Regel." },
-  { t: "Die Anzahl SMS pro Monat und die Kosten eines Handy-Abos (20 Fr. Grundgebühr + 0.10 Fr. pro SMS).", a: "weder noch", b: "Weder noch: Wegen der Grundgebühr kosten 0 SMS schon 20 Fr.; doppelt so viele SMS kosten nicht doppelt so viel." },
+  { t: "Die Anzahl SMS pro Monat und die Kosten eines Handy-Abos (CHF 20 Grundgebühr + CHF 0.10 pro SMS).", a: "weder noch", b: "Weder noch: Wegen der Grundgebühr kosten 0 SMS schon CHF 20; doppelt so viele SMS kosten nicht doppelt so viel." },
   { t: "Die Anzahl Kinder einer Familie und die Grösse der Wohnung.", a: "weder noch", b: "Weder noch: Grössere Familien haben oft grössere Wohnungen, aber ohne festen Faktor." }
 ];
 let zuordnungSituationenStapel = [];

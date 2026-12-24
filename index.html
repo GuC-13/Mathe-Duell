@@ -271,6 +271,7 @@
   .mt-mini-shape { width: 46px; height: 46px; display: block; }
   .duell-half .mt-mini-shape { width: 26px; height: 26px; }
   .vk-quad .mt-mini-shape { width: 16px; height: 16px; }
+  .solo-card .mt-mini-big { width: 78px; height: 78px; }
   .task-prompt { font-size: 1.3rem; font-weight: 700; margin-bottom: 14px; }
   /* Bei Hotspot-/Linien-Aufgaben (Tippen oder Ziehen im Bild) ist die Genauigkeit beim
      Treffen entscheidend - dort bekommt die Zeichenfläche deutlich mehr Platz, auf Kosten
@@ -652,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-23.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2840,25 +2841,29 @@ function regPoly(n, cx, cy, r, rotDeg) {
   return pts.join(" ");
 }
 const SHAPES = [
-  { name: "Quadrat", axis: 4, rot: 4, points: regPoly(4, 100, 100, 70, -45) },
-  { name: "Rechteck", axis: 2, rot: 2, points: "40,70 160,70 160,130 40,130" },
-  { name: "gleichseitiges Dreieck", axis: 3, rot: 3, points: regPoly(3, 100, 105, 78, -90) },
-  { name: "gleichschenkliges Dreieck", axis: 1, rot: 1, points: "100,40 50,160 150,160" },
-  { name: "ungleichseitiges Dreieck", axis: 0, rot: 1, points: "60,40 165,85 90,170" },
-  { name: "Rhombus", axis: 2, rot: 2, points: "100,30 140,100 100,170 60,100" },
-  { name: "Parallelenviereck", axis: 0, rot: 2, points: "60,50 170,50 140,150 30,150" },
+  { name: "Quadrat", axis: 4, rot: 4, why: "2 Achsen gehen durch gegenüberliegende Ecken, 2 durch gegenüberliegende Seitenmitten: 4 Achsen.", points: regPoly(4, 100, 100, 70, -45) },
+  { name: "Rechteck", axis: 2, rot: 2, why: "Nur die Linien durch gegenüberliegende Seitenmitten sind Achsen, die Diagonalen nicht: 2 Achsen.", points: "40,70 160,70 160,130 40,130" },
+  { name: "gleichseitiges Dreieck", axis: 3, rot: 3, why: "Jede Achse geht durch eine Ecke und die Mitte der gegenüberliegenden Seite: 3 Achsen.", points: regPoly(3, 100, 105, 78, -90) },
+  { name: "gleichschenkliges Dreieck", axis: 1, rot: 1, why: "Nur die Linie durch die Spitze und die Mitte der Grundseite ist eine Achse: 1 Achse.", points: "100,40 50,160 150,160" },
+  { name: "ungleichseitiges Dreieck", axis: 0, rot: 1, why: "Alle drei Seiten sind verschieden lang, keine Hälfte passt auf die andere: 0 Achsen.", points: "25,150 175,150 60,80" },
+  { name: "Rhombus", axis: 2, rot: 2, why: "Beide Diagonalen sind Achsen: 2 Achsen.", points: "100,30 140,100 100,170 60,100" },
+  { name: "Parallelogramm", axis: 0, rot: 2, points: "60,50 170,50 140,150 30,150", why: "Keine Faltlinie bringt beide Hälften zur Deckung, auch die Diagonalen nicht: 0 Achsen." },
+  { name: "Drachenviereck", axis: 1, rot: 1, points: "100,25 145,75 100,175 55,75", why: "Nur die Diagonale durch die Spitzen oben und unten ist eine Achse: 1 Achse." },
+  { name: "gleichschenkliges Trapez", axis: 1, rot: 1, points: "70,55 130,55 165,145 35,145", why: "Nur die Linie durch die Mitten der beiden parallelen Seiten ist eine Achse: 1 Achse." },
+  ...[3, 4, 5, 6].map(n => ({ name: `Windrad mit ${n} Flügeln`, axis: 0, rot: n, svg: Array.from({ length: n }, (_, i) => `<polygon points="100,100 100,22 ${n < 5 ? 138 : 130},45" transform="rotate(${i * 360 / n} 100 100)" fill="#dbeafe" stroke="#2563eb" stroke-width="4" stroke-linejoin="round"/>`).join("") })),
   { name: "regelmässiges Fünfeck", axis: 5, rot: 5, points: regPoly(5, 100, 105, 78, -90) },
   { name: "regelmässiges Sechseck", axis: 6, rot: 6, points: regPoly(6, 100, 100, 78, 0) },
   ...[
     ["Siebeneck", 7], ["Achteck", 8], ["Neuneck", 9], ["Zehneck", 10], ["Elfeck", 11], ["Zwölfeck", 12],
     ["Dreizehneck", 13], ["Vierzehneck", 14], ["Fünfzehneck", 15], ["Sechzehneck", 16], ["Siebzehneck", 17], ["Achtzehneck", 18]
   ].map(([name, n]) => ({ name: `regelmässiges ${name}`, axis: n, rot: n, points: regPoly(n, 100, 100, 78, -90) })),
-  { name: "Buchstabe A", axis: 1, rot: 1, svg: `<line x1="100" y1="35" x2="52" y2="170" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="100" y1="35" x2="148" y2="170" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="70" y1="120" x2="130" y2="120" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
-  { name: "Buchstabe H", axis: 2, rot: 2, svg: `<line x1="60" y1="40" x2="60" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="140" y1="40" x2="140" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="100" x2="140" y2="100" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
-  { name: "Buchstabe M", axis: 1, rot: 1, svg: `<line x1="55" y1="160" x2="55" y2="50" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="145" y1="160" x2="145" y2="50" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="55" y1="50" x2="100" y2="110" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="145" y1="50" x2="100" y2="110" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
-  { name: "Buchstabe T", axis: 1, rot: 1, svg: `<line x1="45" y1="40" x2="155" y2="40" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="100" y1="40" x2="100" y2="165" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
-  { name: "Buchstabe E", axis: 1, rot: 1, svg: `<line x1="60" y1="40" x2="60" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="40" x2="145" y2="40" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="100" x2="125" y2="100" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="160" x2="145" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
-  { name: "Buchstabe X", axis: 4, rot: 4, svg: `<line x1="55" y1="55" x2="145" y2="145" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="55" y1="145" x2="145" y2="55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` }
+  { name: "Buchstabe A", axis: 1, rot: 1, why: "Nur die senkrechte Linie in der Mitte ist eine Achse: 1 Achse.", svg: `<line x1="100" y1="35" x2="52" y2="170" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="100" y1="35" x2="148" y2="170" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="70" y1="120" x2="130" y2="120" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
+  { name: "Buchstabe H", axis: 2, rot: 2, why: "Die senkrechte und die waagrechte Linie in der Mitte sind Achsen: 2 Achsen.", svg: `<line x1="60" y1="40" x2="60" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="140" y1="40" x2="140" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="100" x2="140" y2="100" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
+  { name: "Buchstabe M", axis: 1, rot: 1, why: "Nur die senkrechte Linie in der Mitte ist eine Achse: 1 Achse.", svg: `<line x1="55" y1="160" x2="55" y2="50" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="145" y1="160" x2="145" y2="50" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="55" y1="50" x2="100" y2="110" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="145" y1="50" x2="100" y2="110" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
+  { name: "Buchstabe T", axis: 1, rot: 1, why: "Nur die senkrechte Linie in der Mitte ist eine Achse: 1 Achse.", svg: `<line x1="45" y1="40" x2="155" y2="40" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="100" y1="40" x2="100" y2="165" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
+  { name: "Buchstabe E", axis: 1, rot: 1, why: "Nur die waagrechte Linie in der Mitte ist eine Achse: 1 Achse.", svg: `<line x1="60" y1="40" x2="60" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="40" x2="145" y2="40" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="100" x2="125" y2="100" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="160" x2="145" y2="160" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` },
+  { name: "Buchstabe Z", axis: 0, rot: 2, why: "Beim Falten passt nichts aufeinander: 0 Achsen. Das Z ist nur drehsymmetrisch (180°).", svg: `<polyline points="55,45 145,45 55,155 145,155" fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` },
+  { name: "Buchstabe X", axis: 4, rot: 4, why: "Die beiden Striche sind gleich lang und stehen senkrecht aufeinander. Achsen: beide Striche selbst, dazu die senkrechte und die waagrechte Mittellinie: 4 Achsen.", svg: `<line x1="55" y1="55" x2="145" y2="145" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="55" y1="145" x2="145" y2="55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>` }
 ];
 function shapeSVG(shape) { if (shape.svg) return `<svg viewBox="0 0 200 200" class="mt-shape">${shape.svg}</svg>`; return `<svg viewBox="0 0 200 200" class="mt-shape"><polygon points="${shape.points}" fill="#dbeafe" stroke="#2563eb" stroke-width="4"/></svg>`; }
 function coordinateGridSVG(x, y) {
@@ -2876,9 +2881,16 @@ function coordinateGridSVG(x, y) {
 }
 
 /* ---- Mathematik 1. Jahr: Generatoren ---- */
-function generateAxisSymmetry() { const s = SHAPES[rnd(0, SHAPES.length - 1)]; return { visual: shapeSVG(s), prompt: `Wie viele Symmetrieachsen hat diese Figur (${s.name})?`, answerType: "number", correct: s.axis }; }
+// Vielecke mit 7 und mehr Ecken nur in jeder 5. Aufgabe (dort verrät der Name die Lösung), sonst Grundfiguren, Buchstaben, Windräder
+function pickShape(pool) { const big = pool.filter(s => s.axis >= 7), rest = pool.filter(s => s.axis < 7); return pickOne(big.length && Math.random() < 0.2 ? big : rest); }
+function axisSolution(s) {
+  if (/^regelmässiges/.test(s.name)) return `Ein regelmässiges Vieleck hat gleich viele Symmetrieachsen wie Ecken: ${s.axis}.`;
+  if (/^Windrad/.test(s.name)) return "Beim Falten liegen die Flügel nie aufeinander, denn alle zeigen in dieselbe Drehrichtung: 0 Achsen.\nDas Windrad ist nur drehsymmetrisch.";
+  return s.why || "";
+}
+function generateAxisSymmetry() { const s = pickShape(SHAPES); return { visual: shapeSVG(s), prompt: `Wie viele Symmetrieachsen hat diese Figur (${s.name})?`, answerType: "number", correct: s.axis, solution: axisSolution(s) }; }
 // Kleinster Drehwinkel wie im Skript M1 K1 (360° : Anzahl Deckungen), nur drehsymmetrische Figuren mit ganzzahligem Winkel
-function generateRotSymmetry() { const pool = SHAPES.filter(f => f.rot >= 2 && 360 % f.rot === 0 && f.rot <= 12); const s = pool[rnd(0, pool.length - 1)]; return { visual: shapeSVG(s), prompt: `Diese Figur (${s.name}) ist drehsymmetrisch. Wie gross ist der kleinste Drehwinkel (in °)?`, answerType: "number", correct: 360 / s.rot, solution: `Die Figur deckt sich bei einer vollen Drehung ${s.rot}-mal mit sich selbst.\nKleinster Drehwinkel: 360° : ${s.rot} = ${360 / s.rot}°` }; }
+function generateRotSymmetry() { const pool = SHAPES.filter(f => f.rot >= 2 && 360 % f.rot === 0 && f.rot <= 12); const s = pickShape(pool); return { visual: shapeSVG(s), prompt: `Diese Figur (${s.name}) ist drehsymmetrisch. Wie gross ist der kleinste Drehwinkel (in °)?`, answerType: "number", correct: 360 / s.rot, solution: `Die Figur deckt sich bei einer vollen Drehung ${s.rot}-mal mit sich selbst.\nKleinster Drehwinkel: 360° : ${s.rot} = ${360 / s.rot}°` }; }
 function generateAxisReflectionX() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} an der x-Achse. Wie lautet die y-Koordinate des Bildpunkts P'?`, answerType: "number", correct: -y, solution: `An der x-Achse: x bleibt, y wechselt das Vorzeichen.\nP'${pkt(x, -y)} → y = ${-y}` }; }
 function generateAxisReflectionY() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} an der y-Achse. Wie lautet die x-Koordinate des Bildpunkts P'?`, answerType: "number", correct: -x, solution: `An der y-Achse: y bleibt, x wechselt das Vorzeichen.\nP'${pkt(-x, y)} → x = ${-x}` }; }
 function generatePointReflection() { const x = rndNonZero(-10, 10), y = rndNonZero(-10, 10); return { visual: null, prompt: `Spiegle P${pkt(x, y)} am Nullpunkt O. Wie lautet der Bildpunkt P'?`, answerType: "pair", pairStyle: "coordinate", correct: [-x, -y], solution: `Am Nullpunkt wechseln beide Koordinaten das Vorzeichen:\nP${pkt(x, y)} → P'${pkt(-x, -y)}` }; }
@@ -3858,12 +3870,13 @@ const CHIRAL_GLYPHS = [
     { type: "polygon", p: [[0, 0], [45, 0], [45, -14], [14, -14], [14, -70], [0, -70]] }
   ] },
   { parts: [
-    { type: "line", p: [[0, -35], [55, -35]], width: 5 },
-    { type: "polygon", p: [[55, -35], [30, -55], [35, -20]] }
+    { type: "line", p: [[0, 0], [0, -66]], width: 8 },
+    { type: "line", p: [[0, -66], [38, -66]], width: 8 },
+    { type: "line", p: [[0, -36], [26, -36]], width: 8 }
   ] },
   { parts: [
     { type: "line", p: [[0, 0], [18, 15]], width: 6 },
-    { type: "line", p: [[18, 15], [65, -45]], width: 6 }
+    { type: "line", p: [[18, 15], [50, -45]], width: 6 }
   ] }
 ];
 function glyphTransformPoints(pts, anchor, angleDeg, mirror) {
@@ -3884,40 +3897,55 @@ function glyphSVG(glyph, anchor, angleDeg, mirror, color) {
     return `<polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="${color}"/>`;
   }).join("");
 }
+const TRANSFORM_WHY = {
+  Achsenspiegelung: "Figur 2 ist seitenverkehrt (der Umlaufsinn ist umgekehrt). Das gibt es nur bei der Achsenspiegelung.",
+  Punktspiegelung: "Figur 2 steht auf dem Kopf, ist aber nicht seitenverkehrt: Sie ist um 180° gedreht. Diese Drehung heisst Punktspiegelung.",
+  Verschiebung: "Figur 2 sieht genau gleich aus wie Figur 1 und steht gleich. Sie liegt nur an einem anderen Ort.",
+  Drehung: "Figur 2 ist um 90° gekippt, aber nicht seitenverkehrt. Das ist eine Drehung."
+};
 function generateTransformationTypeMC() {
   const glyph = CHIRAL_GLYPHS[rnd(0, CHIRAL_GLYPHS.length - 1)];
-  const anchor1 = { x: 55, y: 155 };
+  const anchor1 = { x: rnd(25, 40), y: rnd(165, 176) };
   const kind = rnd(0, 3);
-  let anchor2, angle2, mirror2, correct;
-  if (kind === 0) { anchor2 = { x: 145, y: rnd(50, 155) }; angle2 = 0; mirror2 = true; correct = "Achsenspiegelung"; }
-  else if (kind === 1) { anchor2 = { x: rnd(120, 160), y: rnd(40, 90) }; angle2 = 180; mirror2 = false; correct = "Punktspiegelung"; }
-  else if (kind === 2) { anchor2 = { x: rnd(115, 150), y: rnd(50, 100) }; angle2 = 0; mirror2 = false; correct = "Verschiebung"; }
-  else { anchor2 = { x: rnd(120, 160), y: rnd(40, 100) }; angle2 = [90, 270][rnd(0, 1)]; mirror2 = false; correct = "Drehung"; }
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${glyphSVG(glyph, anchor1, 0, false, "#2563eb")}${glyphSVG(glyph, anchor2, angle2, mirror2, "#ea580c")}` +
-    `<text x="${(anchor1.x - 14).toFixed(1)}" y="${(anchor1.y + 14).toFixed(1)}" font-size="14" font-weight="700" fill="#2563eb">1</text>` +
-    `<text x="${(anchor2.x + 8).toFixed(1)}" y="${(anchor2.y + 14).toFixed(1)}" font-size="14" font-weight="700" fill="#ea580c">2</text></svg>`;
+  let anchor2, angle2, mirror2, correct, a1 = anchor1;
+  if (kind === 0) {
+    correct = "Achsenspiegelung"; mirror2 = true;
+    // Echte Spiegelbilder: senkrechte Achse (gleiche Höhe) oder schräge Achse y = x (Koordinaten vertauscht)
+    if (Math.random() < 0.5) { a1 = { x: anchor1.x, y: rnd(90, 175) }; anchor2 = { x: 200 - a1.x, y: a1.y }; angle2 = 0; }
+    else { anchor2 = { x: a1.y, y: a1.x }; angle2 = 270; }
+  }
+  else if (kind === 1) { anchor2 = { x: rnd(160, 178), y: rnd(20, 100) }; angle2 = 180; mirror2 = false; correct = "Punktspiegelung"; }
+  else if (kind === 2) { anchor2 = { x: rnd(110, 140), y: rnd(80, 175) }; angle2 = 0; mirror2 = false; correct = "Verschiebung"; }
+  else { angle2 = [90, 270][rnd(0, 1)]; anchor2 = angle2 === 90 ? { x: rnd(110, 120), y: rnd(20, 100) } : { x: rnd(168, 180), y: rnd(65, 140) }; mirror2 = false; correct = "Drehung"; }
+  const label = (anchor, angle, mirror, txt, color) => { const [p] = glyphTransformPoints([[-13, -4]], anchor, angle, mirror); return `<text x="${p.x.toFixed(1)}" y="${(p.y + 5).toFixed(1)}" font-size="14" font-weight="700" text-anchor="middle" fill="${color}">${txt}</text>`; };
+  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${glyphSVG(glyph, a1, 0, false, "#2563eb")}${glyphSVG(glyph, anchor2, angle2, mirror2, "#ea580c")}` +
+    `${label(a1, 0, false, "1", "#2563eb")}${label(anchor2, angle2, mirror2, "2", "#ea580c")}</svg>`;
   const options = ["Achsenspiegelung", "Punktspiegelung", "Verschiebung", "Drehung"];
-  return { visual, prompt: "Figur 2 ist das Bild von Figur 1 bei einer Kongruenzabbildung. Um welche Abbildung handelt es sich am ehesten?", answerType: "mc", options, correct };
+  return { visual, prompt: "Figur 2 ist das Bild von Figur 1. Welche Abbildung ist es? (Eine Drehung um 180° heisst hier Punktspiegelung.)", answerType: "mc", options, correct, solution: TRANSFORM_WHY[correct] };
 }
 const TRANSFORM_STATEMENTS = [
-  { text: "Bei einer Punktspiegelung bleiben alle Streckenlängen erhalten.", val: true },
-  { text: "Bei einer Achsenspiegelung ändert sich die Grösse der gespiegelten Figur.", val: false },
-  { text: "Bei einer Verschiebung (Translation) bleiben alle Winkel erhalten.", val: true },
-  { text: "Bei einer Drehung um einen Punkt bleiben alle Streckenlängen erhalten.", val: true },
-  { text: "Eine Punktspiegelung entspricht einer Drehung um 180°.", val: true },
-  { text: "Bei einer Verschiebung ändert sich die Ausrichtung (Drehlage) einer Figur.", val: false },
-  { text: "Kongruente Figuren stimmen in allen Seitenlängen und Winkeln überein.", val: true },
-  { text: "Bei einer Drehung ändert sich die Grösse der Figur, aber nicht ihre Form.", val: false },
-  { text: "Bei einer Achsenspiegelung wird der Umlaufsinn (Drehsinn) der Figur umgekehrt.", val: true },
-  { text: "Bei einer Drehung und bei einer Verschiebung bleibt der Umlaufsinn der Figur erhalten.", val: true },
-  { text: "Der Drehpunkt (das Zentrum) einer Drehung ist immer ein Fixpunkt, er bleibt also an seinem Platz.", val: true },
-  { text: "Zwei Achsenspiegelungen hintereinander an zwei sich schneidenden Achsen ergeben zusammen eine Drehung um den Schnittpunkt.", val: true },
-  { text: "Bei einer Verschiebung, die nicht dem Nullvektor entspricht, gibt es immer mindestens einen Fixpunkt.", val: false },
-  { text: "Bei einer Drehung um 90° gibt es (ausser dem Drehzentrum) noch weitere Fixpunkte.", val: false },
-  { text: "Zwei Achsenspiegelungen hintereinander an zwei zueinander parallelen Achsen ergeben zusammen eine Drehung.", val: false },
-  { text: "Bei einer Achsenspiegelung verändern sich die Winkelgrössen der Figur.", val: false }
+  { text: "Bei einer Punktspiegelung bleiben alle Streckenlängen erhalten.", val: true, why: "Original und Bild sind kongruent: Längen und Winkel bleiben gleich." },
+  { text: "Bei einer Achsenspiegelung ändert sich die Grösse der gespiegelten Figur.", val: false, why: "Original und Bild sind kongruent, also gleich gross. Nur die Lage und der Umlaufsinn ändern sich." },
+  { text: "Bei einer Verschiebung bleiben alle Winkel erhalten.", val: true, why: "Die Figur wird nur an einen anderen Ort geschoben. Längen und Winkel bleiben gleich." },
+  { text: "Bei einer Drehung um einen Punkt bleiben alle Streckenlängen erhalten.", val: true, why: "Die Figur wird nur gedreht. Original und Bild sind kongruent." },
+  { text: "Eine Punktspiegelung entspricht einer Drehung um 180°.", val: true, why: "Man dreht die Figur um das Spiegelzentrum Z um 180°." },
+  { text: "Bei einer Verschiebung steht das Bild anders gedreht da als das Original.", val: false, why: "Beim Verschieben wird nichts gedreht. Das Bild steht gleich da wie das Original." },
+  { text: "Kongruente Figuren stimmen in allen Seitenlängen und Winkeln überein.", val: true, why: "Kongruent heisst deckungsgleich: gleiche Form und gleiche Grösse." },
+  { text: "Bei einer Drehung ändert sich die Grösse der Figur, aber nicht ihre Form.", val: false, why: "Form UND Grösse bleiben gleich. Original und Bild sind kongruent." },
+  { text: "Bei einer Achsenspiegelung wird der Umlaufsinn der Figur umgekehrt.", val: true, why: "Sind A, B, C im Gegenuhrzeigersinn angeordnet, so sind A', B', C' im Uhrzeigersinn angeordnet." },
+  { text: "Bei einer Drehung und bei einer Verschiebung bleibt der Umlaufsinn der Figur erhalten.", val: true, why: "Nur die Achsenspiegelung kehrt den Umlaufsinn um." },
+  { text: "Bei einer Punktspiegelung wird der Umlaufsinn der Figur umgekehrt.", val: false, why: "Die Punktspiegelung ist eine Drehung um 180°. Dabei bleibt der Umlaufsinn erhalten." },
+  { text: "Bei einer Drehung bleibt der Drehpunkt an seinem Platz.", val: true, why: "Alle anderen Punkte bewegen sich auf Kreisbögen um den Drehpunkt." },
+  { text: "Spiegelt man nacheinander an zwei Achsen, die sich schneiden, ergibt das zusammen eine Drehung um den Schnittpunkt.", val: true, why: "Stehen die Achsen senkrecht aufeinander, ist es eine Drehung um 180°, also eine Punktspiegelung." },
+  { text: "Spiegelt man nacheinander an zwei parallelen Achsen, ergibt das zusammen eine Drehung.", val: false, why: "Zwei parallele Achsen ergeben zusammen eine Verschiebung." },
+  { text: "Bei einer Achsenspiegelung verändern sich die Winkelgrössen der Figur.", val: false, why: "Original und Bild sind kongruent: Alle Winkel bleiben gleich gross." },
+  { text: "Ein Punkt, der auf der Spiegelachse liegt, bleibt bei der Achsenspiegelung an seinem Platz.", val: true, why: "Sein Abstand zur Achse ist 0. Punkt und Bildpunkt fallen zusammen." },
+  { text: "Bei einer Achsenspiegelung steht die Strecke PP' senkrecht auf der Spiegelachse.", val: true, why: "Der Bildpunkt P' liegt auf der Senkrechten zur Achse durch P, gleich weit entfernt auf der anderen Seite." },
+  { text: "Bei einer Punktspiegelung ist das Zentrum Z die Mitte der Strecke PP'.", val: true, why: "P, Z und P' liegen auf einer Geraden, und Z ist von beiden gleich weit entfernt." },
+  { text: "Bei einer Punktspiegelung liegt P' doppelt so weit vom Zentrum Z entfernt wie P.", val: false, why: "P und P' sind gleich weit von Z entfernt. Doppelt so lang ist die ganze Strecke PP'." },
+  { text: "Bei einer Achsenspiegelung liegt P' gleich weit von der Achse entfernt wie P.", val: true, why: "Die Spiegelachse halbiert die Strecke PP'." }
 ];
-function generateTransformTruth() { const s = TRANSFORM_STATEMENTS[rnd(0, TRANSFORM_STATEMENTS.length - 1)]; return { visual: null, prompt: s.text, answerType: "boolean", correct: s.val ? 1 : 0 }; }
+function generateTransformTruth() { const s = TRANSFORM_STATEMENTS[rnd(0, TRANSFORM_STATEMENTS.length - 1)]; return { visual: null, prompt: s.text, answerType: "boolean", correct: s.val ? 1 : 0, solution: s.why }; }
 
 /* ---- Kongruenzabbildungen 1e: rein visuelle Zusatzaufgaben (keine Koordinatenschreibweise) ---- */
 // Figuren mit GENAU einer Symmetrieachse (kanonisch senkrecht bei x=100), damit unter den
@@ -3966,56 +3994,40 @@ function generateAxisMirrorLineMC() {
     overlay += `<text x="${lp.x.toFixed(1)}" y="${lp.y.toFixed(1)}" font-size="15" font-weight="700" fill="#dc2626" text-anchor="middle">${letter}</text>`;
   });
   const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${shapeSvg}${overlay}</svg>`;
-  return { visual, prompt: "Welche der eingezeichneten Linien (A–D) ist eine Symmetrieachse dieser Figur?", answerType: "mc", options: letters, correct: correctLetter };
+  return { visual, prompt: "Welche der eingezeichneten Linien (A–D) ist eine Symmetrieachse dieser Figur?", answerType: "mc", options: letters, correct: correctLetter, solution: `Falte in Gedanken an jeder Linie. Nur bei Linie ${correctLetter} liegen beide Hälften genau aufeinander.` };
 }
 
 function generateMirrorImagePointMC() {
   const presets = [
-    { A: { x: 70, y: 20 }, B: { x: 70, y: 180 } },
-    { A: { x: 20, y: 100 }, B: { x: 180, y: 100 } },
+    { A: { x: 100, y: 15 }, B: { x: 100, y: 185 } },
+    { A: { x: 15, y: 100 }, B: { x: 185, y: 100 } },
     { A: { x: 30, y: 170 }, B: { x: 170, y: 30 } },
     { A: { x: 30, y: 30 }, B: { x: 170, y: 170 } }
   ];
   const { A, B } = presets[rnd(0, presets.length - 1)];
-  const tLen = Math.hypot(B.x - A.x, B.y - A.y) || 1;
-  const t = { x: (B.x - A.x) / tLen, y: (B.y - A.y) / tLen };
-  const n = { x: -t.y, y: t.x };
-  const p0 = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
-  const u = [0.3, 0.7][rnd(0, 1)];
-  const Q = { x: A.x + u * (B.x - A.x), y: A.y + u * (B.y - A.y) };
-  const sign = Math.random() < 0.5 ? 1 : -1;
-  const d = sign * rnd(28, 42);
-  const P = { x: Q.x + n.x * d, y: Q.y + n.y * d };
-  const v = { x: P.x - p0.x, y: P.y - p0.y };
-  const dPerp = v.x * n.x + v.y * n.y;
-  const dTang = v.x * t.x + v.y * t.y;
-  const clamp = (val) => Math.max(10, Math.min(190, val));
-  const correctPt = { x: clamp(P.x - 2 * dPerp * n.x), y: clamp(P.y - 2 * dPerp * n.y) };
-  const off = 20;
-  const wrongAxisPt = { x: clamp(correctPt.x + 2 * off * n.x), y: clamp(correctPt.y + 2 * off * n.y) };
-  const overshootPt = { x: clamp(P.x - 3 * dPerp * n.x), y: clamp(P.y - 3 * dPerp * n.y) };
-  const wrongOrientPt = { x: clamp(P.x - 2 * dTang * t.x), y: clamp(P.y - 2 * dTang * t.y) };
+  const tLen = Math.hypot(B.x - A.x, B.y - A.y);
+  const t = { x: (B.x - A.x) / tLen, y: (B.y - A.y) / tLen }, n = { x: -t.y, y: t.x };
+  // P liegt im Abstand d (Vorzeichen = Seite) von der Achse, s = Lage entlang der Achse (0 = Mitte)
+  const d = (Math.random() < 0.5 ? 1 : -1) * rnd(30, 42), s = (Math.random() < 0.5 ? 1 : -1) * rnd(26, 38), dir = Math.sign(s);
+  const at = (along, across) => ({ x: 100 + along * t.x + across * n.x, y: 100 + along * t.y + across * n.y });
+  const P = at(s, d);
   const candidates = [
-    { pt: correctPt, isCorrect: true },
-    { pt: wrongAxisPt, isCorrect: false },
-    { pt: overshootPt, isCorrect: false },
-    { pt: wrongOrientPt, isCorrect: false }
+    { pt: at(s, -d), isCorrect: true },
+    { pt: at(s, -1.8 * d), isCorrect: false },          // zu weit von der Achse weg
+    { pt: at(s - dir * 30, -d), isCorrect: false, low: true },     // Verbindung steht nicht senkrecht auf der Achse
+    { pt: at(-s, d), isCorrect: false }                 // auf der gleichen Seite der Achse geblieben
   ].sort(() => Math.random() - 0.5);
   const letters = ["A", "B", "C", "D"];
   let correctLetter = "", markers = "";
   candidates.forEach((c, i) => {
     const letter = letters[i];
     if (c.isCorrect) correctLetter = letter;
-    markers += `<circle cx="${c.pt.x.toFixed(1)}" cy="${c.pt.y.toFixed(1)}" r="6" fill="#0891b2" stroke="#0e7490" stroke-width="1.5"/><text x="${(c.pt.x + 10).toFixed(1)}" y="${(c.pt.y - 8).toFixed(1)}" font-size="14" font-weight="700" fill="#0e7490">${letter}</text>`;
+    markers += `<circle cx="${c.pt.x.toFixed(1)}" cy="${c.pt.y.toFixed(1)}" r="5" fill="#0891b2" stroke="#0e7490" stroke-width="1.5"/><text x="${(c.pt.x + 8).toFixed(1)}" y="${(c.pt.y + (c.low ? 16 : -7)).toFixed(1)}" font-size="14" font-weight="700" fill="#0e7490">${letter}</text>`;
   });
-  const flagSign = Math.sign(dPerp);
-  const flagBase1 = { x: clamp(P.x + flagSign * n.x * 18 - t.x * 14), y: clamp(P.y + flagSign * n.y * 18 - t.y * 14) };
-  const flagBase2 = { x: clamp(P.x + flagSign * n.x * 18 + t.x * 14), y: clamp(P.y + flagSign * n.y * 18 + t.y * 14) };
-  const flag = `<polygon points="${P.x.toFixed(1)},${P.y.toFixed(1)} ${flagBase1.x.toFixed(1)},${flagBase1.y.toFixed(1)} ${flagBase2.x.toFixed(1)},${flagBase2.y.toFixed(1)}" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>`;
   const lineSvg = `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7,5"/>`;
-  const pMarker = `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="6" fill="#1e293b"/><text x="${(P.x + 9).toFixed(1)}" y="${(P.y - 9).toFixed(1)}" font-size="14" font-weight="700" fill="#1e293b">P</text>`;
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${lineSvg}${flag}${pMarker}${markers}</svg>`;
-  return { visual, prompt: "P' ist der Bildpunkt von P bei der Spiegelung an der eingezeichneten Achse. Welcher markierte Punkt (A–D) ist P'?", answerType: "mc", options: letters, correct: correctLetter };
+  const pMarker = `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="6" fill="#dc2626"/><text x="${(P.x + 9).toFixed(1)}" y="${(P.y - 8).toFixed(1)}" font-size="15" font-weight="700" fill="#dc2626">P</text>`;
+  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${lineSvg}${markers}${pMarker}</svg>`;
+  return { visual, prompt: "P wird an der gestrichelten Achse gespiegelt. Welcher markierte Punkt (A–D) ist der Bildpunkt P'?", answerType: "mc", options: letters, correct: correctLetter, solution: `Gehe von P senkrecht zur Achse und auf der anderen Seite gleich weit weiter.\nDort liegt der Punkt ${correctLetter}.` };
 }
 
 function reflectPointAcrossLine(P, L1, L2) {
@@ -4031,10 +4043,10 @@ function reflectPointAcrossLine(P, L1, L2) {
 // (Achse bei x=95) als auch die Punktspiegelung (Z nahe der Mitte) sicher innerhalb
 // des sichtbaren Bereichs bleiben.
 const IMAGE_POINT_FIGURES = [
-  { name: "Dreieck", verts: ["A", "B", "C"], points: { A: { x: 20, y: 150 }, B: { x: 70, y: 158 }, C: { x: 35, y: 105 } } },
-  { name: "Drachen", verts: ["A", "B", "C", "D"], points: { A: { x: 45, y: 158 }, B: { x: 70, y: 120 }, C: { x: 45, y: 65 }, D: { x: 20, y: 120 } } },
-  { name: "Parallelenviereck", verts: ["A", "B", "C", "D"], points: { A: { x: 15, y: 155 }, B: { x: 70, y: 155 }, C: { x: 85, y: 110 }, D: { x: 30, y: 110 } } },
-  { name: "Rhombus", verts: ["A", "B", "C", "D"], points: { A: { x: 45, y: 158 }, B: { x: 70, y: 115 }, C: { x: 45, y: 72 }, D: { x: 20, y: 115 } } }
+  { name: "Dreieck", art: "Das", verts: ["A", "B", "C"], points: { A: { x: 20, y: 150 }, B: { x: 70, y: 158 }, C: { x: 35, y: 105 } } },
+  { name: "Drachenviereck", art: "Das", verts: ["A", "B", "C", "D"], points: { A: { x: 45, y: 158 }, B: { x: 70, y: 120 }, C: { x: 45, y: 65 }, D: { x: 20, y: 120 } } },
+  { name: "Parallelogramm", art: "Das", verts: ["A", "B", "C", "D"], points: { A: { x: 15, y: 155 }, B: { x: 70, y: 155 }, C: { x: 85, y: 110 }, D: { x: 30, y: 110 } } },
+  { name: "Rhombus", art: "Der", verts: ["A", "B", "C", "D"], points: { A: { x: 45, y: 158 }, B: { x: 70, y: 115 }, C: { x: 45, y: 72 }, D: { x: 20, y: 115 } } }
 ];
 function figurePolySVG(fig, color) {
   const pts = fig.verts.map(v => `${fig.points[v].x},${fig.points[v].y}`).join(" ");
@@ -4048,41 +4060,33 @@ function figureLabelsSVG(fig) {
     const p = fig.points[v];
     const dx = p.x - cx, dy = p.y - cy, len = Math.hypot(dx, dy) || 1;
     const lx = p.x + (dx / len) * 14, ly = p.y + (dy / len) * 14;
-    out += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#1e293b"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="14" font-weight="700" fill="#1e293b">${v}</text>`;
+    out += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#1e293b"/><text x="${lx.toFixed(1)}" y="${(ly + 5).toFixed(1)}" font-size="14" font-weight="700" text-anchor="middle" fill="#1e293b">${v}</text>`;
   });
   return out;
 }
 function generateImagePointHotspot() {
   const fig = IMAGE_POINT_FIGURES[rnd(0, IMAGE_POINT_FIGURES.length - 1)];
-  const targetName = fig.verts[rnd(0, fig.verts.length - 1)];
-  const kind = Math.random() < 0.5 ? "spiegelung" : "punktspiegelung";
-  const poly = figurePolySVG(fig);
-  const labels = figureLabelsSVG(fig);
-  const vertsStr = fig.verts.join("");
-  let cue, target, promptText;
+  const targetName = fig.verts[rnd(0, fig.verts.length - 1)], T = fig.points[targetName];
+  const kind = Math.random() < 0.6 ? "spiegelung" : "punktspiegelung";
+  const who = `${fig.art} ${fig.name} ${fig.verts.join("")}`;
+  let cue, target, prompt, solution;
   if (kind === "spiegelung") {
-    const L1 = { x: 95, y: 10 }, L2 = { x: 95, y: 190 };
+    // senkrechte Achse oder schräge Achse (45°, Diagonale von links oben nach rechts unten)
+    const slanted = Math.random() < 0.4;
+    const L1 = slanted ? { x: 12, y: 12 } : { x: 95, y: 10 }, L2 = slanted ? { x: 188, y: 188 } : { x: 95, y: 190 };
     cue = `<line x1="${L1.x}" y1="${L1.y}" x2="${L2.x}" y2="${L2.y}" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7,5"/>`;
-    target = reflectPointAcrossLine(fig.points[targetName], L1, L2);
-    promptText = `${fig.name} ${vertsStr} wird an der eingezeichneten Achse gespiegelt. Tippe auf die ungefähre Lage von ${targetName}'.`;
+    target = reflectPointAcrossLine(T, L1, L2);
+    prompt = `${who} wird an der gestrichelten Achse gespiegelt. Tippe auf die ungefähre Lage von ${targetName}'.`;
+    solution = `Gehe von ${targetName} senkrecht zur Achse und auf der anderen Seite gleich weit weiter. Dort liegt ${targetName}'.`;
   } else {
     const Z = { x: rnd(88, 104), y: rnd(88, 104) };
     cue = `<rect x="${(Z.x - 4).toFixed(1)}" y="${(Z.y - 4).toFixed(1)}" width="8" height="8" fill="#7c3aed"/><text x="${(Z.x + 10).toFixed(1)}" y="${(Z.y - 8).toFixed(1)}" font-size="14" font-weight="700" fill="#7c3aed">Z</text>`;
-    target = { x: 2 * Z.x - fig.points[targetName].x, y: 2 * Z.y - fig.points[targetName].y };
-    promptText = `${fig.name} ${vertsStr} wird an Z punktgespiegelt. Tippe auf die ungefähre Lage von ${targetName}'.`;
+    target = { x: 2 * Z.x - T.x, y: 2 * Z.y - T.y };
+    prompt = `${who} wird am Punkt Z gespiegelt (Punktspiegelung). Tippe auf die ungefähre Lage von ${targetName}'.`;
+    solution = `Zeichne in Gedanken eine Gerade von ${targetName} durch Z und gehe hinter Z gleich weit weiter. Dort liegt ${targetName}'.`;
   }
-  const clamp = (val) => Math.max(6, Math.min(194, val));
-  const clampedTarget = { x: clamp(target.x), y: clamp(target.y) };
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${cue}${poly}${labels}</svg>`;
-  return {
-    visual,
-    prompt: promptText,
-    answerType: "hotspot",
-    hotspotMode: "point",
-    viewBox: "0 0 200 200",
-    target: clampedTarget,
-    tolerance: 18
-  };
+  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${cue}${figurePolySVG(fig)}${figureLabelsSVG(fig)}</svg>`;
+  return { visual, prompt, answerType: "hotspot", hotspotMode: "point", viewBox: "0 0 200 200", target, tolerance: 18, solution };
 }
 
 function rotatePt(x, y, cx, cy, rad) {
@@ -4095,15 +4099,17 @@ function rotatePt(x, y, cx, cy, rad) {
 // Damit die Achse nicht immer senkrecht erscheint, werden Figur + Achse gemeinsam um
 // einen zufälligen Winkel um das Zentrum (100,100) gedreht - eine Drehung ändert nichts
 // an der Symmetrie, nur an ihrer Ausrichtung.
+// Jede Figur hat GENAU eine Symmetrieachse - sonst würde eine richtig gezeichnete zweite Achse als falsch gewertet.
 const SYM_AXIS_SHAPES = [
   { type: "polygon", points: [[100, 40], [50, 160], [150, 160]] },
   { type: "polygon", points: [[60, 160], [140, 160], [140, 100], [100, 60], [60, 100]] },
   { type: "polygon", points: [[100, 40], [150, 90], [100, 110], [50, 90]] },
   { type: "lines", segs: [[[100, 35], [52, 170]], [[100, 35], [148, 170]], [[70, 120], [130, 120]]] },
-  { type: "polygon", points: [[100, 40], [150, 100], [100, 160], [50, 100]] },
+  { type: "polygon", points: [[100, 25], [145, 75], [100, 175], [55, 75]] },
   { type: "polygon", points: [[70, 50], [130, 50], [155, 150], [45, 150]] },
   { type: "polygon", points: [[100, 40], [160, 120], [130, 120], [130, 170], [70, 170], [70, 120], [40, 120]] },
-  { type: "lines", segs: [[[60, 40], [60, 160]], [[140, 40], [140, 160]], [[60, 100], [140, 100]]] }
+  { type: "lines", segs: [[[45, 40], [155, 40]], [[100, 40], [100, 165]]] },
+  { type: "lines", segs: [[[55, 160], [55, 45]], [[55, 45], [100, 115]], [[100, 115], [145, 45]], [[145, 45], [145, 160]]] }
 ];
 function generateSymmetryAxisHotspot() {
   const shape = SYM_AXIS_SHAPES[rnd(0, SYM_AXIS_SHAPES.length - 1)];
@@ -4124,23 +4130,26 @@ function generateSymmetryAxisHotspot() {
   const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${shapeSvg}</svg>`;
   return {
     visual,
-    prompt: "Zeichne die Symmetrieachse dieser Figur ein: Tippe zwei Punkte, durch die die Achse verläuft. Du kannst die Punkte danach noch verschieben.",
+    prompt: "Zeichne die Symmetrieachse dieser Figur ein: Tippe zwei Punkte der Achse an, möglichst weit auseinander. Du kannst sie danach noch verschieben.",
     answerType: "hotspot",
     hotspotMode: "line",
     viewBox: "0 0 200 200",
     targetLine: { x1: axisP1.x, y1: axisP1.y, x2: axisP2.x, y2: axisP2.y },
-    lineTolerance: 12
+    lineTolerance: 12, minLineLength: 45,
+    solution: "Die grüne Linie ist die Symmetrieachse: Faltest du dort, liegen beide Hälften genau aufeinander."
   };
 }
 
 // Figuren mit MEHREREN Symmetrieachsen, die alle eingezeichnet werden müssen.
 const MULTI_AXIS_SHAPES = [
-  { name: "Quadrat", points: [[40, 40], [160, 40], [160, 160], [40, 160]],
+  { name: "Quadrat", points: [[40, 40], [160, 40], [160, 160], [40, 160]], why: "2 Achsen gehen durch gegenüberliegende Ecken, 2 durch gegenüberliegende Seitenmitten.",
     axes: [[[100, 15], [100, 185]], [[15, 100], [185, 100]], [[15, 15], [185, 185]], [[15, 185], [185, 15]]] },
-  { name: "Rechteck", points: [[55, 70], [145, 70], [145, 130], [55, 130]],
-    axes: [[[100, 40], [100, 160]], [[30, 100], [170, 100]]] },
-  { name: "Rhombus", points: [[100, 25], [160, 100], [100, 175], [40, 100]],
-    axes: [[[100, 25], [100, 175]], [[40, 100], [160, 100]]] }
+  { name: "Rechteck", points: [[40, 65], [160, 65], [160, 135], [40, 135]], why: "Beide Achsen gehen durch gegenüberliegende Seitenmitten. Die Diagonalen sind KEINE Achsen.",
+    axes: [[[100, 40], [100, 160]], [[20, 100], [180, 100]]] },
+  { name: "Rhombus", points: [[100, 25], [150, 100], [100, 175], [50, 100]], why: "Beide Achsen sind die Diagonalen, sie gehen durch gegenüberliegende Ecken.",
+    axes: [[[100, 15], [100, 185]], [[35, 100], [165, 100]]] },
+  { name: "gleichseitiges Dreieck", points: [[100, 25], [165, 137.5], [35, 137.5]], why: "Jede Achse geht durch eine Ecke und die Mitte der gegenüberliegenden Seite.",
+    axes: [[[100, 15], [100, 155]], [[173.6, 142.5], [52.4, 72.5]], [[26.4, 142.5], [147.6, 72.5]]] }
 ];
 function generateMultiSymmetryAxisHotspot() {
   const shape = MULTI_AXIS_SHAPES[rnd(0, MULTI_AXIS_SHAPES.length - 1)];
@@ -4156,79 +4165,58 @@ function generateMultiSymmetryAxisHotspot() {
   const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${shapeSvg}</svg>`;
   return {
     visual,
-    prompt: `Diese Figur (${shape.name}) hat ${targetLines.length} Symmetrieachsen. Zeichne ALLE ${targetLines.length} ein: Tippe für jede Achse zwei Punkte, durch die sie verläuft.`,
+    prompt: `Diese Figur (${shape.name}) hat ${targetLines.length} Symmetrieachsen. Zeichne ALLE ${targetLines.length} ein: Tippe für jede Achse zwei Punkte an, möglichst weit auseinander.`,
     answerType: "hotspot",
     hotspotMode: "line",
     viewBox: "0 0 200 200",
     targetLines,
-    lineTolerance: 12
+    lineTolerance: 12, minLineLength: 45,
+    solution: shape.why
   };
 }
 
 function generatePointReflectionCenterHotspot() {
-  const mode = Math.random() < 0.5 ? "points" : "figure";
-  if (mode === "points") {
-    // Z darf im ganzen mittleren Bereich liegen, und die 3 Punktepaare werden bewusst in
-    // 3 verschiedene Richtungen (120° auseinander, mit Zufallswinkel gedreht) und mit
-    // grossem Abstand von Z gesetzt - das verhindert, dass alle Paare zufällig eng
-    // zusammen in einer Ecke landen, und nutzt die ganze Bildfläche aus.
-    const Z = { x: rnd(55, 145), y: rnd(55, 145) };
-    const clampPt = (v) => Math.max(10, Math.min(190, v));
-    const rotOffset = rnd(0, 359);
-    const pairs = [];
-    for (let i = 0; i < 3; i++) {
-      const angle = (rotOffset + i * 120 + rnd(-15, 15)) * Math.PI / 180;
-      const dist = rnd(55, 95);
-      const rawP = { x: Z.x + Math.cos(angle) * dist, y: Z.y + Math.sin(angle) * dist };
-      const rawP2 = { x: 2 * Z.x - rawP.x, y: 2 * Z.y - rawP.y };
-      pairs.push({ P: { x: clampPt(rawP.x), y: clampPt(rawP.y) }, P2: { x: clampPt(rawP2.x), y: clampPt(rawP2.y) } });
-    }
-    let markers = "";
-    pairs.forEach((pr, i) => {
-      const idx = i + 1;
-      markers += `<circle cx="${pr.P.x.toFixed(1)}" cy="${pr.P.y.toFixed(1)}" r="6" fill="#1e293b"/><text x="${(pr.P.x + 9).toFixed(1)}" y="${(pr.P.y - 9).toFixed(1)}" font-size="13" font-weight="700" fill="#1e293b">P${idx}</text>`;
-      markers += `<circle cx="${pr.P2.x.toFixed(1)}" cy="${pr.P2.y.toFixed(1)}" r="6" fill="#dc2626"/><text x="${(pr.P2.x + 9).toFixed(1)}" y="${(pr.P2.y - 9).toFixed(1)}" font-size="13" font-weight="700" fill="#dc2626">P${idx}'</text>`;
-    });
-    const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${markers}</svg>`;
+  // Alle Punkte müssen im Bild liegen. Nicht an den Rand klemmen: Sonst ist Z nicht mehr die Mitte von Punkt und Bildpunkt.
+  const inside = p => p.x >= 14 && p.x <= 180 && p.y >= 18 && p.y <= 188;
+  const why = "Verbinde einen Punkt mit seinem Bildpunkt: Z ist genau die Mitte. Zur Kontrolle: Auch die Strecke zwischen einem zweiten Punkt und seinem Bildpunkt geht durch Z und wird dort halbiert.";
+  if (Math.random() < 0.5) {
+    let Z, pairs;
+    do {
+      Z = { x: rnd(70, 128), y: rnd(70, 130) };
+      const rotOffset = rnd(0, 359);
+      pairs = [0, 1, 2].map(i => {
+        const angle = (rotOffset + i * 60 + rnd(-12, 12)) * Math.PI / 180, dist = (Math.random() < 0.5 ? 1 : -1) * rnd(38, 90);
+        const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist;
+        return { P: { x: Z.x + dx, y: Z.y + dy }, P2: { x: Z.x - dx, y: Z.y - dy } };
+      });
+    } while (!pairs.every(pr => inside(pr.P) && inside(pr.P2)));
+    const dot = (p, name, color) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${color}"/><text x="${(p.x + 7).toFixed(1)}" y="${(p.y - 7).toFixed(1)}" font-size="13" font-weight="700" fill="${color}">${name}</text>`;
+    const markers = pairs.map((pr, i) => dot(pr.P, "ABC"[i], "#1e293b") + dot(pr.P2, "ABC"[i] + "'", "#dc2626")).join("");
     return {
-      visual,
-      prompt: "Jeder Punkt Pn' ist das Bild von Pn bei derselben Punktspiegelung. Tippe auf die ungefähre Lage des gemeinsamen Spiegelzentrums Z.",
-      answerType: "hotspot",
-      hotspotMode: "point",
-      viewBox: "0 0 200 200",
-      target: { x: Z.x, y: Z.y },
-      tolerance: 16
+      visual: `<svg viewBox="0 0 200 200" class="mt-shape">${markers}</svg>`,
+      prompt: "Die Punkte A, B und C wurden am selben Zentrum Z gespiegelt (Punktspiegelung). Tippe auf die ungefähre Lage von Z.",
+      answerType: "hotspot", hotspotMode: "point", viewBox: "0 0 200 200", target: { x: Z.x, y: Z.y }, tolerance: 14, solution: why
     };
   }
-  const fig = IMAGE_POINT_FIGURES[rnd(0, IMAGE_POINT_FIGURES.length - 1)];
-  const angle = rnd(0, 359) * Math.PI / 180;
-  const cx0 = fig.verts.reduce((s, v) => s + fig.points[v].x, 0) / fig.verts.length;
-  const cy0 = fig.verts.reduce((s, v) => s + fig.points[v].y, 0) / fig.verts.length;
-  // Figur leicht vergrössert (1.25x) und der Anker sowie Z deutlich variabler platziert
-  // als vorher (Z war fast immer in der Bildmitte) - dadurch liegen Original und Bild
-  // klar sichtbar auseinander statt eng zusammengedrängt.
-  const figScale = 1.25;
-  const anchor = { x: rnd(45, 78), y: rnd(112, 148) };
-  const clamp = (v) => Math.max(6, Math.min(194, v));
-  const orig = {};
-  fig.verts.forEach(v => {
-    const r = rotatePt(fig.points[v].x, fig.points[v].y, cx0, cy0, angle);
-    orig[v] = { x: clamp((r.x - cx0) * figScale + anchor.x), y: clamp((r.y - cy0) * figScale + anchor.y) };
-  });
-  const Z = { x: rnd(75, 128), y: rnd(75, 128) };
-  const image = {};
-  fig.verts.forEach(v => { image[v] = { x: clamp(2 * Z.x - orig[v].x), y: clamp(2 * Z.y - orig[v].y) }; });
-  const polyOrig = `<polygon points="${fig.verts.map(v => `${orig[v].x.toFixed(1)},${orig[v].y.toFixed(1)}`).join(" ")}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>`;
-  const polyImage = `<polygon points="${fig.verts.map(v => `${image[v].x.toFixed(1)},${image[v].y.toFixed(1)}`).join(" ")}" fill="#fed7aa" stroke="#ea580c" stroke-width="2.5"/>`;
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${polyOrig}${polyImage}</svg>`;
+  let fig, orig, image, Z;
+  do {
+    fig = IMAGE_POINT_FIGURES[rnd(0, IMAGE_POINT_FIGURES.length - 1)];
+    const angle = rnd(0, 359) * Math.PI / 180;
+    const cx0 = fig.verts.reduce((s, v) => s + fig.points[v].x, 0) / fig.verts.length;
+    const cy0 = fig.verts.reduce((s, v) => s + fig.points[v].y, 0) / fig.verts.length;
+    const anchor = { x: rnd(45, 85), y: rnd(100, 150) };
+    Z = { x: rnd(80, 125), y: rnd(75, 125) }; orig = {}; image = {};
+    fig.verts.forEach(v => {
+      const r = rotatePt(fig.points[v].x, fig.points[v].y, cx0, cy0, angle);
+      orig[v] = { x: r.x - cx0 + anchor.x, y: r.y - cy0 + anchor.y };
+      image[v] = { x: 2 * Z.x - orig[v].x, y: 2 * Z.y - orig[v].y };
+    });
+  } while (!fig.verts.every(v => inside(orig[v]) && inside(image[v])) || Math.min(...fig.verts.map(v => Math.hypot(orig[v].x - Z.x, orig[v].y - Z.y))) < 22);
+  const poly = (o, fill, stroke) => `<polygon points="${fig.verts.map(v => `${o[v].x.toFixed(1)},${o[v].y.toFixed(1)}`).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
   return {
-    visual,
+    visual: `<svg viewBox="0 0 200 200" class="mt-shape">${poly(orig, "#dbeafe", "#2563eb")}${poly(image, "#fed7aa", "#ea580c")}</svg>`,
     prompt: "Die orange Figur ist das Bild der blauen Figur bei einer Punktspiegelung. Tippe auf die ungefähre Lage des Spiegelzentrums Z.",
-    answerType: "hotspot",
-    hotspotMode: "point",
-    viewBox: "0 0 200 200",
-    target: { x: Z.x, y: Z.y },
-    tolerance: 18
+    answerType: "hotspot", hotspotMode: "point", viewBox: "0 0 200 200", target: { x: Z.x, y: Z.y }, tolerance: 14, solution: why
   };
 }
 
@@ -4278,12 +4266,13 @@ function triMiniSVG(pts) {
 // Alle bekannten Formen als kleine Vorlage, jeweils oben links platziert -
 // eine zufällige Verschiebung (jx/jy) sorgt dafür, dass die Figur nicht immer an
 // derselben Stelle startet.
+// Nur Figuren ohne Symmetrie: Bei Quadrat oder Parallelogramm sähen mehrere Antworten gleich aus.
 const DOUBLE_REFLECT_SHAPES = [
-  [{ x: 40, y: 40 }, { x: 80, y: 40 }, { x: 40, y: 70 }],
-  [{ x: 40, y: 40 }, { x: 65, y: 40 }, { x: 40, y: 80 }],
-  [{ x: 35, y: 35 }, { x: 65, y: 35 }, { x: 65, y: 65 }, { x: 35, y: 65 }],
-  [{ x: 45, y: 30 }, { x: 75, y: 50 }, { x: 55, y: 80 }, { x: 30, y: 55 }],
-  [{ x: 30, y: 30 }, { x: 70, y: 30 }, { x: 85, y: 60 }, { x: 45, y: 60 }]
+  [{ x: 30, y: 35 }, { x: 82, y: 35 }, { x: 30, y: 65 }],
+  [{ x: 30, y: 30 }, { x: 48, y: 30 }, { x: 48, y: 66 }, { x: 80, y: 66 }, { x: 80, y: 84 }, { x: 30, y: 84 }],
+  [{ x: 35, y: 30 }, { x: 80, y: 44 }, { x: 44, y: 58 }, { x: 44, y: 86 }, { x: 35, y: 86 }],
+  [{ x: 30, y: 30 }, { x: 82, y: 30 }, { x: 54, y: 72 }, { x: 30, y: 72 }],
+  [{ x: 28, y: 32 }, { x: 84, y: 32 }, { x: 84, y: 46 }, { x: 44, y: 46 }, { x: 44, y: 74 }, { x: 28, y: 74 }]
 ];
 function generateDoubleReflectionMC() {
   const base = DOUBLE_REFLECT_SHAPES[rnd(0, DOUBLE_REFLECT_SHAPES.length - 1)];
@@ -4317,50 +4306,47 @@ function generateDoubleReflectionMC() {
   const axis2Svg = `<line x1="10" y1="${axis2Y}" x2="190" y2="${axis2Y}" stroke="#dc2626" stroke-width="3" stroke-dasharray="7,5"/><text x="150" y="${axis2Y - 8}" font-size="12" font-weight="700" fill="#dc2626">Achse 2</text>`;
   const mainSvg = `<svg viewBox="0 0 200 200" class="mt-shape">${axis1Svg}${axis2Svg}${shapePoly}</svg>`;
   const visual = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%">${mainSvg}<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:100%">${thumbs}</div></div>`;
-  return { visual, prompt: "Die Figur wird zuerst an Achse 1, dann an Achse 2 gespiegelt. Welches Ergebnis (A–D) ist richtig?", answerType: "mc", options: letters, correct: correctLetter };
+  return { visual, prompt: "Die Figur wird zuerst an Achse 1, dann an Achse 2 gespiegelt. Wie sieht die Figur am Schluss aus (A–D)?", answerType: "mc", options: letters, correct: correctLetter, solution: `Achse 1 vertauscht links und rechts, Achse 2 vertauscht oben und unten.\nZusammen ist das eine Punktspiegelung am Schnittpunkt der Achsen (Drehung um 180°): Bild ${correctLetter}.` };
 }
 
 // Die Katheten werden proportional zu p/q gezeichnet (statt immer gleich lang) -
 // so sieht jedes Dreieck visuell wirklich anders aus, nicht nur die Zahlen daneben.
-function triPanelSVG(offsetX, mirror, p, q, pLabel, qLabel, angleLabel) {
-  // Feste Mindestlänge (+20) verhindert zu kleine, unleserliche Dreiecke bei kleinem p/q.
-  const v1 = { x: 55, y: 100 };
-  const dxH = 20 + p * 5, dyV = 20 + q * 5;
-  const v2 = { x: mirror ? v1.x + dxH : v1.x - dxH, y: v1.y };
-  const v3 = { x: v1.x, y: v1.y - dyV };
-  const abs = [v1, v2, v3].map(pt => ({ x: pt.x + offsetX, y: pt.y }));
-  const [av1, av2, av3] = abs;
-  const poly = `<polygon points="${av1.x},${av1.y} ${av2.x},${av2.y} ${av3.x},${av3.y}" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>`;
-  const midP = { x: (av1.x + av2.x) / 2, y: (av1.y + av2.y) / 2 + 14 };
-  const midQ = { x: (av1.x + av3.x) / 2 + (mirror ? 16 : -16), y: (av1.y + av3.y) / 2 };
-  const angPos = { x: av1.x + (mirror ? 16 : -16), y: av1.y - 8 };
-  return `${poly}<text x="${midP.x}" y="${midP.y}" font-size="12" text-anchor="middle" fill="#334155">${pLabel}</text><text x="${midQ.x}" y="${midQ.y}" font-size="12" text-anchor="middle" fill="#334155">${qLabel}</text><text x="${angPos.x}" y="${angPos.y}" font-size="12" text-anchor="middle" fill="#334155">${angleLabel}</text>`;
+// Dreieck massstäblich aus zwei Seiten und dem eingeschlossenen Winkel, zentriert um (cx, 65)
+function triPanelSVG(cx, mirror, p, q, angleDeg) {
+  const k = 8, a = angleDeg * Math.PI / 180, m = mirror ? -1 : 1;
+  const raw = [{ x: 0, y: 0 }, { x: m * p * k, y: 0 }, { x: m * q * k * Math.cos(a), y: -q * k * Math.sin(a) }];
+  const xs = raw.map(v => v.x), ys = raw.map(v => v.y);
+  const ox = cx - (Math.min(...xs) + Math.max(...xs)) / 2, oy = 65 - (Math.min(...ys) + Math.max(...ys)) / 2;
+  const [V, P, Q] = raw.map(v => ({ x: v.x + ox, y: v.y + oy }));
+  const f = n => n.toFixed(1), c = { x: (V.x + P.x + Q.x) / 3, y: (V.y + P.y + Q.y) / 3 };
+  const text = (x, y, t, col) => `<text x="${f(x)}" y="${f(y + 4)}" font-size="12" font-weight="600" text-anchor="middle" fill="${col}">${t}</text>`;
+  // Beschriftung senkrecht zur Seite nach aussen
+  const side = (A, B, t) => { const L = Math.hypot(B.x - A.x, B.y - A.y); let nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L; const M = { x: A.x + (B.x - A.x) * 0.62, y: A.y + (B.y - A.y) * 0.62 }; if ((M.x - c.x) * nx + (M.y - c.y) * ny < 0) { nx = -nx; ny = -ny; } return text(M.x + nx * 19, M.y + ny * 11, t, "#334155"); };
+  const h = a / 2, arcEnd = r => `${f(V.x + m * r)},${f(V.y)} A ${r} ${r} 0 0 ${mirror ? 1 : 0} ${f(V.x + m * r * Math.cos(a))},${f(V.y - r * Math.sin(a))}`;
+  return `<polygon points="${[V, P, Q].map(v => `${f(v.x)},${f(v.y)}`).join(" ")}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<path d="M ${arcEnd(11)}" fill="none" stroke="#dc2626" stroke-width="1.8"/>` +
+    text(V.x - m * Math.cos(h) * 16, V.y + Math.sin(h) * 13, `${angleDeg}°`, "#dc2626") + side(V, P, `${p} cm`) + side(V, Q, `${q} cm`);
 }
 function triSideFromSAS(p, q, angleDeg) { return Math.sqrt(p * p + q * q - 2 * p * q * Math.cos(angleDeg * Math.PI / 180)); }
 function generateTriangleCongruentTruth() {
-  const angles = [30, 40, 50, 60, 70, 80, 100, 110, 120, 130, 140, 150];
-  const p = rnd(4, 9), q = rnd(4, 9), angle = angles[rnd(0, angles.length - 1)];
-  const r1 = triSideFromSAS(p, q, angle);
-  const isCongruent = Math.random() < 0.5;
-  let p2 = p, q2 = q, angle2 = angle, r2 = r1;
+  const angles = [30, 40, 50, 60, 70, 80, 100, 110, 120, 130, 140];
+  const p = rnd(4, 9); let q; do { q = rnd(4, 9); } while (q === p);
+  const angle = pickOne(angles), isCongruent = Math.random() < 0.5;
+  const key = (a, b, w) => [a, b, triSideFromSAS(a, b, w)].map(v => v.toFixed(2)).sort().join("|");
+  let p2 = p, q2 = q, angle2 = angle;
   if (!isCongruent) {
-    const sorted1 = [p, q, r1].map(v => Math.round(v * 100) / 100).sort((a, b) => a - b);
-    let tries = 0;
     do {
-      const which = rnd(0, 2);
       p2 = p; q2 = q; angle2 = angle;
-      if (which === 0) { const delta = [-3, -2, 2, 3][rnd(0, 3)]; p2 = Math.min(9, Math.max(3, p + delta)); if (p2 === p) p2 = p - 3; }
-      else if (which === 1) { const delta = [-3, -2, 2, 3][rnd(0, 3)]; q2 = Math.min(9, Math.max(3, q + delta)); if (q2 === q) q2 = q - 3; }
-      else { const delta = [-40, -25, 25, 40][rnd(0, 3)]; angle2 = Math.min(165, Math.max(15, angle + delta)); if (angle2 === angle) angle2 = angle > 90 ? angle - 40 : angle + 40; }
-      r2 = triSideFromSAS(p2, q2, angle2);
-      tries++;
-    } while (JSON.stringify([p2, q2, Math.round(r2 * 100) / 100].sort((a, b) => a - b)) === JSON.stringify(sorted1) && tries < 8);
+      const which = rnd(0, 2), delta = pickOne([-2, -1, 1, 2]);
+      if (which === 0) p2 = p + delta; else if (which === 1) q2 = q + delta; else angle2 = angle + pickOne([-30, -20, 20, 30]);
+    } while (p2 < 3 || q2 < 3 || p2 > 9 || q2 > 9 || angle2 < 25 || angle2 > 150 || key(p, q, angle) === key(p2, q2, angle2));
   }
-  const mirror2 = Math.random() < 0.5;
-  const panel1 = triPanelSVG(15, false, p, q, `${p} cm`, `${q} cm`, `${angle}°`);
-  const panel2 = triPanelSVG(125, mirror2, p2, q2, `${p2} cm`, `${q2} cm`, `${angle2}°`);
-  const visual = `<svg viewBox="0 0 260 130" class="mt-shape">${panel1}${panel2}</svg>`;
-  return { visual, prompt: "Sind diese beiden Dreiecke kongruent?", answerType: "boolean", correct: isCongruent ? 1 : 0 };
+  // Seiten vertauscht oder gespiegelt gezeichnet: Die Lage spielt für die Kongruenz keine Rolle
+  if (Math.random() < 0.5) [p2, q2] = [q2, p2];
+  const visual = `<svg viewBox="0 0 300 130" class="mt-shape mt-wide">${triPanelSVG(75, false, p, q, angle)}${triPanelSVG(225, Math.random() < 0.5, p2, q2, angle2)}</svg>`;
+  const data = `Dreieck 1: Seiten ${p} cm und ${q} cm, Winkel dazwischen ${angle}°\nDreieck 2: Seiten ${p2} cm und ${q2} cm, Winkel dazwischen ${angle2}°`;
+  return { visual, prompt: "Sind diese beiden Dreiecke kongruent (deckungsgleich)?", answerType: "boolean", correct: isCongruent ? 1 : 0,
+    solution: `${data}\n${isCongruent ? "Zwei Seiten und der Winkel dazwischen stimmen überein → kongruent. Die Lage der Dreiecke spielt keine Rolle." : `${angle !== angle2 ? "Der Winkel zwischen den Seiten ist verschieden" : "Eine Seite ist verschieden lang"} → nicht kongruent.`}` };
 }
 
 /* ---- Konstruktionen (Mittelsenkrechte/Winkelhalbierende) ohne echten Zirkel:
@@ -4413,130 +4399,111 @@ function arcThroughTwoPoints(center, r, P1, P2, color) {
   return arcPolyline(center, r, th1 - extra, th1 + diff + extra, color);
 }
 function generateMittelsenkrechteConstructPoint() {
-  let A, B, d;
-  do { A = { x: rnd(30, 80), y: rnd(50, 150) }; B = { x: rnd(120, 170), y: rnd(50, 150) }; d = Math.hypot(B.x - A.x, B.y - A.y); } while (d < 70 || d > 150);
-  const r = d / 2 + rnd(15, 35);
-  const [I1, I2] = circleCircleIntersections(A, r, B, r);
-  const arcA = arcThroughTwoPoints(A, r, I1, I2);
-  const arcB = arcThroughTwoPoints(B, r, I1, I2);
-  const segAB = `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>`;
-  const labelA = `<circle cx="${A.x}" cy="${A.y}" r="4" fill="#1e293b"/><text x="${(A.x - 14).toFixed(1)}" y="${(A.y + 5).toFixed(1)}" font-size="13" font-weight="700" fill="#1e293b">A</text>`;
-  const labelB = `<circle cx="${B.x}" cy="${B.y}" r="4" fill="#1e293b"/><text x="${(B.x + 8).toFixed(1)}" y="${(B.y + 5).toFixed(1)}" font-size="13" font-weight="700" fill="#1e293b">B</text>`;
-  const clamp = (v) => Math.max(6, Math.min(194, v));
-  const I1c = { x: clamp(I1.x), y: clamp(I1.y) };
-  const knownPt = `<circle cx="${I1c.x.toFixed(1)}" cy="${I1c.y.toFixed(1)}" r="5" fill="#16a34a"/><text x="${(I1c.x + 8).toFixed(1)}" y="${(I1c.y - 6).toFixed(1)}" font-size="13" font-weight="700" fill="#16a34a">S1</text>`;
-  const target = { x: clamp(I2.x), y: clamp(I2.y) };
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${arcA}${arcB}${segAB}${labelA}${labelB}${knownPt}</svg>`;
+  let A, B, d, r, I1, I2;
+  const inside = p => p.x >= 14 && p.x <= 180 && p.y >= 20 && p.y <= 186;
+  do {
+    A = { x: rnd(30, 80), y: rnd(60, 140) }; B = { x: rnd(120, 170), y: rnd(60, 140) }; d = Math.hypot(B.x - A.x, B.y - A.y);
+    r = d / 2 + rnd(10, 30);
+    [I1, I2] = circleCircleIntersections(A, r, B, r);
+    if (Math.random() < 0.5) [I1, I2] = [I2, I1];
+  } while (d < 70 || d > 130 || !inside(I1) || !inside(I2) || Math.hypot(I1.x - I2.x, I1.y - I2.y) < 45);
+  const arcA = arcThroughTwoPoints(A, r, I1, I2), arcB = arcThroughTwoPoints(B, r, I1, I2);
+  const segAB = `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#334155" stroke-width="2.5"/>`;
+  const labelA = `<circle cx="${A.x}" cy="${A.y}" r="4" fill="#1e293b"/><text x="${A.x - 15}" y="${A.y + 5}" font-size="13" font-weight="700" fill="#1e293b">A</text>`;
+  const labelB = `<circle cx="${B.x}" cy="${B.y}" r="4" fill="#1e293b"/><text x="${B.x + 8}" y="${B.y + 5}" font-size="13" font-weight="700" fill="#1e293b">B</text>`;
+  const knownPt = `<circle cx="${I1.x.toFixed(1)}" cy="${I1.y.toFixed(1)}" r="5" fill="#16a34a"/><text x="${(I1.x + 8).toFixed(1)}" y="${(I1.y - 6).toFixed(1)}" font-size="13" font-weight="700" fill="#16a34a">S₁</text>`;
   return {
-    visual,
-    prompt: "Die beiden Kreisbögen um A und B (gleicher Radius) schneiden sich zweimal. Ein Schnittpunkt S1 ist markiert. Tippe auf die Lage des zweiten Schnittpunkts - beide zusammen legen die Mittelsenkrechte von AB fest.",
-    answerType: "hotspot", hotspotMode: "point", viewBox: "0 0 200 200", target, tolerance: 14
+    visual: `<svg viewBox="0 0 200 200" class="mt-shape">${arcA}${arcB}${segAB}${labelA}${labelB}${knownPt}</svg>`,
+    prompt: "Mittelsenkrechte von AB: Die Kreisbögen um A und B haben den gleichen Radius. Sie schneiden sich in S₁ und in einem zweiten Punkt. Tippe auf den zweiten Schnittpunkt S₂.",
+    answerType: "hotspot", hotspotMode: "point", viewBox: "0 0 200 200", target: { x: I2.x, y: I2.y }, tolerance: 14,
+    solution: "S₂ liegt auf der anderen Seite der Strecke AB, dort wo sich die beiden Bögen kreuzen. Die Gerade durch S₁ und S₂ ist die Mittelsenkrechte: Jeder Punkt auf ihr ist von A und B gleich weit entfernt."
   };
 }
 function generateWinkelhalbierendeConstructPoint() {
-  // Bereiche für Z/Winkel/Radius bewusst so gewählt, dass P und Q (Z + r1 in Schenkelrichtung)
-  // im ungünstigsten Fall (steilster Winkel, grösster Radius) immer innerhalb der viewBox bleiben.
-  const Z = { x: rnd(45, 85), y: rnd(90, 125) };
-  const theta = rnd(45, 100) * Math.PI / 180;
-  const rot = rnd(-15, 15) * Math.PI / 180;
-  const leg1Dir = rot, leg2Dir = rot + theta;
-  const leg1Len = clampRayLength(Z, leg1Dir, 120), leg2Len = clampRayLength(Z, leg2Dir, 120);
-  const leg1End = { x: Z.x + leg1Len * Math.cos(leg1Dir), y: Z.y + leg1Len * Math.sin(leg1Dir) };
-  const leg2End = { x: Z.x + leg2Len * Math.cos(leg2Dir), y: Z.y + leg2Len * Math.sin(leg2Dir) };
-  const r1 = rnd(45, 62);
-  const P = { x: Z.x + r1 * Math.cos(leg1Dir), y: Z.y + r1 * Math.sin(leg1Dir) };
-  const Q = { x: Z.x + r1 * Math.cos(leg2Dir), y: Z.y + r1 * Math.sin(leg2Dir) };
-  const pq = Math.hypot(Q.x - P.x, Q.y - P.y);
-  const r2 = pq * 0.75 + rnd(10, 20);
-  const [R1, R2] = circleCircleIntersections(P, r2, Q, r2);
-  const bisDir = { x: Math.cos(leg1Dir) + Math.cos(leg2Dir), y: Math.sin(leg1Dir) + Math.sin(leg2Dir) };
-  const scoreAlong = (pt) => (pt.x - Z.x) * bisDir.x + (pt.y - Z.y) * bisDir.y;
-  const R = scoreAlong(R1) > scoreAlong(R2) ? R1 : R2;
-  const arc1 = arcPolyline(Z, r1, Math.min(leg1Dir, leg2Dir) - 8 * Math.PI / 180, Math.max(leg1Dir, leg2Dir) + 8 * Math.PI / 180);
-  const arcP = arcThroughTwoPoints(P, r2, R1, R2);
-  const arcQ = arcThroughTwoPoints(Q, r2, R1, R2);
-  const leg1Line = `<line x1="${Z.x}" y1="${Z.y}" x2="${leg1End.x.toFixed(1)}" y2="${leg1End.y.toFixed(1)}" stroke="#334155" stroke-width="2.5"/>`;
-  const leg2Line = `<line x1="${Z.x}" y1="${Z.y}" x2="${leg2End.x.toFixed(1)}" y2="${leg2End.y.toFixed(1)}" stroke="#334155" stroke-width="2.5"/>`;
-  const zLabel = `<circle cx="${Z.x}" cy="${Z.y}" r="4" fill="#1e293b"/><text x="${(Z.x - 14).toFixed(1)}" y="${(Z.y + 10).toFixed(1)}" font-size="13" font-weight="700" fill="#1e293b">Z</text>`;
-  const pLabel = `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="4" fill="#1e293b"/><text x="${(P.x + 7).toFixed(1)}" y="${(P.y - 6).toFixed(1)}" font-size="12" font-weight="700" fill="#1e293b">P</text>`;
-  const qLabel = `<circle cx="${Q.x.toFixed(1)}" cy="${Q.y.toFixed(1)}" r="4" fill="#1e293b"/><text x="${(Q.x + 7).toFixed(1)}" y="${(Q.y - 6).toFixed(1)}" font-size="12" font-weight="700" fill="#1e293b">Q</text>`;
-  const clamp = (v) => Math.max(6, Math.min(194, v));
-  const target = { x: clamp(R.x), y: clamp(R.y) };
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${leg1Line}${leg2Line}${arc1}${arcP}${arcQ}${zLabel}${pLabel}${qLabel}</svg>`;
+  let S, dir1, dir2, r1, r2, P, Q, R1, R2, R;
+  const inside = p => p.x >= 14 && p.x <= 184 && p.y >= 18 && p.y <= 186;
+  do {
+    S = { x: rnd(30, 170), y: rnd(30, 170) };
+    dir1 = rnd(0, 359) * Math.PI / 180; dir2 = dir1 + rnd(40, 120) * Math.PI / 180;
+    r1 = rnd(42, 58);
+    P = { x: S.x + r1 * Math.cos(dir1), y: S.y + r1 * Math.sin(dir1) }; Q = { x: S.x + r1 * Math.cos(dir2), y: S.y + r1 * Math.sin(dir2) };
+    const pq = Math.hypot(Q.x - P.x, Q.y - P.y); r2 = pq * 0.65 + rnd(8, 16);
+    [R1, R2] = circleCircleIntersections(P, r2, Q, r2);
+    // Schnittpunkt im Innern des Winkels (weiter weg vom Scheitelpunkt)
+    R = Math.hypot(R1.x - S.x, R1.y - S.y) > Math.hypot(R2.x - S.x, R2.y - S.y) ? R1 : R2;
+  } while (![P, Q, R].every(inside) || Math.hypot(R.x - S.x, R.y - S.y) < r1 + 12);
+  const len1 = clampRayLength(S, dir1, 110), len2 = clampRayLength(S, dir2, 110), deg = Math.PI / 180;
+  const ray = (dir, len) => `<line x1="${S.x}" y1="${S.y}" x2="${(S.x + len * Math.cos(dir)).toFixed(1)}" y2="${(S.y + len * Math.sin(dir)).toFixed(1)}" stroke="#334155" stroke-width="2.5"/>`;
+  const shortArc = C => { const w = Math.atan2(R.y - C.y, R.x - C.x); return arcPolyline(C, r2, w - 28 * deg, w + 28 * deg); };
+  const mid = (dir1 + dir2) / 2;
+  const dot = (p, name, dx, dy) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#1e293b"/><text x="${(p.x + dx).toFixed(1)}" y="${(p.y + dy + 4).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="#1e293b">${name}</text>`;
+  const out = (dir, s) => [Math.cos(dir + s * 1.9) * 14, Math.sin(dir + s * 1.9) * 14];
   return {
-    visual,
-    prompt: "Der erste Bogen um Z schneidet beide Schenkel in P und Q. Von P und Q aus sind zwei gleich grosse Bögen eingezeichnet. Tippe auf ihren Schnittpunkt - er liegt auf der Winkelhalbierenden.",
-    answerType: "hotspot", hotspotMode: "point", viewBox: "0 0 200 200", target, tolerance: 14
+    visual: `<svg viewBox="0 0 200 200" class="mt-shape">${ray(dir1, len1)}${ray(dir2, len2)}${arcPolyline(S, r1, dir1 - 8 * deg, dir2 + 8 * deg)}${shortArc(P)}${shortArc(Q)}${dot(S, "S", -Math.cos(mid) * 13, -Math.sin(mid) * 13)}${dot(P, "P", ...out(dir1, -1))}${dot(Q, "Q", ...out(dir2, 1))}</svg>`,
+    prompt: "Winkelhalbierende: Der Bogen um den Scheitelpunkt S schneidet die Schenkel in P und Q. Um P und Q sind zwei gleich grosse Bögen gezeichnet. Tippe auf ihren Schnittpunkt.",
+    answerType: "hotspot", hotspotMode: "point", viewBox: "0 0 200 200", target: { x: R.x, y: R.y }, tolerance: 14,
+    solution: "Die Bögen um P und Q kreuzen sich im Innern des Winkels. Die Gerade durch S und diesen Punkt ist die Winkelhalbierende."
   };
 }
 function generateMittelsenkrechteNextStepMC() {
   const angle = rnd(0, 359) * Math.PI / 180;
   const rp = (x, y) => rotatePt(x, y, 100, 100, angle);
-  const A = rp(60, 100), B = rp(140, 100);
-  const rCorrect = 55, rWrongDiff = 38;
-  const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
-  const dot = (P) => `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="4" fill="#1e293b"/>`;
-  const circ = (C, r) => `<circle cx="${C.x.toFixed(1)}" cy="${C.y.toFixed(1)}" r="${r}" fill="none" stroke="#2563eb" stroke-width="2"/>`;
-  const base = `${dot(A)}${dot(B)}${circ(A, rCorrect)}`;
+  const P = rp(62, 100), Q = rp(138, 100), M = { x: 100, y: 100 };
+  const r = 53, ux = Math.cos(angle), uy = Math.sin(angle);
+  const dot = (C, name, s) => `<circle cx="${C.x.toFixed(1)}" cy="${C.y.toFixed(1)}" r="4" fill="#1e293b"/><text x="${(C.x + s * ux * 15).toFixed(1)}" y="${(C.y + s * uy * 15 + 6).toFixed(1)}" font-size="17" font-weight="700" text-anchor="middle" fill="#1e293b">${name}</text>`;
+  const circ = (C, rr, col) => `<circle cx="${C.x.toFixed(1)}" cy="${C.y.toFixed(1)}" r="${rr}" fill="none" stroke="${col || "#dc2626"}" stroke-width="3"/>`;
+  const base = `<line x1="${P.x.toFixed(1)}" y1="${P.y.toFixed(1)}" x2="${Q.x.toFixed(1)}" y2="${Q.y.toFixed(1)}" stroke="#334155" stroke-width="2.5"/>${circ(P, r, "#2563eb")}${dot(P, "P", -1)}${dot(Q, "Q", 1)}`;
   const options = [
-    { key: "correct", svg: `${base}${circ(B, rCorrect)}` },
-    { key: "diffRadius", svg: `${base}${circ(B, rWrongDiff)}` },
-    { key: "wrongCenter", svg: `${base}${circ(mid, rCorrect)}` },
-    { key: "twiceA", svg: `${base}${circ(A, rCorrect - 20)}` }
+    { key: "correct", svg: `${base}${circ(Q, r)}` },
+    { key: "diffRadius", svg: `${base}${circ(Q, 32)}` },
+    { key: "wrongCenter", svg: `${base}${circ(M, r)}` },
+    { key: "twiceP", svg: `${base}${circ(P, 32)}` }
   ].sort(() => Math.random() - 0.5);
   const letters = ["A", "B", "C", "D"];
   let correctLetter = "", thumbs = "";
   options.forEach((o, i) => {
     const letter = letters[i];
     if (o.key === "correct") correctLetter = letter;
-    thumbs += `<div style="text-align:center"><svg viewBox="0 0 200 200" class="mt-mini-shape">${o.svg}</svg><div style="font-size:13px;font-weight:700;color:#334155">${letter}</div></div>`;
+    thumbs += `<div style="text-align:center"><svg viewBox="0 0 200 200" class="mt-mini-shape mt-mini-big">${o.svg}</svg><div style="font-size:13px;font-weight:700;color:#334155">${letter}</div></div>`;
   });
   const visual = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%"><svg viewBox="0 0 200 200" class="mt-shape">${base}</svg><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:100%">${thumbs}</div></div>`;
   return {
     visual,
-    prompt: "Der Kreisbogen um A ist schon gezeichnet. Welches Bild (A–D) zeigt den richtigen nächsten Schritt, um die Mittelsenkrechte von AB zu konstruieren?",
-    answerType: "mc", options: letters, correct: correctLetter
+    prompt: "Du konstruierst die Mittelsenkrechte der Strecke PQ. Der Kreis um P ist schon gezeichnet. Welches Bild (A–D) zeigt den richtigen nächsten Schritt (rot)?",
+    answerType: "mc", options: letters, correct: correctLetter,
+    solution: `Als Nächstes stichst du in Q ein und zeichnest einen Kreis mit der GLEICHEN Zirkelöffnung: Bild ${correctLetter}.\nDie Mittelsenkrechte geht durch die beiden Schnittpunkte.`
   };
 }
 function generateMittelsenkrechteRadiusTruth() {
-  const angle = rnd(0, 359) * Math.PI / 180;
-  const rp = (x, y) => rotatePt(x, y, 100, 100, angle);
-  const A = rp(70, 100), B = rp(130, 100);
-  const d = 60;
+  const angle = rnd(0, 359) * Math.PI / 180, ux = Math.cos(angle), uy = Math.sin(angle);
+  const A = rotatePt(70, 100, 100, 100, angle), B = rotatePt(130, 100, 100, 100, angle);
   const sufficient = Math.random() < 0.5;
-  const r = sufficient ? d / 2 + rnd(10, 30) : rnd(12, d / 2 - 5);
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">` +
-    `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>` +
-    `<circle cx="${A.x.toFixed(1)}" cy="${A.y.toFixed(1)}" r="4" fill="#1e293b"/><circle cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="4" fill="#1e293b"/>` +
-    `<circle cx="${A.x.toFixed(1)}" cy="${A.y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#2563eb" stroke-width="2"/>` +
-    `<circle cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#2563eb" stroke-width="2"/></svg>`;
-  return { visual, prompt: "Beide Kreise um A und B haben den gleichen Radius (siehe Bild). Reicht dieser Radius aus, um damit die Mittelsenkrechte von AB zu konstruieren?", answerType: "boolean", correct: sufficient ? 1 : 0 };
+  const r = sufficient ? rnd(38, 58) : rnd(14, 25);
+  const pt = (C, name, s) => `<circle cx="${C.x.toFixed(1)}" cy="${C.y.toFixed(1)}" r="4" fill="#1e293b"/><text x="${(C.x + s * ux * 13).toFixed(1)}" y="${(C.y + s * uy * 13 + 5).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="#1e293b">${name}</text>`;
+  const circ = C => `<circle cx="${C.x.toFixed(1)}" cy="${C.y.toFixed(1)}" r="${r}" fill="none" stroke="#2563eb" stroke-width="2"/>`;
+  const visual = `<svg viewBox="0 0 200 200" class="mt-shape"><line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#334155" stroke-width="2.5"/>${circ(A)}${circ(B)}${pt(A, "A", -1)}${pt(B, "B", 1)}</svg>`;
+  return { visual, prompt: "Die Kreise um A und B haben den gleichen Radius. Kann man mit diesem Radius die Mittelsenkrechte von AB konstruieren?", answerType: "boolean", correct: sufficient ? 1 : 0,
+    solution: sufficient ? "Ja: Der Radius ist grösser als die halbe Strecke AB. Die Kreise schneiden sich in zwei Punkten, durch sie geht die Mittelsenkrechte." : "Nein: Der Radius ist kleiner als die halbe Strecke AB. Die Kreise schneiden sich nicht, es gibt keine Schnittpunkte." };
 }
+// Wie im Skript M1 K1: Mittelparallele zu zwei parallelen Geraden g und h, Hilfsgerade t senkrecht dazu
 function generateMittelparalleleConstruct() {
-  const angle = rnd(0, 359) * Math.PI / 180;
-  const rp = (x, y) => rotatePt(x, y, 100, 100, angle);
-  const A = rp(60, 150), B = rp(150, 150), C = rp(90, 60);
-  function midpointConstruction(P1, P2) {
-    const d = Math.hypot(P2.x - P1.x, P2.y - P1.y);
-    const r = d / 2 + rnd(12, 24);
-    const [I1, I2] = circleCircleIntersections(P1, r, P2, r);
-    const arc1 = arcThroughTwoPoints(P1, r, I1, I2);
-    const arc2 = arcThroughTwoPoints(P2, r, I1, I2);
-    return { arc1, arc2, mid: { x: (P1.x + P2.x) / 2, y: (P1.y + P2.y) / 2 } };
-  }
-  const mAB = midpointConstruction(A, B);
-  const mAC = midpointConstruction(A, C);
-  const clamp = (v) => Math.max(6, Math.min(194, v));
-  const triPoly = `<polygon points="${A.x.toFixed(1)},${A.y.toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)} ${C.x.toFixed(1)},${C.y.toFixed(1)}" fill="none" stroke="#334155" stroke-width="2.5"/>`;
-  const lbl = (P, name, dx, dy) => `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="4" fill="#1e293b"/><text x="${(P.x + dx).toFixed(1)}" y="${(P.y + dy).toFixed(1)}" font-size="13" font-weight="700" fill="#1e293b">${name}</text>`;
-  const midLbl = (P, name) => `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="5" fill="#16a34a"/><text x="${(P.x + 8).toFixed(1)}" y="${(P.y - 6).toFixed(1)}" font-size="13" font-weight="700" fill="#16a34a">${name}</text>`;
-  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${mAB.arc1}${mAB.arc2}${mAC.arc1}${mAC.arc2}${triPoly}${lbl(A, "A", -14, 5)}${lbl(B, "B", 8, 5)}${lbl(C, "C", -5, -10)}${midLbl(mAB.mid, "M1")}${midLbl(mAC.mid, "M2")}</svg>`;
+  const angle = rnd(0, 179) * Math.PI / 180, half = rnd(28, 42), tx = rnd(-35, 35);
+  const rp = (x, y) => rotatePt(100 + x, 100 + y, 100, 100, angle);
+  const line = (P, Q, col, w, dash) => `<line x1="${P.x.toFixed(1)}" y1="${P.y.toFixed(1)}" x2="${Q.x.toFixed(1)}" y2="${Q.y.toFixed(1)}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+  const label = (P, name, col) => `<text x="${P.x.toFixed(1)}" y="${(P.y + 5).toFixed(1)}" font-size="14" font-weight="700" text-anchor="middle" fill="${col}">${name}</text>`;
+  const S1 = rp(tx, -half), S2 = rp(tx, half), r = half + rnd(8, 14);
+  const [I1, I2] = circleCircleIntersections(S1, r, S2, r);
+  const deg = Math.PI / 180, small = (C, I) => { const w = Math.atan2(I.y - C.y, I.x - C.x); return arcPolyline(C, r, w - 16 * deg, w + 16 * deg); };
+  const dot = P => `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="4" fill="#1e293b"/>`;
+  const visual = `<svg viewBox="0 0 200 200" class="mt-shape">${line(rp(-80, -half), rp(80, -half), "#2563eb", 3)}${line(rp(-80, half), rp(80, half), "#2563eb", 3)}${line(rp(tx, -half - 14), rp(tx, half + 14), "#94a3b8", 1.8, "5,4")}` +
+    `${small(S1, I1)}${small(S2, I1)}${small(S1, I2)}${small(S2, I2)}${dot(S1)}${dot(S2)}${label(rp(tx - 13, -half + 11), "S₁", "#1e293b")}${label(rp(tx - 13, half - 11), "S₂", "#1e293b")}${label(rp(74, -half - 11), "g", "#2563eb")}${label(rp(74, half + 11), "h", "#2563eb")}</svg>`;
+  const a = rp(-80, 0), b = rp(80, 0);
   return {
     visual,
-    prompt: "M1 und M2 sind die durch Konstruktion gefundenen Mittelpunkte der Seiten AB und AC. Zeichne die Mittelparallele ein: Tippe zwei Punkte, durch die sie verläuft.",
+    prompt: "g und h sind parallel, die gestrichelte Gerade steht senkrecht dazu. Zeichne die Mittelparallele von g und h ein: Tippe zwei Punkte von ihr an, möglichst weit auseinander.",
     answerType: "hotspot", hotspotMode: "line", viewBox: "0 0 200 200",
-    targetLine: { x1: clamp(mAB.mid.x), y1: clamp(mAB.mid.y), x2: clamp(mAC.mid.x), y2: clamp(mAC.mid.y) },
-    lineTolerance: 12
+    targetLine: { x1: a.x, y1: a.y, x2: b.x, y2: b.y }, lineTolerance: 10, minLineLength: 50,
+    solution: "Die Bögen um S₁ und S₂ schneiden sich in zwei Punkten. Die Gerade durch diese beiden Punkte ist die Mittelparallele: parallel zu g und h und von beiden gleich weit entfernt."
   };
 }
 function generateConstructionMixedTask() {
@@ -7158,23 +7125,23 @@ const JAHR1_CHAPTERS = [
     ex("1a-1", "Symmetrieachsen zählen", generateAxisSymmetry, "Falte die Figur gedanklich entlang einer Linie. Liegen beide Hälften genau aufeinander, ist es eine Symmetrieachse."),
     ex("1a-symachse", "Symmetrieachse erkennen", generateAxisMirrorLineMC, "Eine Symmetrieachse muss die Figur so teilen, dass beide Hälften beim Falten genau aufeinander liegen. Prüfe für jede eingezeichnete Linie, ob sie durch die Spitze(n) bzw. die Mitte gegenüberliegender Seiten verläuft."),
     ex("1a-symachse-tippen", "Symmetrieachse einzeichnen", generateSymmetryAxisHotspot, "Eine Symmetrieachse teilt die Figur in zwei spiegelgleiche Hälften. Suche zwei Punkte auf dieser Achse (z.B. eine Spitze und die Mitte der gegenüberliegenden Seite) und tippe sie an – danach kannst du beide Punkte noch feinjustieren."),
-    ex("1a-symachse-mehrere", "Mehrere Symmetrieachsen einzeichnen", generateMultiSymmetryAxisHotspot, "Quadrat, Rechteck und Rhombus haben mehrere Symmetrieachsen. Finde und zeichne nacheinander jede einzelne ein, bis alle markiert sind.")
+    ex("1a-symachse-mehrere", "Mehrere Symmetrieachsen einzeichnen", generateMultiSymmetryAxisHotspot, "Prüfe zwei Sorten von Linien: durch gegenüberliegende Ecken und durch gegenüberliegende Seitenmitten (beim Dreieck: Ecke und Mitte der Gegenseite). Falte in Gedanken: Liegen beide Hälften genau aufeinander, ist es eine Achse.")
   ]),
   chapter("1b", "Die Drehsymmetrie", [
     ex("1b-1", "Kleinsten Drehwinkel bestimmen", generateRotSymmetry, "Drehe die Figur gedanklich um ihren Mittelpunkt und zähle, wie oft sie sich bei einer vollen Drehung mit sich selbst deckt. Kleinster Drehwinkel = 360° : diese Anzahl (z.B. Quadrat: 360° : 4 = 90°)."),
-    ex("1b-doppelspieg", "Verkettete Spiegelung", generateDoubleReflectionMC, "Spiegle zuerst jeden Eckpunkt der Figur an Achse 1, und spiegle das Ergebnis danach nochmals an Achse 2. Beide Schritte müssen ausgeführt werden – nicht nur einer davon. Das Ergebnis entspricht immer einer Drehung um den Schnittpunkt der beiden Achsen.")
+    ex("1b-doppelspieg", "Verkettete Spiegelung", generateDoubleReflectionMC, "Spiegle zuerst jeden Eckpunkt der Figur an Achse 1, und spiegle das Ergebnis danach nochmals an Achse 2. Beide Schritte müssen ausgeführt werden – nicht nur einer davon. Stehen die Achsen senkrecht aufeinander, ergibt das zusammen eine Punktspiegelung am Schnittpunkt der Achsen.")
   ]),
   chapter("1c", "Die Achsenspiegelung", [
     ex("1c-x", "Spiegelung an der x-Achse", generateAxisReflectionX, "An der x-Achse bleibt x gleich, y wechselt das Vorzeichen."),
     ex("1c-y", "Spiegelung an der y-Achse", generateAxisReflectionY, "An der y-Achse bleibt y gleich, x wechselt das Vorzeichen."),
     ex("1c-bildpunkt", "Bildpunkt erkennen", generateMirrorImagePointMC, "Der Bildpunkt P' liegt auf der Senkrechten zur Spiegelachse durch P, und zwar auf der gegenüberliegenden Seite im gleichen Abstand zur Achse wie P."),
     ex("1c-bildpunkt-tippen", "Bildpunkt einzeichnen", generateImagePointHotspot, "Bei einer Spiegelung: Der Bildpunkt liegt senkrecht zur Achse auf der anderen Seite, im gleichen Abstand. Bei einer Punktspiegelung an Z: Z ist der Mittelpunkt zwischen dem Punkt und seinem Bildpunkt."),
-    ex("1c-konstruktion", "Konstruktionen: Mittelsenkrechte, Winkelhalbierende, Mittelparallele", generateConstructionMixedTask, "Mittelsenkrechte: zwei Kreisbögen mit gleichem Radius (grösser als die halbe Streckenlänge) um A und B schneiden sich in zwei Punkten - diese legen zusammen die Mittelsenkrechte fest. Winkelhalbierende: ein Bogen um den Scheitelpunkt schneidet beide Schenkel, von diesen zwei Punkten aus zwei gleich grosse Bögen schneiden sich auf der Winkelhalbierenden. Mittelparallele: verbindet die (durch Konstruktion gefundenen) Mittelpunkte zweier Seiten. Diese Konstruktionen werden auch gebraucht, um Spiegelachsen zu konstruieren.")
+    ex("1c-konstruktion", "Konstruktionen: Mittelsenkrechte, Winkelhalbierende, Mittelparallele", generateConstructionMixedTask, "Mittelsenkrechte: zwei Kreisbögen mit gleichem Radius (grösser als die halbe Streckenlänge) um A und B schneiden sich in zwei Punkten - diese legen zusammen die Mittelsenkrechte fest. Winkelhalbierende: ein Bogen um den Scheitelpunkt schneidet beide Schenkel, von diesen zwei Punkten aus zwei gleich grosse Bögen schneiden sich auf der Winkelhalbierenden. Mittelparallele zu zwei parallelen Geraden: Sie ist parallel zu beiden und von beiden gleich weit entfernt, geht also durch die Mitte einer senkrechten Verbindungsstrecke. Diese Konstruktionen werden auch gebraucht, um Spiegelachsen zu konstruieren.")
   ]),
   chapter("1d", "Die Punktspiegelung", [
     ex("1d-1", "Punktspiegelung am Nullpunkt", generatePointReflection, "Bei der Punktspiegelung am Nullpunkt wechseln beide Koordinaten das Vorzeichen."),
     ex("1d-spiegelzentrum", "Spiegelzentrum finden", generatePointReflectionCenterHotspot, "Das Zentrum einer Punktspiegelung liegt immer genau in der Mitte zwischen einem Punkt und seinem Bildpunkt."),
-    ex("1d-typ", "Abbildungstyp erkennen", generateTransformationTypeMC, "Achsenspiegelung: die Figur wird spiegelverkehrt (Wimpel zeigt in die andere Richtung). Punktspiegelung: die Figur ist um 180° gedreht (Wimpel zeigt exakt entgegengesetzt, aber nicht spiegelverkehrt). Verschiebung: gleiche Ausrichtung, nur an anderer Stelle. Drehung: um 90° oder 270° gedreht, aber nicht spiegelverkehrt."),
+    ex("1d-typ", "Abbildungstyp erkennen", generateTransformationTypeMC, "Achsenspiegelung: die Figur ist seitenverkehrt (Umlaufsinn umgekehrt). Punktspiegelung: die Figur steht auf dem Kopf (um 180° gedreht), ist aber nicht seitenverkehrt. Verschiebung: gleiche Ausrichtung, nur an anderer Stelle. Drehung: um 90° oder 270° gedreht, aber nicht spiegelverkehrt."),
     ex("1d-eigen", "Eigenschaften von Kongruenzabbildungen", generateTransformTruth, "Bei allen vier Kongruenzabbildungen (Achsenspiegelung, Punktspiegelung, Verschiebung, Drehung) bleiben Streckenlängen und Winkel erhalten – nur die Lage und manchmal die Orientierung ändern sich."),
     ex("1d-kongruent", "Kongruent oder nicht?", generateTriangleCongruentTruth, "Zwei Dreiecke sind kongruent, wenn sie in allen Seitenlängen und Winkeln übereinstimmen (z.B. in zwei Seiten und dem eingeschlossenen Winkel). Vergleiche die angegebenen Masse beider Dreiecke genau.")
   ]),
@@ -8182,6 +8149,7 @@ function checkAnswer(task, bufferStr) {
       const used = new Array(needed).fill(false);
       for (let i = 0; i < nums.length; i += 4) {
         const [px1, py1, px2, py2] = [nums[i], nums[i + 1], nums[i + 2], nums[i + 3]];
+        if (task.minLineLength && Math.hypot(px2 - px1, py2 - py1) < task.minLineLength) return false;
         let matched = false;
         for (let ti = 0; ti < needed; ti++) {
           if (used[ti]) continue;

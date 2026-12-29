@@ -653,7 +653,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-24.9</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-29.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1989,6 +1989,7 @@
         <div class="lp21-code">M.1.B.1 i, j <span class="lp21-zyklus">Zyklus 3</span></div>
         <p class="lp21-desc">„können arithmetische Zusammenhänge durch systematisches Variieren von Zahlen, Stellenwerten und Operationen erforschen … Erweiterung: können arithmetische Muster bilden, weiterführen, verändern und algebraisch beschreiben.“</p>
         <ul class="lp21-list">
+          <li><strong>Jahr 1:</strong> Negative Zahlen (Zahlenfolgen weiterführen)</li>
           <li><strong>Jahr 2:</strong> Gleichungen, Folgen und Wurzeln (Zahlenfolge fortsetzen)</li>
           <li><strong>Jahr 3:</strong> Vom Bild zum Term</li>
           <li><strong>Jahr 3:</strong> Fibonacci-Folge und Goldener Schnitt</li>
@@ -5780,6 +5781,19 @@ function generateFachbegriff(maxTier) {
    KAPITEL- UND KATEGORIE-STRUKTUR
    ========================================================================= */
 const EXERCISE_INFO = {
+  "4a-netz": { d: "Entscheide, ob sich ein Netz aus sechs Quadraten zu einem Würfel falten lässt.", g: "Würfelnetze erkennen und begründen, warum ein Netz keines ist." },
+  "4a-netz-augen": { d: "Bestimme eine fehlende Augenzahl im Netz eines Spielwürfels.", g: "Gegenüberliegende Flächen im Würfelnetz erkennen." },
+  "4a-netz-koerper": { d: "Ordne einem Netz den passenden Körper zu.", g: "Netze von Prismen und Pyramiden erkennen." },
+  "4b-anzahl": { d: "Bestimme, aus wie vielen Würfeln ein Würfelkörper besteht.", g: "Bei einem Würfelkörper die Anzahl Würfel bestimmen." },
+  "4b-ansicht": { d: "Wähle die richtige Ansicht eines Würfelkörpers von vorne, von rechts oder von oben.", g: "Die drei Ansichten eines Würfelkörpers erkennen." },
+  "4b-koerper": { d: "Finde den Würfelkörper, der zu drei Ansichten passt.", g: "Einen Körper aus seinen drei Ansichten erkennen." },
+  "6a-folge": { d: "Finde das Muster einer Zahlenfolge und führe sie im Minusbereich weiter.", g: "Zahlenfolgen erkennen und weiterführen." },
+  "7b-parallelo-flaeche": { d: "Berechne den Flächeninhalt, eine Höhe oder die Grundseite eines Parallelenvierecks.", g: "Den Flächeninhalt von Parallelenvierecken berechnen." },
+  "7b-trapez-flaeche": { d: "Berechne den Flächeninhalt oder eine fehlende Strecke eines Trapezes.", g: "Den Flächeninhalt von Trapezen mit der Mittellinie berechnen." },
+  "8a-ausklammern": { d: "Klammere aus einem Term einen möglichst grossen Faktor aus.", g: "Terme mit dem Distributivgesetz ausklammern." },
+  "8a-ausklammern-luecke": { d: "Ergänze beim Ausklammern den Faktor oder die Klammer.", g: "Ausklammern als Umkehrung des Ausmultiplizierens verstehen." },
+  "m2-2b-kathetensatz": { d: "Berechne mit dem Kathetensatz eine Kathete, einen Hypotenusenabschnitt oder die Hypotenuse.", g: "Den Kathetensatz kennen und anwenden." },
+  "m2-2b-hoehensatz": { d: "Berechne mit dem Höhensatz die Höhe, einen Hypotenusenabschnitt, den Flächeninhalt oder den Umfang.", g: "Den Höhensatz kennen und anwenden." },
   "bw-sach-1": { d: "Löse kurze Sachaufgaben aus dem Alltag (Einkauf, Fahrplan, Rezept, Garten, Sparen).", g: "Sachsituationen in Rechnungen übersetzen und Ergebnisse prüfen." },
   "bw-ueberschlag-1": { d: "Wähle durch Überschlagen das Ergebnis mit der richtigen Grössenordnung.", g: "Ergebnisse überschlagen und auf Plausibilität prüfen." },
   "bw-bruch-kopf": { d: "Addiere oder subtrahiere einfache Brüche im Kopf.", g: "Einfache Bruchrechnungen ohne Hilfsmittel lösen." },
@@ -7257,6 +7271,405 @@ function generateGoldenRatio() {
   return { visual: null, prompt: `In der Fibonacci-Folge folgt auf ${fib[i]} die Zahl ${fib[i + 1]}. Berechne ${fib[i + 1]} : ${fib[i]} auf 3 Dezimalen.`, answerType: "number", correct: q, solution: `${fib[i + 1]} : ${fib[i]} ≈ ${q}\nDie Quotienten benachbarter Fibonacci-Zahlen nähern sich der Goldenen Zahl 1.618 an.` };
 }
 
+/* ---- Ergänzte Übungen (Lücken aus der Übungsprüfung): Netze, Ansichten, Zahlenfolgen, Vierecksflächen, Ausklammern, Höhen-/Kathetensatz ---- */
+// Würfelnetze: Sechslinge erzeugen und einen Würfel darüber abrollen. Jedes Feld erhält die Seite, die dort unten liegt.
+function netzFalten(cells) {
+  const key = (r, c) => r + "," + c, set = new Set(cells.map(([r, c]) => key(r, c))), seite = {};
+  // Lage des Würfels: [unten, oben, nord, süd, west, ost] mit Seiten 0–5, gegenüber sind 0/1, 2/3, 4/5
+  const roll = { "-1,0": ([u, o, n, s, w, e]) => [n, s, o, u, w, e], "1,0": ([u, o, n, s, w, e]) => [s, n, u, o, w, e], "0,-1": ([u, o, n, s, w, e]) => [w, e, n, s, o, u], "0,1": ([u, o, n, s, w, e]) => [e, w, n, s, u, o] };
+  const todo = [[cells[0], [0, 1, 2, 3, 4, 5]]];
+  seite[key(...cells[0])] = 0;
+  while (todo.length) {
+    const [[r, c], lage] = todo.pop();
+    for (const d in roll) {
+      const [dr, dc] = d.split(",").map(Number), k = key(r + dr, c + dc);
+      if (!set.has(k) || seite[k] !== undefined) continue;
+      const neu = roll[d](lage);
+      seite[k] = neu[0];
+      todo.push([[r + dr, c + dc], neu]);
+    }
+  }
+  return cells.map(([r, c]) => seite[key(r, c)]);
+}
+let sechslingeCache = null;
+function sechslinge() {
+  if (sechslingeCache) return sechslingeCache;
+  const norm = cs => { const r0 = Math.min(...cs.map(c => c[0])), c0 = Math.min(...cs.map(c => c[1])); return cs.map(([r, c]) => [r - r0, c - c0]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
+  let stufe = new Map([["", [[0, 0]]]]);
+  for (let n = 2; n <= 6; n++) {
+    const next = new Map();
+    stufe.forEach(cs => cs.forEach(([r, c]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+      if (cs.some(p => p[0] === r + dr && p[1] === c + dc)) return;
+      const neu = norm([...cs, [r + dr, c + dc]]);
+      next.set(JSON.stringify(neu), neu);
+    })));
+    stufe = next;
+  }
+  const res = { netz: [], reihe: [], block: [], doppelt: [] };
+  stufe.forEach(cells => {
+    const has = (r, c) => cells.some(p => p[0] === r && p[1] === c), seiten = netzFalten(cells), n = { cells, seiten };
+    if (new Set(seiten).size === 6) res.netz.push(n);
+    else if (cells.some(([r, c]) => [0, 1, 2, 3, 4].every(i => has(r, c + i)) || [0, 1, 2, 3, 4].every(i => has(r + i, c)))) res.reihe.push(n);
+    else if (cells.some(([r, c]) => has(r, c + 1) && has(r + 1, c) && has(r + 1, c + 1))) res.block.push(n);
+    else res.doppelt.push(n);
+  });
+  return (sechslingeCache = res);
+}
+function netzSVG(cells, texte, marke) {
+  const R = Math.max(...cells.map(c => c[0])) + 1, C = Math.max(...cells.map(c => c[1])) + 1, s = Math.min(54, 220 / Math.max(R, C));
+  const x0 = (240 - C * s) / 2, y0 = (240 - R * s) / 2;
+  return `<svg viewBox="0 ${(y0 - 4).toFixed(1)} 240 ${(R * s + 8).toFixed(1)}" class="mt-shape mt-fill" style="height:auto">${cells.map(([r, c], i) => `<rect x="${(x0 + c * s).toFixed(1)}" y="${(y0 + r * s).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${i === marke ? "#fde68a" : "#dbeafe"}" stroke="#1e3a8a" stroke-width="2.5"/>${texte[i] === "" ? "" : `<text x="${(x0 + (c + 0.5) * s).toFixed(1)}" y="${(y0 + (r + 0.5) * s + s * 0.17).toFixed(1)}" font-size="${(s * 0.48).toFixed(1)}" font-weight="700" text-anchor="middle" fill="#1e293b">${texte[i]}</text>`}`).join("")}</svg>`;
+}
+const NETZ_BUCHSTABEN = ["A", "B", "C", "D", "E", "F"];
+function generateCubeNetTruth() {
+  const S = sechslinge(), art = Math.random() < 0.5 ? "netz" : pickOne(["reihe", "block", "doppelt", "doppelt"]);
+  const { cells, seiten } = pickOne(S[art]), L = NETZ_BUCHSTABEN;
+  let why;
+  if (art === "netz") {
+    const paare = [0, 2, 4].map(k => [L[seiten.indexOf(k)], L[seiten.indexOf(k + 1)]].sort().join(" und ")).sort();
+    why = `Ja. Beim Falten bekommt jede Würfelfläche genau ein Quadrat.\nGegenüber liegen: ${paare.join(", ")}.`;
+  } else {
+    const i = seiten.findIndex((s, k) => seiten.indexOf(s) !== k), j = seiten.indexOf(seiten[i]);
+    const grund = { reihe: "Mehr als 4 Quadrate liegen in einer Reihe.", block: "Vier Quadrate bilden einen 2 × 2-Block.", doppelt: "Beim Falten überlappen sich zwei Quadrate." }[art];
+    // Beim 2 × 2-Block hängt es vom Falten ab, welche zwei Quadrate aufeinander liegen
+    why = `Nein. ${grund}\n${art === "block" ? "An einer Würfelecke treffen sich aber nur drei Flächen, also überlappen sich zwei Quadrate." : `${L[j]} und ${L[i]} landen auf derselben Würfelfläche, eine andere Fläche bleibt offen.`}`;
+  }
+  return { visual: netzSVG(cells, L), prompt: "Wahr oder falsch? Dieses Netz ist ein Würfelnetz.", answerType: "boolean", correct: art === "netz" ? 1 : 0, solution: why };
+}
+function generateCubeNetDice() {
+  const { cells, seiten } = pickOne(sechslinge().netz.filter(n => Math.max(...n.cells.map(c => c[1])) > Math.max(...n.cells.map(c => c[0])))), gegen = i => seiten.indexOf(seiten[i] ^ 1);
+  // Augenzahlen: drei Paare mit Summe 7
+  const paare = shuffleArr([[1, 6], [2, 5], [3, 4]]).map(p => Math.random() < 0.5 ? p : [p[1], p[0]]);
+  const augen = seiten.map(s => paare[s >> 1][s & 1]);
+  const ziel = rnd(0, 5), partner = gegen(ziel);
+  // Aus jedem anderen Paar nur eine Zahl zeigen: So hilft nur das Gegenüber, nicht das Ausschliessen
+  const andere = [0, 1, 2, 3, 4, 5].filter(i => i !== ziel && i !== partner), zeig = new Set([partner]);
+  andere.forEach(i => { if (!zeig.has(i) && !zeig.has(gegen(i)) && i < gegen(i)) zeig.add(Math.random() < 0.5 ? i : gegen(i)); });
+  const texte = cells.map((_, i) => i === ziel ? "?" : zeig.has(i) ? augen[i] : "");
+  const [a, b] = [cells[ziel], cells[partner]];
+  const inReihe = (a[0] === b[0] && Math.abs(a[1] - b[1]) === 2 && cells.some(c => c[0] === a[0] && c[1] === (a[1] + b[1]) / 2)) || (a[1] === b[1] && Math.abs(a[0] - b[0]) === 2 && cells.some(c => c[1] === a[1] && c[0] === (a[0] + b[0]) / 2));
+  return { visual: netzSVG(cells, texte, ziel), prompt: "Netz eines Spielwürfels: Gegenüberliegende Augenzahlen ergeben zusammen 7. Welche Zahl gehört zum Fragezeichen?", answerType: "number", correct: augen[ziel],
+    solution: `${inReihe ? `Das Feld mit der ${augen[partner]} liegt in derselben Reihe, mit genau einem Quadrat dazwischen` : `Falte in Gedanken: Das Feld mit der ${augen[partner]} landet auf der anderen Seite des Würfels`}. Die beiden Flächen liegen also gegenüber.\n7 − ${augen[partner]} = ${augen[ziel]}` };
+}
+// Netze anderer Körper: Liste von Vielecken { p: Punkte, g: Grund-/Deckfläche }
+function nEckAnKante(P, Q, n) {
+  // regelmässiges n-Eck links der Strecke PQ
+  const pts = [P, Q], w = 2 * Math.PI / n;
+  let [dx, dy] = [Q[0] - P[0], Q[1] - P[1]];
+  for (let i = 2; i < n; i++) { [dx, dy] = [dx * Math.cos(w) - dy * Math.sin(w), dx * Math.sin(w) + dy * Math.cos(w)]; const L = pts[pts.length - 1]; pts.push([L[0] + dx, L[1] + dy]); }
+  return pts;
+}
+function prismaNetz(n) {
+  const H = pickOne([1.3, 1.6, 2, 2.4]), i = rnd(0, n - 1), j = rnd(0, n - 1), fl = [];
+  for (let k = 0; k < n; k++) fl.push({ p: [[k, 0], [k + 1, 0], [k + 1, H], [k, H]] });
+  fl.push({ p: nEckAnKante([i, H], [i + 1, H], n), g: 1 }, { p: nEckAnKante([j + 1, 0], [j, 0], n), g: 1 });
+  return fl;
+}
+function quaderNetz() {
+  const [a, b, c] = shuffleArr([1, 1.5, 2.2]), w = [a, b, a, b], x = [0, a, a + b, 2 * a + b, 2 * a + 2 * b], i = rnd(0, 3), j = rnd(0, 3), fl = [];
+  for (let k = 0; k < 4; k++) fl.push({ p: [[x[k], 0], [x[k + 1], 0], [x[k + 1], c], [x[k], c]] });
+  const t1 = w[i] === a ? b : a, t2 = w[j] === a ? b : a;
+  fl.push({ p: [[x[i], c], [x[i + 1], c], [x[i + 1], c + t1], [x[i], c + t1]], g: 1 }, { p: [[x[j], 0], [x[j + 1], 0], [x[j + 1], -t2], [x[j], -t2]], g: 1 });
+  return fl;
+}
+function pyramideNetz(n) {
+  const G = nEckAnKante([0, 0], [1, 0], n), inkreis = 0.5 / Math.tan(Math.PI / n), t = inkreis + pickOne([0.45, 0.65, 0.9]), fl = [{ p: G, g: 1 }];
+  G.forEach((P, k) => { const Q = G[(k + 1) % n], dx = Q[0] - P[0], dy = Q[1] - P[1]; fl.push({ p: [P, Q, [(P[0] + Q[0]) / 2 + dy * t, (P[1] + Q[1]) / 2 - dx * t]] }); });
+  return fl;
+}
+function tetraederNetz() {
+  const h = Math.sqrt(3) / 2;
+  if (Math.random() < 0.5) return [{ p: [[0.5, h], [1.5, h], [1, 0]], g: 1 }, { p: [[0, 0], [1, 0], [0.5, h]] }, { p: [[1, 0], [2, 0], [1.5, h]] }, { p: [[0.5, h], [1.5, h], [1, 2 * h]] }];
+  return [{ p: [[0, 0], [1, 0], [0.5, h]], g: 1 }, { p: [[1, 0], [1.5, h], [0.5, h]] }, { p: [[1, 0], [2, 0], [1.5, h]] }, { p: [[2, 0], [2.5, h], [1.5, h]] }];
+}
+const KOERPER_NETZE = [
+  { name: "Quader", netz: quaderNetz, why: "6 Rechtecke, je zwei gegenüberliegende sind kongruent", nah: ["Würfel", "dreiseitiges Prisma", "quadratische Pyramide"] },
+  { name: "dreiseitiges Prisma", netz: () => prismaNetz(3), why: "2 Dreiecke (Grund- und Deckfläche) und 3 Rechtecke", nah: ["Tetraeder", "Quader", "quadratische Pyramide"] },
+  { name: "fünfseitiges Prisma", netz: () => prismaNetz(5), why: "2 Fünfecke (Grund- und Deckfläche) und 5 Rechtecke", nah: ["fünfseitige Pyramide", "sechsseitiges Prisma", "Quader"] },
+  { name: "sechsseitiges Prisma", netz: () => prismaNetz(6), why: "2 Sechsecke (Grund- und Deckfläche) und 6 Rechtecke", nah: ["sechsseitige Pyramide", "fünfseitiges Prisma", "Quader"] },
+  { name: "Tetraeder", netz: tetraederNetz, why: "4 kongruente gleichseitige Dreiecke", nah: ["quadratische Pyramide", "dreiseitiges Prisma", "fünfseitige Pyramide"] },
+  { name: "quadratische Pyramide", netz: () => pyramideNetz(4), why: "1 Quadrat als Grundfläche und 4 Dreiecke", nah: ["Tetraeder", "Quader", "fünfseitige Pyramide"] },
+  { name: "fünfseitige Pyramide", netz: () => pyramideNetz(5), why: "1 Fünfeck als Grundfläche und 5 Dreiecke", nah: ["fünfseitiges Prisma", "sechsseitige Pyramide", "quadratische Pyramide"] },
+  { name: "sechsseitige Pyramide", netz: () => pyramideNetz(6), why: "1 Sechseck als Grundfläche und 6 Dreiecke", nah: ["sechsseitiges Prisma", "fünfseitige Pyramide", "quadratische Pyramide"] }
+];
+function generateSolidNetMC() {
+  const k = pickOne(KOERPER_NETZE), dreh = rnd(0, 3) * 90 + pickOne([0, 0, 0, 20, 340]), w = dreh * Math.PI / 180;
+  const fl = k.netz().map(f => ({ g: f.g, p: f.p.map(([x, y]) => [x * Math.cos(w) - y * Math.sin(w), x * Math.sin(w) + y * Math.cos(w)]) }));
+  const X = fl.flatMap(f => f.p.map(p => p[0])), Y = fl.flatMap(f => f.p.map(p => p[1])), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), s = 220 / Math.max(x1 - x0, y1 - y0);
+  const pt = ([x, y]) => `${(120 + (x - (x0 + x1) / 2) * s).toFixed(1)},${(120 - (y - (y0 + y1) / 2) * s).toFixed(1)}`;
+  const visual = `<svg viewBox="0 0 240 240" class="mt-shape mt-fill">${fl.map(f => `<polygon points="${f.p.map(pt).join(" ")}" fill="${f.g ? "#bfdbfe" : "#ffffff"}" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>`).join("")}</svg>`;
+  return { visual, prompt: "Zu welchem Körper gehört dieses Netz?", answerType: "mc", options: shuffleArr([k.name, ...k.nah]), correct: k.name, solution: `Zähle die Flächen: ${k.why}.\n→ ${k.name}` };
+}
+
+// Würfelkörper als Turmhöhen h[y][x]: y = 0 vorne, x = 0 links. Schrägbild wie im Skript (vorne unverzerrt, Tiefe nach rechts oben).
+const WK_T = 0.42;
+function wkVerdeckt(h, px, py, x, y) {
+  // Liegt der Bildpunkt hinter einem Turm, der näher beim Betrachter steht?
+  for (let ty = 0; ty <= y; ty++) for (let tx = 0; tx < 3; tx++) {
+    const H = h[ty][tx];
+    if (!H || (ty === y && tx <= x)) continue;
+    const lo = Math.max(0, (px - tx - 1) / WK_T - ty, (py - H) / WK_T - ty), hi = Math.min(1, (px - tx) / WK_T - ty, py / WK_T - ty);
+    if (lo < hi) return true;
+  }
+  return false;
+}
+function wkGueltig(h) {
+  const T = [];
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) if (h[y][x]) T.push([y, x]);
+  const n = T.reduce((s, [y, x]) => s + h[y][x], 0);
+  if (n < 4 || n > 13 || !h[0].some(v => v) || !h.some(r => r[0])) return false;
+  for (let x = 0; x < 3; x++) if (h[0][x] && !h[1][x] && h[2][x]) return false; // Lücke hinter einem Turm sieht man kaum
+  const seen = new Set([T[0].join()]), todo = [T[0]];
+  while (todo.length) { const [y, x] = todo.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const k = [y + a, x + b]; if (h[k[0]] && h[k[0]][k[1]] && !seen.has(k.join())) { seen.add(k.join()); todo.push(k); } }); }
+  if (seen.size !== T.length) return false;
+  // Jeder Turm muss oben gut sichtbar sein (mindestens 40 % der Deckfläche)
+  return T.every(([y, x]) => {
+    let frei = 0;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const u = (i + 0.5) / 6, t = (j + 0.5) / 6; if (!wkVerdeckt(h, x + u + WK_T * (y + t), h[y][x] + WK_T * (y + t), x, y)) frei++; }
+    return frei >= 15;
+  });
+}
+function wkZufall(maxN) {
+  for (;;) {
+    const B = rnd(2, 3), D = B === 2 ? 3 : rnd(2, 3), M = rnd(2, 3);
+    const h = [0, 1, 2].map(y => [0, 1, 2].map(x => x < B && y < D && Math.random() < 0.8 ? rnd(1, M) : 0));
+    if (wkGueltig(h) && h.flat().reduce((a, b) => a + b, 0) <= maxN) return h;
+  }
+}
+function wkBildSVG(h, opt) {
+  const s = 48, X = x => 18 + x * s, Y = z => 218 - z * s, poly = (pts, f) => `<polygon points="${pts.map(([x, z]) => `${X(x).toFixed(1)},${Y(z).toFixed(1)}`).join(" ")}" fill="${f}" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>`;
+  let g = "";
+  for (let y = 2; y >= 0; y--) for (let x = 0; x < 3; x++) for (let z = 0; z < h[y][x]; z++) {
+    const a = x + WK_T * y, b = z + WK_T * y, t = WK_T;
+    if (z === h[y][x] - 1) g += poly([[a, b + 1], [a + 1, b + 1], [a + 1 + t, b + 1 + t], [a + t, b + 1 + t]], "#dbeafe");
+    g += poly([[a + 1, b], [a + 1, b + 1], [a + 1 + t, b + 1 + t], [a + 1 + t, b + t]], "#5b8cc4") + poly([[a, b], [a + 1, b], [a + 1, b + 1], [a, b + 1]], "#9dc0e6");
+  }
+  if (opt) return `<svg viewBox="0 0 240 240"><rect width="240" height="240" rx="10" fill="#fff"/><text x="10" y="30" font-size="28" font-weight="800" fill="#1e293b">${opt}</text>${g}</svg>`;
+  const oben = Math.min(...h.flatMap((r, y) => r.map(v => v ? Y(v + WK_T * (y + 1)) : 218))) - 4;
+  return `<svg viewBox="0 ${oben.toFixed(1)} 240 ${(240 - oben).toFixed(1)}" class="mt-shape mt-fill" style="height:auto">${g}<text x="90" y="236" font-size="16" font-weight="700" text-anchor="middle" fill="#1e293b">↑ vorne</text></svg>`;
+}
+// Ansicht als 3 × 3-Raster [Zeile von unten][Spalte]: 0 = leer, sonst Abstandsstufe der sichtbaren Fläche (verschieden → fette Kante)
+function wkAnsicht(h, r) {
+  const I = [0, 1, 2];
+  if (r === "oben") return I.map(y => I.map(x => h[y][x]));
+  if (r === "vorne") return I.map(z => I.map(x => I.findIndex(y => h[y][x] > z) + 1));
+  return I.map(z => I.map(y => [2, 1, 0].findIndex(x => h[y][x] > z) + 1)); // von rechts: vorne liegt links, hinten rechts
+}
+function wkUmriss(a) { return a.map(r => r.map(v => v ? 1 : 0).join("")).join("/"); }
+function wkAnsichtZeichnen(a, x0, y0, s) {
+  let g = "";
+  const at = (r, c) => (a[r] && a[r][c]) || 0, X = c => x0 + c * s, Y = r => y0 + (3 - r) * s;
+  const ln = (x1, y1, x2, y2, w, f) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f}" stroke-width="${w}" stroke-linecap="square"/>`;
+  for (let i = 0; i <= 3; i++) g += ln(X(i), Y(0), X(i), Y(3), 1, "#cbd5e1") + ln(X(0), Y(i), X(3), Y(i), 1, "#cbd5e1");
+  let duenn = "", fett = "";
+  for (let r = 0; r <= 3; r++) for (let c = 0; c <= 3; c++) {
+    if (at(r, c)) g += `<rect x="${X(c)}" y="${Y(r + 1)}" width="${s}" height="${s}" fill="#dbeafe"/>`;
+    const add = (p, q, l) => { if (!p && !q) return; if (p === q) duenn += ln(...l, 1.3, "#1e293b"); else fett += ln(...l, s / 7, "#0f172a"); };
+    if (r < 3) add(at(r, c - 1), at(r, c), [X(c), Y(r), X(c), Y(r + 1)]);
+    if (c < 3) add(at(r - 1, c), at(r, c), [X(c), Y(r), X(c + 1), Y(r)]);
+  }
+  return g + duenn + fett;
+}
+const WK_RICHTUNGEN = ["vorne", "rechts", "oben"];
+function wkVarianten(h) {
+  // ähnliche Körper: gespiegelt, ein Turm höher, tiefer, weg oder zusätzlich
+  const v = [h.map(r => { const s = r.slice().reverse(); return s; })];
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) for (const n of [0, 1, 2, 3]) if (n !== h[y][x] && Math.abs(n - h[y][x]) < 3) { const k = h.map(r => r.slice()); k[y][x] = n; v.push(k); }
+  return v.map(k => { while (!k.some(r => r[0])) k = k.map(r => [r[1], r[2], 0]); return k; });
+}
+function generateCubeBodyCount() {
+  const h = wkZufall(13), n = h.flat().reduce((a, b) => a + b, 0);
+  const reihen = h.map((r, y) => r.some(v => v) ? `${["Vorderste Reihe", "Zweite Reihe", "Dritte Reihe"][y]}: ${r.filter(v => v).join(" + ")}` : "").filter(Boolean);
+  return { visual: wkBildSVG(h), prompt: "Aus wie vielen Würfeln besteht dieser Körper? (Hinter dem Körper ist keiner versteckt.)", answerType: "number", correct: n, solution: `Zähle die Türme Reihe um Reihe, von links nach rechts:\n${reihen.join("\n")}\nZusammen: ${n} Würfel` };
+}
+function generateCubeBodyView() {
+  for (;;) {
+    const h = wkZufall(12), r = pickOne(WK_RICHTUNGEN), richtig = wkAnsicht(h, r), used = new Set([wkUmriss(richtig)]), falsch = [];
+    const nimm = a => { const u = wkUmriss(a); if (falsch.length < 3 && !used.has(u)) { used.add(u); falsch.push(a); } };
+    WK_RICHTUNGEN.filter(q => q !== r).forEach(q => nimm(wkAnsicht(h, q)));
+    shuffleArr(wkVarianten(h)).forEach(k => nimm(wkAnsicht(k, r)));
+    if (falsch.length < 3) continue;
+    const L = ["A", "B", "C", "D"], alle = mcShuffle([richtig, ...falsch]);
+    const hoehen = [0, 1, 2].map(c => richtig.filter(z => z[c]).length), letzte = Math.max(...hoehen.map((v, i) => v ? i : 0));
+    const why = r === "oben" ? `Von oben siehst du, wo überall Türme stehen (hinten ist oben):\n${[2, 1, 0].filter(y => h[y].some(v => v)).map(y => `${["vorderste Reihe", "zweite Reihe", "dritte Reihe"][y]}: ${h[y].filter(v => v).length} ${h[y].filter(v => v).length === 1 ? "Quadrat" : "Quadrate"}`).join("\n")}`
+      : `Zähle bei jedem Streifen den höchsten Turm, ${r === "vorne" ? "von links nach rechts" : "von vorne (links) nach hinten (rechts)"}:\nHöhen ${hoehen.slice(0, letzte + 1).join(", ")}`;
+    return { visual: wkBildSVG(h), prompt: `Welches ist die Ansicht von ${r}?${r === "rechts" ? " (vorne liegt links)" : r === "oben" ? " (vorne liegt unten)" : ""}`, answerType: "mc", options: L, optionSvgs: alle.map((a, i) => `<svg viewBox="0 0 240 240"><rect width="240" height="240" rx="10" fill="#fff"/><text x="8" y="30" font-size="28" font-weight="800" fill="#1e293b">${L[i]}</text>${wkAnsichtZeichnen(a, 42, 36, 58)}</svg>`), correct: L[alle.indexOf(richtig)], solution: `${why}\nFette Linien im Innern: Dort sind zwei Flächen verschieden weit weg.` };
+  }
+}
+function generateCubeBodyFromViews() {
+  for (;;) {
+    const h = wkZufall(12), soll = WK_RICHTUNGEN.map(r => wkAnsicht(h, r)), um = soll.map(wkUmriss), used = new Set([JSON.stringify(h)]), falsch = [];
+    shuffleArr(wkVarianten(h)).forEach(k => {
+      const id = JSON.stringify(k);
+      if (falsch.length >= 3 || used.has(id) || !wkGueltig(k)) return;
+      const ab = WK_RICHTUNGEN.filter((r, i) => wkUmriss(wkAnsicht(k, r)) !== um[i]);
+      if (ab.length) { used.add(id); falsch.push({ h: k, ab }); }
+    });
+    if (falsch.length < 3) continue;
+    const L = ["A", "B", "C", "D"], alle = mcShuffle([{ h }, ...falsch]), k = alle.findIndex(o => !o.ab);
+    const visual = `<svg viewBox="0 0 240 98" class="mt-shape mt-wide" style="height:auto">${soll.map((a, i) => `<text x="${41 + i * 79}" y="16" font-size="13" font-weight="700" text-anchor="middle" fill="#1e293b">von ${WK_RICHTUNGEN[i]}</text>${wkAnsichtZeichnen(a, 8 + i * 79, 26, 22)}`).join("")}</svg>`;
+    return { visual, prompt: "Welcher Würfelkörper passt zu den drei Ansichten?", answerType: "mc", options: L, optionSvgs: alle.map((o, i) => wkBildSVG(o.h, L[i])), correct: L[k],
+      solution: `Vergleiche jeden Körper mit allen drei Ansichten:\n${alle.map((o, i) => o.ab ? `${L[i]} passt nicht: Die Ansicht${o.ab.length > 1 ? "en" : ""} von ${o.ab.join(", von ").replace(/, (?=[^,]*$)/, " und ")} ${o.ab.length > 1 ? "sind" : "ist"} anders.` : `${L[i]} passt von vorne, von rechts und von oben.`).join("\n")}` };
+  }
+}
+
+// M1 K6: Zahlenfolgen im Minusbereich
+function generateNegativeSequence() {
+  const art = pickOne(["plus", "plus", "dezimal", "wechsel", "wachsend", "paare"]);
+  let f, n = 4, why;
+  if (art === "plus" || art === "dezimal") {
+    const d = art === "plus" ? pickOne([2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 24, 25]) : pickOne([0.5, 1.5, 2.5, 0.2, 0.3]);
+    const v = Math.random() < 0.5 ? 1 : -1;
+    // Startwert so wählen, dass die Folge bei 0 vorbeikommt und negative Zahlen enthält
+    do { const k = rnd(1, 5), rest = art === "plus" ? rnd(0, d - 1) : 0; f = Array.from({ length: 6 }, (_, i) => round2(v * (i - k) * d + rest)); } while (!f.slice(0, 5).some(x => x < 0));
+    why = `Der Unterschied ist immer gleich: ${sg(v * d)}.`;
+  } else if (art === "wechsel") {
+    const s = rnd(1, 3), auf = Math.random() < 0.5, a0 = auf ? rnd(1, 9) : 6 * s + rnd(1, 6), v0 = Math.random() < 0.5 ? 1 : -1;
+    f = Array.from({ length: 7 }, (_, i) => (i % 2 ? -v0 : v0) * (a0 + (auf ? i : -i) * s)); n = 5;
+    why = `Das Vorzeichen wechselt immer ab. Ohne Vorzeichen: immer ${sg(auf ? s : -s)}.`;
+  } else if (art === "wachsend") {
+    let d = rndNonZero(-5, 5); const dd = pickOne([-2, -1, 1, 2]), ds = [];
+    f = [rnd(-20, 5)]; for (let i = 0; i < 6; i++) { f.push(f[i] + d); ds.push(d); d += dd; } n = 5;
+    if (!f.slice(0, 5).some(x => x < 0)) f = f.map(x => x - 25);
+    why = `Der Unterschied verändert sich von Zahl zu Zahl: ${ds.slice(0, 4).map(x => x === 0 ? "0" : sg(x)).join("; ")}. Danach kommt ${ds[4] === 0 ? "0" : sg(ds[4])}`;
+    why = [`${why}.`, `${why}, dann ${ds[5] === 0 ? "0" : sg(ds[5])}.`];
+  } else {
+    const s = rnd(2, 12), v = Math.random() < 0.5 ? 1 : -1;
+    f = [1, 1, 2, 2, 3, 3, 4].map((m, i) => (i % 2 ? -v : v) * m * s); n = 5;
+    why = `Immer Zahl und Gegenzahl, dann ${s} weiter von 0 weg: ${[1, 2, 3, 4].map(m => m * s).join(", ")}.`;
+  }
+  const zwei = Math.random() < 0.35, correct = zwei ? f[n + 1] : f[n], w = Array.isArray(why) ? why[zwei ? 1 : 0] : why;
+  return { visual: null, prompt: `Führe die Zahlenfolge weiter: ${f.slice(0, n).map(nm).join("; ")}; …\nWie heisst die ${zwei ? "übernächste" : "nächste"} Zahl?`, answerType: "number", correct, solution: `${w}\n→ ${f.slice(0, zwei ? n + 2 : n + 1).map(nm).join("; ")}` };
+}
+
+// M1 K7: Flächeninhalt Parallelenviereck und Trapez
+function viereckFlaecheSVG(unten, oben, schief, namen) {
+  const k = 150 / Math.max(unten, oben), u = unten * k, o = oben * k, h = 88, xu = (240 - Math.max(u, o + schief)) / 2, xo = xu + schief, y1 = 132, y0 = y1 - h;
+  // Höhe dort einzeichnen, wo sie im Innern liegt
+  const hx = Math.max(xu, xo) + (Math.min(xu + u, xo + o) - Math.max(xu, xo)) * 0.35;
+  const t = (x, y, s, f = "#1e293b", a = "middle") => s ? `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="17" font-weight="700" text-anchor="${a}" fill="${f}">${s}</text>` : "";
+  const mitte = namen.m ? `<line x1="${((xu + xo) / 2).toFixed(1)}" y1="${y1 - h / 2}" x2="${((xu + u + xo + o) / 2).toFixed(1)}" y2="${y1 - h / 2}" stroke="#16a34a" stroke-width="2.5"/>${t((xu + u + xo + o) / 2 + 6, y1 - h / 2 + 6, "m", "#15803d", "start")}` : "";
+  return `<svg viewBox="0 16 240 142" class="mt-shape" style="height:auto"><polygon points="${[[xu, y1], [xu + u, y1], [xo + o, y0], [xo, y0]].map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="${hx.toFixed(1)}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${y1}" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>${mitte}
+    ${t(hx + 6, y0 + 28, namen.h, "#dc2626", "start")}${t(xu + u / 2, y1 + 20, namen.u)}${t(xo + o / 2, y0 - 8, namen.o)}${t((xu + xo) / 2 - 8, (y0 + y1) / 2 + 5, namen.l, "#1e293b", "end")}</svg>`;
+}
+function halbeZahl(min, max) { return rnd(min, max) + (Math.random() < 0.3 ? 0.5 : 0); }
+function generateParallelogramArea() {
+  const art = pickOne(["A", "A", "Ablenker", "zweite", "h", "g"]), bild = n => viereckFlaecheSVG(10, 10, 32, n);
+  if (art === "A") {
+    const g = halbeZahl(3, 15), h = halbeZahl(2, 12), A = round2(g * h);
+    return { visual: bild({ u: "g", h: "h" }), prompt: `Parallelenviereck: Grundseite g = ${g} cm, Höhe h = ${h} cm. Berechne den Flächeninhalt (in cm²).`, answerType: "number", correct: A, solution: `Flächeninhalt = Grundseite · Höhe\nA = g · h = ${g} · ${h} = ${A} cm²` };
+  }
+  if (art === "Ablenker") {
+    const a = halbeZahl(5, 15), d = rnd(4, 12), ha = rnd(2, d - 1), A = round2(a * ha);
+    return { visual: bild({ u: "a", l: "d", h: "ha" }), prompt: `Parallelenviereck: a = ${a} cm, d = ${d} cm, Höhe auf a: ha = ${ha} cm. Berechne den Flächeninhalt (in cm²).`, answerType: "number", correct: A, solution: `Zur Seite a gehört die Höhe ha. Die Seite d brauchst du nicht.\nA = a · ha = ${a} · ${ha} = ${A} cm²` };
+  }
+  if (art === "zweite") {
+    let a, d, ha, hd;
+    do { a = rnd(4, 15); d = rnd(3, 12); ha = rnd(2, 11); hd = a * ha / d; } while (ha >= d || a === d || !Number.isInteger(hd * 2));
+    return { visual: bild({ u: "a", l: "d", h: "ha" }), prompt: `Parallelenviereck: a = ${a} cm, d = ${d} cm, Höhe auf a: ha = ${ha} cm. Wie gross ist die Höhe hd auf d (in cm)?`, answerType: "number", correct: hd, solution: `Zuerst den Flächeninhalt berechnen:\nA = a · ha = ${a} · ${ha} = ${a * ha} cm²\nDann durch die andere Seite teilen:\nhd = A : d = ${a * ha} : ${d} = ${hd} cm` };
+  }
+  const g = rnd(3, 15), h = halbeZahl(2, 12), A = round2(g * h);
+  if (art === "h") return { visual: bild({ u: "g", h: "h" }), prompt: `Parallelenviereck: Flächeninhalt A = ${A} cm², Grundseite g = ${g} cm. Wie gross ist die Höhe h (in cm)?`, answerType: "number", correct: h, solution: `A = g · h, also h = A : g\nh = ${A} : ${g} = ${h} cm` };
+  return { visual: bild({ u: "g", h: "h" }), prompt: `Parallelenviereck: Flächeninhalt A = ${A} cm², Höhe h = ${h} cm. Wie lang ist die Grundseite g (in cm)?`, answerType: "number", correct: g, solution: `A = g · h, also g = A : h\ng = ${A} : ${h} = ${g} cm` };
+}
+function generateTrapezoidArea() {
+  const art = pickOne(["A", "A", "A", "m", "h", "c"]), h = rnd(2, 12);
+  let a, c; do { a = rnd(3, 18); c = rnd(2, 16); } while (Math.abs(a - c) < 2);
+  const m = (a + c) / 2, A = m * h, bild = n => viereckFlaecheSVG(a, c, (a - c) * 150 / Math.max(a, c) * 0.35, n);
+  if (art === "A") return { visual: bild({ u: "a", o: "c", h: "h", m: 1 }), prompt: `Trapez: parallele Seiten a = ${a} cm und c = ${c} cm, Höhe h = ${h} cm. Berechne den Flächeninhalt (in cm²).`, answerType: "number", correct: A, solution: `Mittellinie: m = (a + c) : 2 = (${a} + ${c}) : 2 = ${m} cm\nA = m · h = ${m} · ${h} = ${A} cm²` };
+  if (art === "m") return { visual: bild({ h: "h", m: 1 }), prompt: `Trapez: Mittellinie m = ${m} cm, Höhe h = ${h} cm. Berechne den Flächeninhalt (in cm²).`, answerType: "number", correct: A, solution: `Flächeninhalt = Mittellinie · Höhe\nA = m · h = ${m} · ${h} = ${A} cm²` };
+  if (art === "h") return { visual: bild({ h: "h", m: 1 }), prompt: `Trapez: Flächeninhalt A = ${A} cm², Mittellinie m = ${m} cm. Wie gross ist die Höhe h (in cm)?`, answerType: "number", correct: h, solution: `A = m · h, also h = A : m\nh = ${A} : ${m} = ${h} cm` };
+  return { visual: bild({ u: "a", o: "c", h: "h", m: 1 }), prompt: `Trapez: Flächeninhalt A = ${A} cm², a = ${a} cm, h = ${h} cm. Wie lang ist die parallele Seite c (in cm)?`, answerType: "number", correct: c, solution: `Zuerst die Mittellinie: m = A : h = ${A} : ${h} = ${m} cm\nm = (a + c) : 2, also a + c = 2 · m = ${2 * m} cm\nc = ${2 * m} − ${a} = ${c} cm` };
+}
+
+// M1 K8: Ausklammern
+function zweiGlieder(a, va, b, vb) { // a·va ± b·vb, a > 0
+  const g = (n, v) => v ? cx(n) + v : nm(n);
+  return `${g(a, va)} ${b < 0 ? "−" : "+"} ${g(Math.abs(b), vb)}`;
+}
+function ausklammerZahlen() {
+  let k, m, n;
+  do { k = rnd(2, 12); m = rnd(1, 7); n = rndNonZero(-9, 9); } while (gcdFn(m, Math.abs(n)) !== 1 || k * m > 60 || k * Math.abs(n) > 60);
+  return [k, m, n];
+}
+function generateFactorOutMC() {
+  let term, correct, cands, solution;
+  if (Math.random() < 0.65) {
+    const [k, m, n] = ausklammerZahlen(), [u, w] = pickOne([["a", ""], ["x", ""], ["y", ""], ["a", "b"], ["x", "y"], ["c", "d"], ["m", "n"]]);
+    const T = (f, p, q) => `${f}(${zweiGlieder(p, u, q, w)})`;
+    term = zweiGlieder(k * m, u, k * n, w); correct = T(k, m, n);
+    const teiler = [2, 3, 4, 5, 6].filter(t => t < k && k % t === 0);
+    cands = [T(k, m, k * n), T(k, m, -n), T(k, k * m, n)];
+    if (teiler.length) { const t = pickOne(teiler); cands.unshift(T(t, k / t * m, k / t * n)); }
+    solution = `Der grösste gemeinsame Faktor von ${k * m} und ${k * Math.abs(n)} ist ${k}.\nJedes Glied durch ${k} teilen:\n${cx(k * m)}${u} : ${k} = ${cx(m)}${u}\n${k * Math.abs(n)}${w} : ${k} = ${w ? cx(Math.abs(n)) + w : Math.abs(n)}\n→ ${correct}`;
+  } else {
+    // gemeinsame Variable: a² + 4a, ab + 4b, a² + ab
+    const [u, w] = pickOne([["a", "b"], ["b", "a"], ["x", "y"], ["y", "x"], ["m", "n"]]), s = Math.random() < 0.5 ? "+" : "−", g = s === "+" ? "−" : "+", k = rnd(1, 9), typ = rnd(0, 2), kv = (k === 1 ? "" : k) + u;
+    if (typ === 0) { term = `${u}^2 ${s} ${kv}`; correct = `${u}(${u} ${s} ${k})`; cands = [`${u}(${u} ${s} ${kv})`, `${u}(${u} ${g} ${k})`, `${k === 1 ? 2 : k}(${u}^2 ${s} ${u})`, `${u}^2(1 ${s} ${k + 1})`]; solution = `${u}^2 = ${u} · ${u} und ${kv} = ${k} · ${u}`; }
+    else if (typ === 1) { term = `${u}${w} ${s} ${kv}`; correct = `${u}(${w} ${s} ${k})`; cands = [`${u}(${w} ${s} ${kv})`, `${w}(${u} ${s} ${k})`, `${u}(${w} ${g} ${k})`, `${u}${w}(1 ${s} ${k + 1})`]; solution = `${u}${w} = ${u} · ${w} und ${kv} = ${k} · ${u}`; }
+    else { term = `${u}^2 ${s} ${u}${w}`; correct = `${u}(${u} ${s} ${w})`; cands = [`${w}(${u} ${s} ${w})`, `${u}(${u} ${s} ${u}${w})`, `${u}(${u} ${g} ${w})`, `${u}(1 ${s} ${w})`]; solution = `${u}^2 = ${u} · ${u} und ${u}${w} = ${u} · ${w}`; }
+    solution = `${solution}\nIn beiden Gliedern steckt der Faktor ${u}. Er kommt vor die Klammer:\n→ ${correct}`;
+  }
+  const wrongs = [cands[0], ...shuffleArr(cands.slice(1))].filter((w, i, l) => w !== correct && l.indexOf(w) === i).slice(0, 3);
+  return { visual: null, prompt: `Klammere einen möglichst grossen Faktor aus: ${term} =`, answerType: "mc", options: shuffleArr([correct, ...wrongs]), correct, solution };
+}
+function generateFactorOutGap() {
+  const [k, m, n] = ausklammerZahlen(), term = zweiGlieder(k * m, "x", k * n, ""), inner = zweiGlieder(m, "x", n, "");
+  if (Math.random() < 0.4) return { visual: null, prompt: `Du klammerst bei ${term} den grösstmöglichen Faktor aus.\nWelche Zahl steht vor der Klammer?`, answerType: "number", correct: k, solution: `Der grösste gemeinsame Teiler von ${k * m} und ${k * Math.abs(n)} ist ${k}.\n${term} = ${k}(${inner})` };
+  return { visual: null, prompt: `Ergänze die Klammer: ${term} = ${k} · ( ? )`, answerType: "pair", pairStyle: "linear", correct: [m, n], solution: `Jedes Glied durch ${k} teilen:\n${k * m}x : ${k} = ${cx(m)}x\n${nm(k * n)} : ${k} = ${nm(n)}\n${term} = ${k}(${inner})` };
+}
+
+// M2 K2: Kathetensatz und Höhensatz (p liegt bei B unter a, q bei A unter b)
+function hoehensatzSVG(teil) {
+  const xA = 20, xB = 220, y = 145, F = xA + 200 * teil, h = Math.sqrt((F - xA) * (xB - F));
+  const t = (x, yy, s, f = "#1e293b") => `<text x="${x.toFixed(1)}" y="${yy.toFixed(1)}" font-size="16" font-weight="700" text-anchor="middle" fill="${f}">${s}</text>`;
+  const C = [F, y - h], e = Math.hypot(F - xA, h), f = Math.hypot(xB - F, h), r = 12;
+  const p1 = [F - (F - xA) / e * r, C[1] + h / e * r], p2 = [F + (xB - F) / f * r, C[1] + h / f * r], p3 = [p1[0] + p2[0] - F, p1[1] + p2[1] - C[1]];
+  const n = p => p.map(v => v.toFixed(1)).join(",");
+  return `<svg viewBox="0 22 240 166" class="mt-shape" style="height:auto"><polygon points="${xA},${y} ${xB},${y} ${n(C)}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/><polyline points="${n(p1)} ${n(p3)} ${n(p2)}" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+    <line x1="${F.toFixed(1)}" y1="${n(C).split(",")[1]}" x2="${F.toFixed(1)}" y2="${y}" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+    ${t(xA - 9, y + 5, "A")}${t(xB + 10, y + 5, "B")}${t(F, C[1] - 7, "C")}${t((xA + F) / 2, y + 17, "q", "#15803d")}${t((F + xB) / 2, y + 17, "p", "#7c3aed")}${t(120, y + 38, "c")}${t((xA + F) / 2 - 11, y - h / 2 - 6, "b")}${t((F + xB) / 2 + 11, y - h / 2 - 6, "a")}${t(F + 10, y - h * 0.35, "h", "#dc2626")}</svg>`;
+}
+function hsZahl(v) { const r = round2(v); return { r, z: caRel(v, r), rd: Math.abs(v - r) < 1e-9 ? "" : " (auf 2 Dezimalen runden)" }; }
+function generateKathetensatz() {
+  const [k, s, S] = pickOne([["a", "p", "B"], ["b", "q", "A"]]), art = pickOne(["kathete", "abschnitt", "abschnitt", "c"]);
+  const c = rnd(6, 30), wo = x => hoehensatzSVG(Math.min(0.72, Math.max(0.28, k === "a" ? 1 - x : x)));
+  const intro = "Rechtwinkliges Dreieck (γ = 90°):", satz = `Kathetensatz: ${k}² = ${s} · c`;
+  if (art === "kathete") {
+    const x = rnd(1, c - 1), e = hsZahl(Math.sqrt(x * c));
+    return { visual: wo(x / c), prompt: `${intro} ${s} = ${x} cm, c = ${c} cm. Wie lang ist die Kathete ${k} (in cm)?${e.rd}`, answerType: "number", correct: e.r, solution: `${satz}\n${k}² = ${x} · ${c} = ${x * c}\n${k} = √${x * c} ${e.z} ${e.r} cm` };
+  }
+  if (art === "abschnitt") {
+    const K = rnd(Math.ceil(c / 4), c - 1), e = hsZahl(K * K / c);
+    return { visual: wo(K * K / c / c), prompt: `${intro} ${k} = ${K} cm, c = ${c} cm. Wie lang ist der Hypotenusenabschnitt ${s} (in cm)?${e.rd}`, answerType: "number", correct: e.r, solution: `${satz}, also ${s} = ${k}² : c\n${s} = ${K}² : ${c} = ${K * K} : ${c} ${e.z} ${e.r} cm` };
+  }
+  const K = rnd(4, 15), x = rnd(Math.ceil(K / 4), K - 1), e = hsZahl(K * K / x);
+  return { visual: wo(x * x / (K * K)), prompt: `${intro} ${k} = ${K} cm, ${s} = ${x} cm. Wie lang ist die Hypotenuse c (in cm)?${e.rd}`, answerType: "number", correct: e.r, solution: `${satz}, also c = ${k}² : ${s}\nc = ${K}² : ${x} = ${K * K} : ${x} ${e.z} ${e.r} cm` };
+}
+function generateHoehensatz() {
+  const art = pickOne(["h", "h", "abschnitt", "flaeche", "seiten", "umfang"]), wo = x => hoehensatzSVG(Math.min(0.72, Math.max(0.28, x)));
+  const intro = "Rechtwinkliges Dreieck (γ = 90°):";
+  if (art === "abschnitt") {
+    const h = rnd(3, 15), x = rnd(2, 20), [s, r] = pickOne([["p", "q"], ["q", "p"]]), e = hsZahl(h * h / x), y = h * h / x;
+    return { visual: wo((s === "q" ? x : y) / (x + y)), prompt: `${intro} h = ${h} cm, ${s} = ${x} cm. Wie lang ist der Hypotenusenabschnitt ${r} (in cm)?${e.rd}`, answerType: "number", correct: e.r, solution: `Höhensatz: h² = p · q, also ${r} = h² : ${s}\n${r} = ${h}² : ${x} = ${h * h} : ${x} ${e.z} ${e.r} cm` };
+  }
+  if (art === "seiten") {
+    const [u, v, w] = pickOne(PYTH_TRIPLES_KLEIN), k = rnd(1, 2), sw = Math.random() < 0.5, a = (sw ? v : u) * k, b = (sw ? u : v) * k, c = w * k;
+    const p = hsZahl(a * a / c), q = hsZahl(b * b / c), e = hsZahl(a * b / c), pq = round2(a * a * b * b / c / c * 1);
+    return { visual: wo(b * b / c / c), prompt: `${intro} a = ${a} cm, b = ${b} cm, c = ${c} cm. Wie gross ist die Höhe h auf c (in cm)?${e.rd}`, answerType: "number", correct: e.r, solution: `Kathetensatz: p = a² : c = ${a * a} : ${c} ${p.z} ${p.r} cm und q = b² : c = ${b * b} : ${c} ${q.z} ${q.r} cm\nHöhensatz: h² = p · q ${hsZahl(a * a * b * b / c / c).z} ${pq}\nh ${e.z} ${e.r} cm` };
+  }
+  if (art === "umfang") {
+    const [u, v, w] = pickOne([[3, 4, 5], [3, 4, 5], [5, 12, 13]]), k = w === 13 ? 1 : rnd(1, 4), sw = Math.random() < 0.5, [x, y] = sw ? [v, u] : [u, v];
+    const p = x * x * k, q = y * y * k, c = w * w * k, a = x * w * k, b = y * w * k;
+    return { visual: wo(q / c), prompt: `${intro} p = ${p} cm, q = ${q} cm. Wie gross ist der Umfang des Dreiecks (in cm)?`, answerType: "number", correct: a + b + c, solution: `c = p + q = ${c} cm\nKathetensatz: a = √(p · c) = √${p * c} = ${a} cm und b = √(q · c) = √${q * c} = ${b} cm\nU = ${a} + ${b} + ${c} = ${a + b + c} cm` };
+  }
+  const p = rnd(2, 20), q = rnd(2, 20), H = Math.sqrt(p * q), e = hsZahl(H);
+  if (art === "h") return { visual: wo(q / (p + q)), prompt: `${intro} p = ${p} cm, q = ${q} cm. Wie gross ist die Höhe h (in cm)?${e.rd}`, answerType: "number", correct: e.r, solution: `Höhensatz: h² = p · q = ${p} · ${q} = ${p * q}\nh = √${p * q} ${e.z} ${e.r} cm` };
+  const f = hsZahl((p + q) * H / 2);
+  return { visual: wo(q / (p + q)), prompt: `${intro} p = ${p} cm, q = ${q} cm. Wie gross ist der Flächeninhalt des Dreiecks (in cm²)?${f.rd}`, answerType: "number", correct: f.r, solution: `Höhensatz: h = √(p · q) = √${p * q} ${e.z} ${e.r} cm\nHypotenuse: c = p + q = ${p + q} cm\nA = c · h : 2 = ${p + q} · √${p * q} : 2 ${f.z} ${f.r} cm²${f.z === "≈" ? "\n(mit der ungerundeten Höhe weiterrechnen)" : ""}` };
+}
+
 function ex(id, title, generate, help, calc) { return { id, title, generate, help: help || "", calc: !!calc }; }
 function titleWithCalc(t, calc) { return calc ? `${t} <span class="calc-badge">(TR erlaubt)</span>` : t; }
 function chapter(id, title, exercises) { return { id, title, exercises }; }
@@ -7413,9 +7826,16 @@ const JAHR1_CHAPTERS = [
     ex("4a-edges", "Kanten zählen", generateSolidEdges, "Eine Kante ist die Strecke, an der zwei Flächen zusammenstossen. Zähle der Reihe nach: Kanten unten, Kanten oben, Kanten dazwischen."),
     ex("4a-vertices", "Ecken zählen", generateSolidVertices, "In einer Ecke treffen mehrere Kanten zusammen. Zähle der Reihe nach: Ecken unten, dann Ecken oben (bei der Pyramide nur die Spitze)."),
     ex("4a-klassify", "Körper klassifizieren", generateSolidClassifyMC, "Würfel: 6 kongruente Quadrate. Quader: 3 Paare kongruenter Rechtecke. Prisma: Grund- und Deckfläche kongruent und parallel, Seitenflächen Rechtecke. Pyramide: eine Grundfläche, dreieckige Seitenflächen bis zur Spitze."),
-    ex("4a-euler", "Polyedersatz von Euler", generateEulerFormula, "Polyedersatz von Euler: Ecken + Flächen = Kanten + 2 (e + f = k + 2). Setze die bekannten Zahlen ein und bestimme die fehlende.")
+    ex("4a-euler", "Polyedersatz von Euler", generateEulerFormula, "Polyedersatz von Euler: Ecken + Flächen = Kanten + 2 (e + f = k + 2). Setze die bekannten Zahlen ein und bestimme die fehlende."),
+    ex("4a-netz", "Würfelnetz oder nicht?", generateCubeNetTruth, "Falte in Gedanken. Kein Würfelnetz ist es, wenn mehr als 4 Quadrate in einer Reihe liegen, wenn vier Quadrate einen 2 × 2-Block bilden oder wenn sich beim Falten zwei Quadrate überlappen."),
+    ex("4a-netz-augen", "Spielwürfel: Augenzahl im Netz", generateCubeNetDice, "Suche die Fläche, die beim Falten gegenüber liegt. Liegen drei Quadrate in einer Reihe, sind das erste und das dritte gegenüberliegende Flächen. Gegenüberliegende Augenzahlen ergeben zusammen 7."),
+    ex("4a-netz-koerper", "Netz und Körper", generateSolidNetMC, "Zähle die Flächen und schau ihre Form an. Prisma: zwei kongruente Vielecke und lauter Rechtecke. Pyramide: ein Vieleck als Grundfläche und lauter Dreiecke. Tetraeder: vier gleichseitige Dreiecke.")
   ]),
-  lockedChapter("4b", "Körper und ihre Ansichten"),
+  chapter("4b", "Körper und ihre Ansichten", [
+    ex("4b-anzahl", "Würfel zählen", generateCubeBodyCount, "Denke dir den Körper als Türme. Zähle Reihe um Reihe, wie hoch jeder Turm ist, und addiere. Unter jedem Würfel stehen Würfel bis zum Boden: Zähle sie mit."),
+    ex("4b-ansicht", "Ansicht erkennen", generateCubeBodyView, "Von vorne und von rechts siehst du bei jedem Streifen den höchsten Turm. Von rechts liegt vorne links und hinten rechts. Von oben siehst du, wo Türme stehen. Fette Linien im Innern zeigen, dass zwei Flächen verschieden weit weg sind."),
+    ex("4b-koerper", "Körper zu drei Ansichten finden", generateCubeBodyFromViews, "Die Ansicht von oben zeigt die Grundfläche, die Ansichten von vorne und von rechts zeigen die Höhen. Prüfe einen Körper nach dem anderen und streiche, was nicht passt.")
+  ]),
   chapter("5", "Regelmässigkeiten des Zufalls", [
     ex("5-dice", "Wahrscheinlichkeit Würfel", generateDiceProb, "Zähle die günstigen Ergebnisse (z.B. gerade Zahlen) und teile durch die Gesamtzahl der möglichen Ergebnisse (6)."),
     ex("5-bag", "Wahrscheinlichkeit Beutel", generateBagProb, "Wahrscheinlichkeit = Anzahl der gesuchten Kugeln : Gesamtzahl aller Kugeln."),
@@ -7426,6 +7846,7 @@ const JAHR1_CHAPTERS = [
   chapter("6a", "Negative Zahlen", [
     ex("6a-compare", "Negative Zahlen vergleichen", generateNegativeCompare, "Von zwei Zahlen ist diejenige grösser, die auf der Zahlengeraden weiter rechts liegt: −3 > −8."),
     ex("6a-order", "Zahlen ordnen", generateNegativeOrder, "Denke an die Zahlengerade: links die kleinen, rechts die grossen Zahlen. Je näher eine negative Zahl bei 0 liegt, desto grösser ist sie: −2 > −9."),
+    ex("6a-folge", "Zahlenfolgen weiterführen", generateNegativeSequence, "Suche zuerst das Muster: Wird immer dieselbe Zahl addiert oder subtrahiert? Verändert sich der Unterschied von Zahl zu Zahl? Wechselt das Vorzeichen?"),
     ex("6a-kontext", "Rechnen im Minusbereich", generateNegativeContext, "Stell dir die Zahlengerade (oder ein Thermometer) vor: Plus heisst nach rechts bzw. oben, Minus nach links bzw. unten. Beim Unterschied zählst du die Schritte bis 0 und von 0 aus weiter.")
   ]),
   chapter("6b", "Koordinaten", [
@@ -7454,6 +7875,8 @@ const JAHR1_CHAPTERS = [
     ex("7b-2", "Vierecke: Aussagen beurteilen", generateQuadPropertyTruth, "Die Aussage stimmt nur, wenn sie für ALLE Vierecke dieser Art gilt. Suche ein Gegenbeispiel: Findest du eines, ist sie falsch. Achtung: Jedes Quadrat ist auch ein Rechteck und ein Rhombus."),
     ex("7b-clue", "Vierecksform anhand Eigenschaft erkennen", generateQuadFromClueMC, "Vergleiche die beschriebenen Eigenschaften (rechte Winkel, parallele Seiten, gleich lange Seiten) mit den typischen Merkmalen von Quadrat, Rechteck, Parallelenviereck, Rhombus, Trapez und Drachen."),
     ex("7b-drachen", "Flächeninhalt Drachen", generateKiteArea, "Beim Drachen und beim Rhombus stehen die Diagonalen senkrecht aufeinander. Die Figur ist halb so gross wie das Rechteck e · f: A = e · f : 2."),
+    ex("7b-parallelo-flaeche", "Flächeninhalt Parallelenviereck", generateParallelogramArea, "Flächeninhalt = Grundseite · Höhe: A = g · h. Die Höhe steht senkrecht auf der Seite, mit der du rechnest. Ist eine Strecke gesucht, teilst du den Flächeninhalt durch die andere Strecke."),
+    ex("7b-trapez-flaeche", "Flächeninhalt Trapez", generateTrapezoidArea, "Berechne zuerst die Mittellinie: m = (a + c) : 2. Dann gilt A = m · h. Dabei sind a und c die parallelen Seiten."),
     ex("7b-umfang", "Umfang von Vierecken", generateQuadPerimeterGeneral, "Beim Rhombus sind alle vier Seiten gleich lang: U = 4 · a. Beim Parallelenviereck (gegenüberliegende Seiten gleich lang) und beim Drachen (benachbarte Seiten gleich lang) kommt jede Länge zweimal vor: U = 2 · (a + b)."),
     ex("7b-innenwinkel", "Innenwinkel regelmässiger Vielecke", generateRegularPolygonAngle, "Von einer Ecke aus lässt sich ein n-Eck in n − 2 Dreiecke zerlegen. Winkelsumme = (n − 2) · 180°. Im regelmässigen Vieleck sind alle n Winkel gleich gross: Winkelsumme : n."),
     ex("7b-parallelo-tap", "Fehlender Eckpunkt", generateParallelogramMissingVertexHotspot, "In einem Parallelenviereck ABCD sind gegenüberliegende Seiten gleich lang und parallel. Verschiebe A um denselben Pfeil, der von B nach C führt, um die Lage von D zu finden.")
@@ -7468,7 +7891,9 @@ const JAHR1_CHAPTERS = [
     ex("8a-1", "Terme zusammenfassen", generateSimplifyTerms, "Gleichartige Terme (gleiche Variable) fasst man zusammen, indem man die Zahlen davor verrechnet: 3x + 5x = 8x. Ein x allein bedeutet 1x."),
     ex("8a-gleichwertig", "Gleichwertige Terme erkennen", generateEquivalentTermMC, "Multipliziere die Klammer aus (Zahl vor der Klammer mit jedem Summanden in der Klammer), bevor du die Terme vergleichst."),
     ex("8a-beurteilen", "Termumformung beurteilen", generateTermSimplifyTruth, "Rechne die Umformung selbst durch und vergleiche. Tipp: Setze auf beiden Seiten eine Zahl ein, zum Beispiel x = 5. Kommt nicht dasselbe heraus, ist sie falsch."),
-    ex("8a-klammer", "Klammern ausmultiplizieren", generateExpandBrackets, "Die Zahl vor der Klammer wird mit JEDEM Glied in der Klammer multipliziert. Achte auf die Vorzeichen: Minus mal Minus ergibt Plus.")
+    ex("8a-klammer", "Klammern ausmultiplizieren", generateExpandBrackets, "Die Zahl vor der Klammer wird mit JEDEM Glied in der Klammer multipliziert. Achte auf die Vorzeichen: Minus mal Minus ergibt Plus."),
+    ex("8a-ausklammern", "Ausklammern", generateFactorOutMC, "Ausklammern ist die Umkehrung des Ausmultiplizierens. Suche den grössten Faktor, der in beiden Gliedern steckt, schreibe ihn vor die Klammer und teile jedes Glied durch ihn. Kontrolliere, indem du wieder ausmultiplizierst."),
+    ex("8a-ausklammern-luecke", "Ausklammern: Lücke ergänzen", generateFactorOutGap, "Der Faktor vor der Klammer ist der grösste gemeinsame Teiler der beiden Zahlen. In der Klammer steht jedes Glied geteilt durch diesen Faktor. Achte auf das Vorzeichen.")
   ]),
   chapter("8b", "Gleichungen", [
     ex("8b-1", "Lineare Gleichung lösen", generateLinearEquation, "Mache auf beiden Seiten dasselbe: Zuerst die Zahl ohne x wegbringen (+ oder −), dann durch die Zahl vor dem x teilen. Prüfe am Schluss mit der Probe."),
@@ -7530,7 +7955,9 @@ const JAHR2_CHAPTERS = [
   chapter("2b", "Der Satz von Pythagoras unter der Lupe", [
     ex("m2-2b-1", "Kathete berechnen", generatePythagorasLeg, "Satz des Pythagoras umgestellt: b = √(c² − a²).", true),
     ex("m2-2b-mix", "Fehlende Seite berechnen (Hypotenuse oder Kathete)", generatePythagorasMissingSide, "Zuerst klären: Ist die gesuchte Seite die Hypotenuse (gegenüber dem rechten Winkel, hier c)? Dann c = √(a² + b²). Ist sie eine Kathete? Dann z.B. a = √(c² − b²). Am Schluss auf die verlangte Anzahl Nachkommastellen runden.", true),
-    ex("m2-2b-check", "Rechtwinkligkeit prüfen", generateRightTriangleTruth, "Prüfe, ob die längste Seite im Quadrat gleich der Summe der Quadrate der beiden anderen Seiten ist (a² + b² = c²).", true)
+    ex("m2-2b-check", "Rechtwinkligkeit prüfen", generateRightTriangleTruth, "Prüfe, ob die längste Seite im Quadrat gleich der Summe der Quadrate der beiden anderen Seiten ist (a² + b² = c²).", true),
+    ex("m2-2b-kathetensatz", "Kathetensatz", generateKathetensatz, "Kathetensatz: a² = p · c und b² = q · c. Der Abschnitt p liegt unter der Kathete a (bei B), q liegt unter der Kathete b (bei A). Setze ein und löse nach der gesuchten Grösse auf.", true),
+    ex("m2-2b-hoehensatz", "Höhensatz", generateHoehensatz, "Höhensatz: h² = p · q. Die Höhe h steht senkrecht auf der Hypotenuse und teilt sie in die Hypotenusenabschnitte p und q: c = p + q. Beginne mit dem Satz, in dem nur eine Grösse unbekannt ist.", true)
   ]),
   chapter("2c", "Pythagoras praktisch", [
     ex("m2-2c-1", "Leiter-Problem", generatePythagorasLadder, "Wand, Boden und Leiter bilden ein rechtwinkliges Dreieck. Die Leiter ist die Hypotenuse. Ist die Leiter gesucht: Quadrate addieren. Ist die Höhe gesucht: Quadrate subtrahieren.", true),

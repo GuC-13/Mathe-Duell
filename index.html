@@ -512,7 +512,7 @@
     --key: #e2e8f0; --soft: #eff6ff; --var-bg: #ede9fe; --var-fg: #5b21b6; color: var(--text);
   }
 
-  /* ---- Gleichungen lösen (Wippe): helle Farben auch im Dunkelmodus, Grösse über --gls ---- */
+  /* ---- Gleichungen lösen (Waage): helle Farben auch im Dunkelmodus, Grösse über --gls ---- */
   #gleichView { max-width: 1440px; --gls: 1; --gld: 1500ms; font-size: calc(16px * var(--gls)); }
   .gl-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
   .gl-title { margin: 0; font-size: 1.6em; flex: 1 1 auto; }
@@ -542,15 +542,25 @@
   .gl-card-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: #56657a; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.8em; margin-bottom: 8px; }
   .gl-codechip { background: #eff6ff; color: #1d4ed8; padding: 3px 10px; border-radius: 10px; text-transform: none; letter-spacing: 0; font-size: 1.05em; }
 
-  /* Wippe */
-  .gl-wippe { position: relative; height: 20em; overflow: visible; }
-  .gl-beamwrap { position: absolute; left: 3%; right: 3%; top: 13.2em; height: 0.7em; transform-origin: 50% 50%; transition: transform 0.9s cubic-bezier(.34,1.56,.64,1); }
-  .gl-beam { position: absolute; inset: 0; background: #334155; border-radius: 0.35em; }
-  .gl-pan { position: absolute; bottom: 100%; width: 47%; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; align-items: flex-end; gap: 0.3em; padding-bottom: 0.3em; }
-  .gl-pan-l { left: 0; } .gl-pan-r { right: 0; }
-  .gl-stand { position: absolute; left: 50%; top: 13.55em; transform: translateX(-50%); width: 6.4em; height: 5.6em; background: #94a3b8; clip-path: polygon(50% 0, 100% 100%, 0 100%); display: flex; align-items: flex-end; justify-content: center; }
-  .gl-stand span { color: #fff; font-weight: 900; font-size: 2.3em; line-height: 1.1; font-family: "Baloo 2", sans-serif; }
-  .gl-stand.tilted { background: #f59e0b; }
+  /* Tafelwaage: Schalen bleiben waagrecht, der Balken dreht sich, der Zeiger zeigt den Ausschlag */
+  .gl-wippe { position: relative; height: 21.5em; user-select: none; -webkit-user-select: none; }
+  .gl-wippe * { pointer-events: none; }   /* Finger landen immer auf .gl-wippe (bleibt beim Neuzeichnen bestehen) */
+  #gleichView.gl-ich .gl-wippe { touch-action: none; cursor: grab; }
+  .gl-side, .gl-beamwrap, .gl-needle { transition: transform 0.9s cubic-bezier(.34,1.56,.64,1); }
+  .gl-side { position: absolute; top: 0; height: 13.6em; width: 46%; z-index: 1; }
+  .gl-side-l { left: 0; } .gl-side-r { right: 0; }
+  .gl-pan { position: absolute; bottom: 0; left: 0; right: 0; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; align-items: flex-end; gap: 0.5em 0.3em; }
+  .gl-break { flex-basis: 100%; height: 0; }
+  .gl-dish { position: absolute; top: 100%; left: 0; right: 0; height: 1em; background: linear-gradient(#cbd5e1, #64748b); border-radius: 0.2em 0.2em 1.6em 1.6em; }
+  .gl-side.drop .gl-dish { background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,0.35); }
+  .gl-post { position: absolute; top: calc(100% + 1em); left: 50%; width: 0.7em; height: 2.4em; margin-left: -0.35em; background: #64748b; }
+  .gl-beamwrap { position: absolute; left: 21.5%; right: 21.5%; top: 16.6em; height: 0.8em; }
+  .gl-beam { position: absolute; inset: 0; background: #334155; border-radius: 0.4em; }
+  .gl-needle { position: absolute; left: 50%; top: 13em; width: 0.3em; height: 4em; margin-left: -0.15em; background: #dc2626; border-radius: 0.3em 0.3em 0 0; transform-origin: 50% 100%; }
+  .gl-mark { position: absolute; left: 50%; top: 11.8em; width: 0.5em; height: 1em; margin-left: -0.25em; background: #16a34a; border-radius: 0.2em; }
+  .gl-stand { position: absolute; left: 50%; top: 16.6em; transform: translateX(-50%); width: 6.4em; height: 4.9em; background: #94a3b8; clip-path: polygon(42% 0, 58% 0, 66% 40%, 100% 100%, 0 100%, 34% 40%); display: flex; align-items: flex-end; justify-content: center; }
+  .gl-stand span { color: #fff; font-weight: 900; font-size: 2.2em; line-height: 1.1; font-family: "Baloo 2", sans-serif; }
+  .gl-stand.tilted { background: #d97706; }
   .gl-tile { box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 0.35em; font-weight: 900; color: #fff; font-family: "Baloo 2", sans-serif; box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
   .gl-t-x { width: 3.4em; height: 3.4em; background: #1e3a8a; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1em; }
   .gl-t-x span { font-size: 1.8em; }
@@ -563,11 +573,17 @@
   .gl-frac > span:first-child { border-bottom: 0.09em solid currentColor; padding: 0 0.12em 0.06em; }
   .gl-frac > span:last-child { padding-top: 0.06em; }
   .gl-t-xbig { min-width: 4em; height: 3.4em; padding: 0 0.4em; background: #1e3a8a; font-size: 1.05em; }
-  .gl-t-1 { width: 1.75em; height: 1.75em; background: #dc2626; font-size: 0.95em; }
+  .gl-t-1 { width: 2.6em; height: 2.4em; background: #dc2626; font-size: 1em; }
+  .gl-dense .gl-t-1, .gl-grp .gl-t-1 { width: 1.75em; height: 1.75em; font-size: 0.95em; }
+  /* Gewichte mit Knopf, x als verschnürtes Päckli, negative Werte als Ballone */
+  .gl-tile { position: relative; flex: none; }
+  .gl-t-1:not(.neg)::before, .gl-t-10:not(.neg)::before, .gl-t-100:not(.neg)::before, .gl-t-big:not(.neg)::before { content: ""; position: absolute; bottom: 100%; left: 50%; width: 0.8em; height: 0.35em; margin-left: -0.4em; background: inherit; border-radius: 0.3em 0.3em 0 0; }
+  .gl-t-x:not(.neg):not(.probe) { background: linear-gradient(90deg, transparent 46%, rgba(255,255,255,0.22) 46% 54%, transparent 54%) #1e3a8a; }
+  .gl-tile.neg::after { content: ""; position: absolute; top: 100%; left: 50%; width: 2px; height: 0.55em; background: #15803d; }
   .gl-t-10 { width: 2.9em; height: 2.9em; background: #dc2626; font-size: 1.05em; outline: 2px dotted rgba(255,255,255,0.85); outline-offset: -5px; }
   .gl-t-100 { width: 3.8em; height: 3.8em; background: #9f1239; font-size: 1.1em; outline: 2px dotted rgba(255,255,255,0.85); outline-offset: -5px; }
   .gl-t-big { min-width: 3em; height: 2.9em; padding: 0 0.4em; background: #ea580c; font-size: 1em; }
-  .gl-tile.neg { background: #dcfce7; color: #14532d; border: 2px dashed #15803d; box-shadow: none; outline: none; }
+  .gl-tile.neg { background: #dcfce7; color: #14532d; border: 2px solid #15803d; border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%; box-shadow: none; outline: none; }
   .gl-grp { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 0.2em; padding: 0.25em; border: 2px solid #1e3a8a; border-radius: 0.6em; max-width: 8em; background: rgba(30,58,138,0.06); }
   .gl-tile.leave, .gl-grp.leave { animation: glLeave var(--gld) ease-in forwards; }
   @keyframes glLeave { 0% { opacity: 1; } 35% { opacity: 1; transform: none; box-shadow: 0 0 0 4px #facc15; } 100% { opacity: 0.12; transform: translateY(-1.4em) scale(0.75); box-shadow: 0 0 0 4px #facc15; } }
@@ -576,15 +592,28 @@
   @keyframes glEnter { from { opacity: 0; transform: translateY(-1.6em); } to { opacity: 1; transform: none; } }
   @keyframes glPair { 0% { opacity: 0; transform: translateY(-1.6em); } 30%, 50% { opacity: 1; transform: none; box-shadow: 0 0 0 4px #facc15; } 100% { opacity: 0.12; transform: translateY(-1.4em) scale(0.75); box-shadow: 0 0 0 4px #facc15; } }
   .gl-tile.keep, .gl-grp.keep { box-shadow: 0 0 0 3px #22c55e; }
-  .gl-chip { position: absolute; top: -2.4em; left: 50%; transform: translateX(-50%); background: #fff; color: #9a3412; border: 2px solid #f97316; border-radius: 999px; padding: 0.1em 0.8em; font-weight: 900; font-size: 1.15em; white-space: nowrap; animation: glChip 0.5s ease-out; z-index: 2; }
+  .gl-chip { position: absolute; transform: translateX(-50%); background: #fff; color: #9a3412; border: 2px solid #f97316; border-radius: 999px; padding: 0.1em 0.8em; font-weight: 900; font-size: 1.15em; white-space: nowrap; animation: glChip 0.4s ease-out; z-index: 2; top: 15.9em; }
+  .gl-chip-l { left: 20%; } .gl-chip-r { left: 80%; }
+  .gl-chip.ok { color: #14532d; border-color: #16a34a; background: #f0fdf4; }
+  .gl-tile.lifted { opacity: 0.2; }
+  .gl-ghost { position: fixed; z-index: 500; margin: 0; pointer-events: none; transform: scale(1.12); }
+  .gl-ghost.fly { animation: glFly 0.4s ease-in forwards; }
+  @keyframes glFly { to { opacity: 0; transform: translateY(-3em) scale(0.8); } }
+  .gl-vorrat { display: flex; align-items: center; justify-content: center; gap: 0.7em; flex-wrap: wrap; margin-top: 8px; padding: 8px; border-radius: 14px; background: #f3ead8; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .gl-vorrat > span { font-weight: 800; color: #57534e; }
+  .gl-vorrat .gl-tile { cursor: grab; }
+  .gl-divrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 800; }
+  .gl-divrow span { flex-basis: 100%; }
+  .gl-type summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; color: #1d4ed8; }
+  .gl-type .gl-oprow { margin-top: 8px; }
   @keyframes glChip { from { opacity: 0; transform: translate(-50%, 0.6em); } to { opacity: 1; transform: translate(-50%, 0); } }
-  .gl-msg { position: absolute; left: 50%; top: 0.4em; transform: translateX(-50%); width: 90%; text-align: center; padding: 0.5em 0.8em; border-radius: 14px; font-weight: 800; font-size: 1.05em; z-index: 3; }
-  .gl-msg.warn { background: #fff7ed; border: 2px solid #f97316; color: #9a3412; }
-  .gl-msg.ok { background: #f0fdf4; border: 2px solid #16a34a; color: #14532d; }
   .gl-eqtext { text-align: center; font-size: 3em; font-weight: 900; color: #1e3a8a; font-family: "Baloo 2", sans-serif; margin-top: 0.1em; line-height: 1.2; }
   .gl-num { color: #dc2626; }
   .gl-var { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; color: #1e3a8a; }
-  .gl-caption { text-align: center; font-size: 1.1em; font-weight: 700; color: #334155; min-height: 1.5em; margin-top: 6px; }
+  .gl-caption { text-align: center; font-size: 1.1em; font-weight: 700; color: #334155; min-height: 2.9em; margin-top: 6px; padding: 0.3em 0.6em; border-radius: 12px; border: 2px solid transparent; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .gl-caption > span { max-width: 100%; }
+  .gl-caption.warn { background: #fff7ed; border-color: #f97316; color: #9a3412; }
+  .gl-caption.ok { background: #f0fdf4; border-color: #16a34a; color: #14532d; }
   #gleichView.gl-ohne .gl-wippe { display: none; }
   #gleichView.gl-ohne .gl-eqtext { padding: 1.2em 0; font-size: 3em; }
 
@@ -610,8 +639,6 @@
   .gl-oprow { display: flex; gap: 8px; align-items: center; }
   .gl-opsel { font-size: 1.8em; font-weight: 900; color: #ea580c; width: 1.2em; text-align: center; }
   .gl-ctrl input[type=text] { background: #fff; color: #0f172a; }
-  .gl-siderow { display: flex; gap: 6px; flex-wrap: wrap; }
-  .gl-siderow label { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #f1f5f9; font-weight: 700; min-height: 36px; cursor: pointer; }
   .gl-ohne-row { display: flex; flex-direction: column; gap: 4px; }
   .gl-ohne-row label { font-weight: 800; font-size: 0.85em; color: #56657a; }
   .gl-feedback { margin-top: 10px; min-height: 1.4em; font-weight: 800; font-size: 1.05em; }
@@ -619,14 +646,14 @@
   .gl-card .btn-secondary { background: #64748b; }
   .gl-card .gl-small { background: #fff; color: #0f172a; border-color: #8193a8; }
   /* Beamer: alles grösser, Nebenbedienung weg */
-  #gleichView.gl-beamer .gl-own, #gleichView.gl-beamer .gl-siderow { display: none; }
+  #gleichView.gl-beamer .gl-own { display: none; }
   #gleichView.gl-beamer .gl-spur { font-size: 2.3em; }
   #gleichView.gl-beamer .gl-eqtext { font-size: 3.6em; }
   #gleichView:fullscreen { background: var(--bg); overflow-y: auto; max-width: none; }
   .gl-share-code { font-size: 2.6rem; font-weight: 900; letter-spacing: 0.12em; text-align: center; font-family: "Baloo 2", sans-serif; color: var(--accent-text); }
   #glShareCanvas { width: min(70vw, 300px); height: min(70vw, 300px); image-rendering: pixelated; display: block; margin: 8px auto; }
   .gl-share-url { word-break: break-all; font-size: 0.85rem; color: var(--muted); text-align: center; }
-  @media (prefers-reduced-motion: reduce) { .gl-beamwrap { transition: none; } .gl-tile.leave, .gl-tile.enter, .gl-tile.enter.leave, .gl-grp.leave, .gl-chip { animation-duration: 0.01ms; } }
+  @media (prefers-reduced-motion: reduce) { .gl-side, .gl-beamwrap, .gl-needle { transition: none; } .gl-ghost.fly, .gl-tile.leave, .gl-tile.enter, .gl-tile.enter.leave, .gl-grp.leave, .gl-chip { animation-duration: 0.01ms; } }
 </style>
 </head>
 <body>
@@ -653,7 +680,7 @@
       <button class="home-mode-btn" id="goGleichBtn" style="grid-column:1 / -1;"><span class="hm-ico">⚖️</span>Gleichungen lösen</button>
     </div>
     <button id="lp21LinkBtn" class="lp21-link">Lehrplan 21</button>
-    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-29.1</div>
+    <div id="appVersionLabel" style="text-align:center; margin-top:14px; font-size:0.72rem; color:var(--muted);">v2026-12-30.1</div>
     <!-- Direkter Sprung zu Matheo (Erklärclips), Gegenstück zum QR-Code unten rechts -->
     <a id="matheoLinkBtn" href="https://guc-13.github.io/Matheo/" aria-label="Zu Matheo (Erklärclips)" style="position:fixed; left:16px; bottom:16px; z-index:150; display:flex; flex-direction:column; align-items:center; gap:3px; text-decoration:none; color:var(--text); font-size:0.72rem; font-weight:700;">
       <svg viewBox="0 0 64 64" aria-hidden="true" style="width:48px; height:48px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.25); display:block;"><rect width="64" height="64" rx="14" fill="#2F6FDE"/><path d="M14 46V18l18 20 18-20v28" fill="none" stroke="#FBF8F1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2231,15 +2258,15 @@
   </div>
 
 
-  <!-- GLEICHUNGEN LÖSEN (Wippe/Waage): drei Modi, Stufen 1–5, Klassencode -->
+  <!-- GLEICHUNGEN LÖSEN (Waage): drei Modi, Stufen 1–7, Klassencode -->
   <div id="gleichView" class="view hidden">
     <div class="gl-top">
       <button class="btn btn-secondary" data-back-home id="glBackBtn">← Start</button>
       <h1 class="gl-title">⚖️ Gleichungen lösen</h1>
       <div class="gl-seg" id="glModeSeg" role="group" aria-label="Modus">
-        <button type="button" data-glmode="auto">Wippe rechnet</button>
-        <button type="button" data-glmode="ich">Ich rechne</button>
-        <button type="button" data-glmode="ohne">Ohne Wippe</button>
+        <button type="button" data-glmode="auto">Waage zeigt vor</button>
+        <button type="button" data-glmode="ich">Selber lösen</button>
+        <button type="button" data-glmode="ohne">Ohne Waage</button>
       </div>
       <div class="gl-tools">
         <button type="button" id="glZoomOut" aria-label="Schrift kleiner">A−</button>
@@ -2272,17 +2299,18 @@
     </div>
     <div class="gl-main">
       <div class="gl-left">
-        <div class="gl-wippe" id="glWippe">
-          <div class="gl-beamwrap" id="glBeam" role="img">
-            <div class="gl-pan gl-pan-l" id="glPanL"></div>
-            <div class="gl-pan gl-pan-r" id="glPanR"></div>
-            <div class="gl-beam"></div>
-          </div>
+        <div class="gl-wippe" id="glWippe" role="img">
+          <div class="gl-mark"></div>
           <div class="gl-stand" id="glStand"><span id="glStandSym">=</span></div>
-          <div class="gl-msg hidden" id="glMsg" role="status"></div>
+          <div class="gl-needle" id="glNeedle"></div>
+          <div class="gl-beamwrap" id="glBeam"><div class="gl-beam"></div></div>
+          <div class="gl-side gl-side-l" id="glSideL"><div class="gl-pan" id="glPanL"></div><div class="gl-dish"></div><div class="gl-post"></div></div>
+          <div class="gl-side gl-side-r" id="glSideR"><div class="gl-pan" id="glPanR"></div><div class="gl-dish"></div><div class="gl-post"></div></div>
+          <div id="glChips"></div>
         </div>
+        <div class="gl-caption" id="glCaption" role="status"></div>
         <div class="gl-eqtext" id="glEqText" aria-live="polite"></div>
-        <div class="gl-caption" id="glCaption"></div>
+        <div class="gl-vorrat" id="glVorrat"><span>Vorrat</span></div>
       </div>
       <div class="gl-card">
         <div class="gl-card-head"><span>Rechenspur</span><span class="gl-codechip" id="glCodeChip"></span></div>
@@ -2308,27 +2336,24 @@
         </div>
 
         <div class="gl-ctrl" id="glCtrlIch">
-          <div class="gl-opbtns" id="glOpBtns">
-            <button type="button" data-glop="+" aria-label="plus">+</button>
-            <button type="button" data-glop="-" aria-label="minus">−</button>
-            <button type="button" data-glop="*" aria-label="mal">·</button>
-            <button type="button" data-glop="/" aria-label="durch">:</button>
-          </div>
-          <div class="gl-oprow">
-            <span class="gl-opsel" id="glOpSel">−</span>
-            <input type="text" id="glOpInput" placeholder="Zahl oder z.B. 2x" autocomplete="off" autocapitalize="off" spellcheck="false">
-            <button type="button" class="gl-small" id="glXKey" aria-label="x einfügen"><i class="gl-var">x</i></button>
-            <button type="button" class="btn" id="glOpGo">Ausführen</button>
-          </div>
-          <div class="gl-siderow" role="radiogroup" aria-label="Auf welcher Seite?">
-            <label><input type="radio" name="glSide" value="both" checked> auf beiden Seiten</label>
-            <label><input type="radio" name="glSide" value="L"> nur links</label>
-            <label><input type="radio" name="glSide" value="R"> nur rechts</label>
-          </div>
-          <div class="row">
-            <button type="button" class="gl-small" id="glExpandBtn">Klammer auflösen</button>
-            <button type="button" class="gl-small" id="glSwapBtn">⇄ Seiten tauschen</button>
-          </div>
+          <button type="button" class="btn" id="glExpandBtn">Klammer auflösen</button>
+          <div class="gl-divrow" id="glDivRow"><span>Beide Seiten teilen durch</span></div>
+          <div class="gl-divrow" id="glMulRow"><span>Beide Seiten mal</span></div>
+          <details class="gl-type">
+            <summary>⌨️ Umformung eintippen</summary>
+            <div class="gl-opbtns" id="glOpBtns">
+              <button type="button" data-glop="+" aria-label="plus">+</button>
+              <button type="button" data-glop="-" aria-label="minus">−</button>
+              <button type="button" data-glop="*" aria-label="mal">·</button>
+              <button type="button" data-glop="/" aria-label="durch">:</button>
+            </div>
+            <div class="gl-oprow">
+              <span class="gl-opsel" id="glOpSel">−</span>
+              <input type="text" id="glOpInput" placeholder="Zahl oder z.B. 2x" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="gl-small" id="glXKey" aria-label="x einfügen"><i class="gl-var">x</i></button>
+              <button type="button" class="btn" id="glOpGo">Ausführen</button>
+            </div>
+          </details>
         </div>
 
         <div class="gl-ctrl" id="glCtrlOhne">
@@ -2347,6 +2372,7 @@
           <button type="button" class="gl-small" id="glUndoBtn">↶ Rückgängig</button>
           <button type="button" class="gl-small" id="glTipBtn">💡 Tipp</button>
           <button type="button" class="gl-small" id="glProbeBtn">✔ Probe</button>
+          <button type="button" class="gl-small" id="glSwapBtn">⇄ Seiten tauschen</button>
         </div>
         <div class="gl-feedback" id="glFeedback" role="status"></div>
       </div>
@@ -12324,9 +12350,9 @@ function skDecorateRank(isFinal) {
   }
 }
 
-/* ================= Gleichungen lösen (Wippe/Waage) =================
+/* ================= Gleichungen lösen (Waage) =================
    Gleichung = { L: Seite, R: Seite }, Seite = { k, a, b } → a·x + b, mit k ≠ null: k · (a·x + b).
-   Alle Zahlen sind exakte Brüche { n, d }. Drei Modi: «Wippe rechnet» (Demo), «Ich rechne», «Ohne Wippe».
+   Alle Zahlen sind exakte Brüche { n, d }. Drei Modi: «Waage zeigt vor» (auto), «Selber lösen» (ich: Gewichte mit dem Finger wegnehmen), «Ohne Waage» (ohne).
    Klassencode: Stufe (1 Ziffer) + Zufallswert (5 Zeichen); eigene Gleichungen stehen im Klartext im Link. */
 const GL = (function () {
   // ---------- Brüche ----------
@@ -12599,7 +12625,7 @@ const GL = (function () {
     return s.kind !== "one" || fEq(s.x, t.x);
   }
 
-  // Sinnvoller nächster Schritt (für «Wippe rechnet» und «Tipp»)
+  // Sinnvoller nächster Schritt (für «Waage zeigt vor» und «Tipp»)
   function explain(op) {
     const n = t => t.d === 1 ? String(Math.abs(t.n)) : fmtF(fAbs(t));
     if (op.type === "add") {
@@ -12712,7 +12738,7 @@ const GL = (function () {
   }
   function randomSeed() { return Math.floor(Math.random() * 32 ** 5); }
 
-  return { F, fZero, fEq, fVal, fAbs, ONE, ZERO, mk, expand, hasX, valAt, parseEq, parseExpr, evalLin, fmtF, fmtCoefX, fmtLin, fmtSide, fmtEq, fmtSub, fmtSol, fmtOp,
+  return { F, fAdd, fSub, fMul, fNeg, fZero, fEq, fVal, fAbs, ONE, ZERO, mk, expand, hasX, valAt, parseEq, parseExpr, evalLin, fmtF, fmtCoefX, fmtLin, fmtSide, fmtEq, fmtSub, fmtSol, fmtOp,
     html, applyOp, solve, isSolved, sameEq, sameForm, sameSide, equivalent, nextStep, explain, generate, makeCode, readCode, randomSeed };
 })();
 
@@ -12721,8 +12747,9 @@ const GL = (function () {
   const view = $("gleichView");
   const LS_LEVEL = "md_gleich_level", LS_SCALE = "md_gleich_scale";
   const st = {
-    mode: "auto", level: 3, source: null, start: null, rows: [], gen: 0,
+    mode: "ich", level: 3, source: null, start: null, rows: [], gen: 0,
     playing: false, busy: false, probe: false, pending: null, userOp: "-", run: 0,
+    hand: null, handHist: [], comp: { L: null, R: null }, tiles: { L: [], R: [] },   // angefangene Handgriffe an der Waage
   };
   try { st.level = Math.min(7, Math.max(1, +localStorage.getItem(LS_LEVEL) || 3)); } catch (e) {}
   const wait = ms => new Promise(res => setTimeout(res, ms));
@@ -12730,13 +12757,12 @@ const GL = (function () {
   const cur = () => st.rows[st.rows.length - 1].eq;
 
   const isForm = op => op.type === "swap" || op.type === "expand" || op.type === "simplify";   // ändert nur die Schreibweise
-  function resetSide() { document.querySelector('input[name="glSide"][value="both"]').checked = true; }
 
   // ---------- Gleichung laden ----------
   function load(eq, source) {
     st.gen++; st.playing = false; st.busy = false; st.probe = false; st.pending = null;
-    st.start = eq; st.source = source; st.rows = [{ eq, op: null }];
-    setCaption(""); setFeedback("", ""); hideMsg(); resetSide();
+    st.start = eq; st.source = source; st.rows = [{ eq, op: null }]; clearHand();
+    setCaption(""); setFeedback("", "");
     $("glOhneOp").value = ""; $("glOhneEq").value = ""; $("glOpInput").value = "";
     renderAll();
   }
@@ -12752,8 +12778,8 @@ const GL = (function () {
     load(eq, { type: "eq", text: String(text).replace(/\s+/g, "") });
   }
 
-  // ---------- Wippe ----------
-  function tileList(a, b) {
+  // ---------- Waage ----------
+  function tileList(a, b, comp) {   // comp = { h, t }: so viele Hunderter/Zehner liegen da, der Rest in Einern
     const out = [];
     if (!GL.fZero(a)) {
       if (a.d === 1 && Math.abs(a.n) <= 10) for (let i = 0; i < Math.abs(a.n); i++) out.push({ kind: "x", neg: a.n < 0 });
@@ -12770,13 +12796,15 @@ const GL = (function () {
       if (b.d !== 1 || Math.abs(b.n) > 999) out.push({ kind: "big", neg, label: GL.fmtF(GL.fAbs(b)) });
       else {
         const n = Math.abs(b.n);
-        for (let i = 0; i < Math.floor(n / 100); i++) out.push({ kind: "100", neg });
-        for (let i = 0; i < Math.floor(n % 100 / 10); i++) out.push({ kind: "10", neg });
-        for (let i = 0; i < n % 10; i++) out.push({ kind: "1", neg });
+        const c = comp || compOf(n);
+        for (let i = 0; i < c.h; i++) out.push({ kind: "100", neg });
+        for (let i = 0; i < c.t; i++) out.push({ kind: "10", neg });
+        for (let i = 0; i < n - 100 * c.h - 10 * c.t; i++) out.push({ kind: "1", neg });
       }
     }
     return out;
   }
+  const compOf = n => ({ h: Math.floor(n / 100), t: Math.floor(n % 100 / 10) });
   // Nimmt den Betrag m aus den Zahlen-Kacheln weg (grösste zuerst); Hunderter/Zehner werden wenn nötig aufgebrochen
   const TILE_VAL = { "100": 100, "10": 10, "1": 1 };
   function takeValue(list, neg, m) {
@@ -12827,9 +12855,8 @@ const GL = (function () {
     return `<div class="${cls.join(" ")}">${lab}</div>`;
   }
   // Inhalt einer Waagschale; op = gerade hervorgehobene Umformung (Animation)
-  function panHtml(s, op, probe) {
-    let chip = "";
-    if (op) chip = `<div class="gl-chip">${GL.html(GL.fmtOp(op))}</div>`;
+  function panHtml(s, op, probe, side) {
+    st.tiles[side] = [];
     // Klammerform k · (…) mit kleinem k als k gleiche Gruppen zeigen
     const inner = s.k ? tileList(s.a, s.b) : null;
     if (s.k && s.k.d === 1 && s.k.n >= 2 && s.k.n <= 6 && inner.length <= 10 && op?.type !== "expand") {
@@ -12838,10 +12865,10 @@ const GL = (function () {
       for (let g = 0; g < s.k.n; g++) {
         h += `<div class="gl-grp${keepOne ? (g === 0 ? " keep" : " leave") : ""}">${inner.map(t => tileHtml(t, probe)).join("")}</div>`;
       }
-      return chip + h;
+      return h;
     }
     const e = GL.expand(s);
-    let list = tileList(e.a, e.b);
+    let list = tileList(e.a, e.b, !op && !probe ? st.comp[side] : null);
     if (op && op.type === "add") {
       list = animAdd(list, e, op);
     } else if (op && op.type === "mul" && op.c.d === 1 && op.c.n >= 2 && op.c.n * list.length <= MAX_TILES) {
@@ -12857,34 +12884,47 @@ const GL = (function () {
         }
       }
     }
-    if (!list.length) return chip + `<div style="font-weight:800; color:#94a3b8; font-size:1.4em; padding-bottom:0.2em;">0</div>`;
-    return chip + list.map(t => tileHtml(t, probe)).join("");
+    if (!list.length) return `<div style="font-weight:800; color:#64748b; font-size:1.4em;">0</div>`;
+    list = [...list.filter(t => !t.neg), ...list.filter(t => t.neg)];   // Ballone schweben über den Gewichten
+    if (!op && !probe) st.tiles[side] = list;
+    const firstNeg = list.findIndex(t => t.neg);
+    return list.map((t, i) => (i === firstNeg && i > 0 ? '<div class="gl-break"></div>' : "") + tileHtml(t, probe)).join("");
   }
+  // Ausschlag wie bei einer echten Waage: grösserer Unterschied, stärkere Neigung (minus = links unten)
+  const tiltAngle = d => Math.abs(d) < 1e-9 ? 0 : -Math.sign(d) * Math.min(10, 4 + Math.abs(d) * 0.6);
   function tiltFor(eq) {
     const sol = GL.solve(st.start);
     let l, r;
     if (sol.kind === "one") { l = GL.fVal(GL.valAt(eq.L, sol.x)); r = GL.fVal(GL.valAt(eq.R, sol.x)); }
     else if (!GL.hasX(GL.expand(eq.L)) && !GL.hasX(GL.expand(eq.R))) { l = GL.fVal(GL.expand(eq.L).b); r = GL.fVal(GL.expand(eq.R).b); }
     else { l = GL.fVal(GL.valAt(eq.L, GL.ONE)); r = GL.fVal(GL.valAt(eq.R, GL.ONE)); }   // keine/unendlich viele Lösungen: Unterschied ist überall gleich
-    if (Math.abs(l - r) < 1e-9) return 0;
-    return l > r ? -8 : 8;
+    return tiltAngle(l - r);
   }
   function renderWippe(opts = {}) {
     const eq = opts.eq || cur();
     const probe = opts.probe || null;
     const op = opts.op || null;
-    $("glPanL").innerHTML = panHtml(eq.L, op && op.type !== "swap" ? op : null, probe);
-    $("glPanR").innerHTML = panHtml(eq.R, op && op.type !== "swap" ? op : null, probe);
+    $("glPanL").innerHTML = panHtml(eq.L, op && op.type !== "swap" ? op : null, probe, "L");
+    $("glPanR").innerHTML = panHtml(eq.R, op && op.type !== "swap" ? op : null, probe, "R");
     const tilt = opts.tilt != null ? opts.tilt : 0;
-    $("glBeam").style.transform = `rotate(${tilt}deg)`;
+    st.tilt = tilt;
+    const chips = opts.chips || (op ? { L: GL.fmtOp(op), R: GL.fmtOp(op) } : {});
+    $("glChips").innerHTML = ["L", "R"].map(k => chips[k] ? `<div class="gl-chip gl-chip-${k.toLowerCase()}${chips.ok ? " ok" : ""}">${GL.html(chips[k])}</div>` : "").join("");
     $("glStand").classList.toggle("tilted", tilt !== 0);
     $("glStandSym").textContent = tilt !== 0 ? "≠" : "=";
-    $("glBeam").setAttribute("aria-label", (tilt === 0 ? "Wippe im Gleichgewicht" : "Wippe kippt nach " + (tilt < 0 ? "links" : "rechts")) + ". Links: " + GL.fmtSide(eq.L) + ". Rechts: " + GL.fmtSide(eq.R) + ".");
-    fitPans();
+    $("glWippe").setAttribute("aria-label", (tilt === 0 ? "Waage im Gleichgewicht" : "Waage kippt nach " + (tilt < 0 ? "links" : "rechts")) + ". Links: " + GL.fmtSide(eq.L) + ". Rechts: " + GL.fmtSide(eq.R) + ".");
+    fitPans(); markLifted();
   }
-  // Viele Kacheln: beide Schalen gleich stark verkleinern, bis sie in die Wippe passen
+  // Balken, Zeiger und Schalen stellen; viele Kacheln: beide Schalen gleich stark verkleinern, bis sie Platz haben
   function fitPans() {
-    const pans = [$("glPanL"), $("glPanR")], room = $("glBeam").offsetTop;
+    const beam = $("glBeam"), dy = Math.sin((st.tilt || 0) * Math.PI / 180) * beam.offsetWidth / 2;
+    beam.style.transform = `rotate(${st.tilt || 0}deg)`;
+    $("glNeedle").style.transform = `rotate(${(st.tilt || 0) * 2.2}deg)`;
+    $("glSideL").style.transform = `translateY(${-dy}px)`;
+    $("glSideR").style.transform = `translateY(${dy}px)`;
+    const pans = [$("glPanL"), $("glPanR")], room = $("glSideL").offsetHeight * 0.88;
+    const dense = pans.some(p => p.querySelectorAll(".gl-tile").length > 20);   // gleiche Gewichte links und rechts gleich gross
+    pans.forEach(p => p.classList.toggle("gl-dense", dense));
     if (!room) return;
     for (let f = 1; f > 0.35; f -= 0.06) {
       pans.forEach(p => { p.style.fontSize = f + "em"; });
@@ -12896,10 +12936,11 @@ const GL = (function () {
   }
 
   // ---------- Anzeige ----------
-  function setCaption(t) { $("glCaption").textContent = t; }
+  function setCaption(t, cls) {
+    if (!t && st.mode === "ich" && st.rows.length) t = idleText();
+    $("glCaption").innerHTML = "<span>" + GL.html(t) + "</span>"; $("glCaption").className = "gl-caption" + (cls ? " " + cls : "");
+  }
   function setFeedback(t, cls) { const f = $("glFeedback"); f.textContent = t; f.className = "gl-feedback" + (cls ? " " + cls : ""); }
-  function showMsg(t, cls) { const m = $("glMsg"); m.textContent = t; m.className = "gl-msg " + cls; }
-  function hideMsg() { $("glMsg").className = "gl-msg hidden"; }
   function renderSpur(newRow) {
     let h = "";
     const solvedNow = GL.isSolved(cur());
@@ -12928,10 +12969,16 @@ const GL = (function () {
     if (st.probe && sol.kind === "one") {
       const l = GL.valAt(st.start.L, sol.x), r = GL.valAt(st.start.R, sol.x);
       $("glEqText").innerHTML = eqHtml(GL.fmtSub(st.start.L, sol.x) + " = " + GL.fmtSub(st.start.R, sol.x)) + `<div style="font-size:0.6em;">${eqHtml(GL.fmtF(l) + " = " + GL.fmtF(r))} ✓</div>`;
+    } else if (st.hand) {
+      const e = handEq();
+      $("glEqText").innerHTML = eqHtml(GL.fmtSide(e.L) + (handTilt() ? " ≠ " : " = ") + GL.fmtSide(e.R));
     } else $("glEqText").innerHTML = eqHtml(GL.fmtEq(cur()));
   }
   function renderControls() {
     view.classList.toggle("gl-ohne", st.mode === "ohne");
+    view.classList.toggle("gl-ich", st.mode === "ich");
+    $("glVorrat").classList.toggle("hidden", st.mode !== "ich");
+    $("glSwapBtn").classList.toggle("hidden", st.mode !== "ich");
     document.querySelectorAll("[data-glmode]").forEach(b => b.classList.toggle("active", b.dataset.glmode === st.mode));
     document.querySelectorAll("[data-gllevel]").forEach(b => b.classList.toggle("active", +b.dataset.gllevel === st.level && st.source?.type === "code"));
     $("glCtrlAuto").classList.toggle("hidden", st.mode !== "auto");
@@ -12943,6 +12990,9 @@ const GL = (function () {
     const simp = e.L.simp || e.R.simp;
     $("glExpandBtn").classList.toggle("hidden", !simp && !e.L.k && !e.R.k);
     $("glExpandBtn").textContent = simp ? "Zusammenfassen" : "Klammer auflösen";
+    const ex = [GL.expand(e.L), GL.expand(e.R)];
+    $("glMulRow").classList.toggle("hidden", ex.every(s => s.a.d === 1) && [e.L.k, e.R.k].every(k => !k || k.d === 1));
+    $("glDivRow").querySelector('[data-gln="-1"]').classList.toggle("hidden", ex.every(s => s.a.n >= 0));
     $("glCodeChip").textContent = st.source?.type === "code" ? "Code " + st.source.code : "eigene Gleichung";
     document.querySelectorAll("[data-glop]").forEach(b => b.classList.toggle("active", b.dataset.glop === st.userOp));
     $("glOpSel").textContent = { "+": "+", "-": "−", "*": "·", "/": ":" }[st.userOp];
@@ -12950,7 +13000,8 @@ const GL = (function () {
   function renderAll(newRow) {
     renderControls(); renderSpur(newRow); renderEqText();
     const sol = GL.solve(st.start);
-    renderWippe({ probe: st.probe && sol.kind === "one" ? sol.x : null, eq: st.probe ? st.start : cur(), tilt: noXLeft(cur()) ? tiltFor(cur()) : 0 });
+    renderWippe({ probe: st.probe && sol.kind === "one" ? sol.x : null, eq: st.probe ? st.start : handEq(), tilt: st.hand ? handTilt() : noXLeft(cur()) ? tiltFor(cur()) : 0,
+      chips: st.hand ? { L: handChip("L"), R: handChip("R") } : null });
   }
   const noXLeft = eq => !GL.hasX(eq.L) && !GL.hasX(eq.R);   // z.B. 3 = 5: kippt
   function finishMessage() {
@@ -12962,13 +13013,13 @@ const GL = (function () {
     return "";
   }
 
-  // ---------- Modus «Wippe rechnet» ----------
+  // ---------- Modus «Waage zeigt vor» ----------
   async function autoStep(fast) {
     if (st.busy) return false;
     const ns = GL.nextStep(cur());
     if (ns.done) { finishAuto(); return false; }
     const gen = st.gen;
-    st.busy = true; st.probe = false; hideMsg();
+    st.busy = true; st.probe = false;
     st.pending = ns.op;
     setCaption(GL.explain(ns.op));
     renderSpur(); renderEqText();
@@ -12990,7 +13041,7 @@ const GL = (function () {
     st.playing = false;
     const sol = GL.solve(st.start);
     setCaption(finishMessage());
-    if (sol.kind === "one") { st.probe = true; renderAll(); showMsg("Probe: x = " + GL.fmtF(sol.x) + " einsetzen – die Wippe bleibt im Gleichgewicht.", "ok"); }
+    if (sol.kind === "one") { st.probe = true; renderAll(); setCaption(finishMessage() + ". Probe: Jedes x wiegt jetzt " + GL.fmtF(sol.x) + ", beide Seiten sind gleich schwer.", "ok"); }
     else renderAll();
   }
   async function play() {
@@ -13004,10 +13055,10 @@ const GL = (function () {
     }
     if (run === st.run) { st.playing = false; renderControls(); }
   }
-  function resetRows() { st.gen++; st.busy = false; st.probe = false; st.pending = null; st.rows = [{ eq: st.start, op: null }]; setCaption(""); hideMsg(); renderAll(); }
+  function resetRows() { st.gen++; st.busy = false; st.probe = false; st.pending = null; st.rows = [{ eq: st.start, op: null }]; setCaption(""); renderAll(); }
   function stepBack() {
     const running = st.pending;
-    st.gen++; st.playing = false; st.busy = false; st.pending = null; hideMsg();
+    st.gen++; st.playing = false; st.busy = false; st.pending = null;
     if (running) { setCaption(""); renderAll(); return; }   // nur den angefangenen Schritt abbrechen
     if (st.probe) { st.probe = false; renderAll(); return; }
     if (st.rows.length > 1) { st.rows.pop(); st.rows[st.rows.length - 1].op = null; }
@@ -13018,10 +13069,257 @@ const GL = (function () {
     const sol = GL.solve(st.start);
     if (sol.kind !== "one") { setFeedback("Diese Gleichung hat keine eindeutige Lösung – eine Probe ist nicht möglich.", "info"); return; }
     if (!GL.isSolved(cur()) && !st.probe) { setFeedback("Löse zuerst die Gleichung, dann machst du die Probe.", "info"); setCaption("Löse zuerst die Gleichung, dann folgt die Probe."); return; }
-    st.probe = !st.probe; hideMsg(); renderAll();
+    st.probe = !st.probe; clearHand();
+    if (st.mode === "ich") setCaption(st.probe ? "Probe: Jedes x wiegt " + GL.fmtF(sol.x) + ". Beide Seiten sind gleich schwer." : "", st.probe ? "ok" : "");
+    renderAll();
   }
 
-  // ---------- Modus «Ich rechne» ----------
+  // ---------- Modus «Selber lösen»: mit dem Finger an der Waage ----------
+  // st.hand = was links und rechts schon verändert wurde (a·x + b). Sobald beide Seiten dasselbe erhalten haben,
+  // wird daraus eine Zeile in der Rechenspur. Dazwischen kippt die Waage so, wie es eine echte täte.
+  const zeroD = d => GL.fZero(d.a) && GL.fZero(d.b);
+  const sideName = s => s === "L" ? "links" : "rechts";
+  const other = s => s === "L" ? "R" : "L";
+  const cap1 = t => t[0].toUpperCase() + t.slice(1);
+  function clearHand() { st.hand = null; st.handHist = []; st.comp = { L: null, R: null }; }
+  function handEq() {
+    let e = cur();
+    if (st.hand) for (const s of ["L", "R"]) if (!zeroD(st.hand[s])) e = GL.applyOp(e, { type: "add", ...st.hand[s] }, s);
+    return e;
+  }
+  function handTilt() {
+    const sol = GL.solve(st.start), x = sol.kind === "one" ? sol.x : GL.ONE, h = st.hand;
+    return tiltAngle(GL.fVal(GL.fSub(GL.valAt(GL.mk(h.L.a, h.L.b), x), GL.valAt(GL.mk(h.R.a, h.R.b), x))));
+  }
+  function handChip(s) { return zeroD(st.hand[s]) ? "" : GL.fmtOp({ type: "add", ...st.hand[s] }); }
+  function idleText() {
+    const e = cur();
+    if (GL.isSolved(e) || noXLeft(e)) return finishMessage();
+    return blockedText() || "Ziel: x allein auf einer Seite. Tippe ein Gewicht an oder zieh es weg.";
+  }
+  function blockedText() {
+    const e = cur();
+    if (e.L.simp || e.R.simp) return "Fasse zuerst zusammen (Knopf «Zusammenfassen»).";
+    if (e.L.k || e.R.k) return "Löse zuerst die Klammer auf oder teile beide Seiten.";
+    return "";
+  }
+  // Was fehlt noch, damit auf beiden Seiten dasselbe passiert ist? → { side, d, first } oder null
+  function handNeed() {
+    const { L, R } = st.hand;
+    if (zeroD(R)) return { side: "R", d: L, first: true };
+    if (zeroD(L)) return { side: "L", d: R, first: true };
+    const key = !GL.fZero(L.a) && !GL.fZero(R.a) && GL.fZero(L.b) && GL.fZero(R.b) ? "a" : !GL.fZero(L.b) && !GL.fZero(R.b) && GL.fZero(L.a) && GL.fZero(R.a) ? "b" : null;
+    if (key && L[key].n * R[key].n > 0) {
+      const side = Math.abs(GL.fVal(L[key])) < Math.abs(GL.fVal(R[key])) ? "L" : "R", o = st.hand[other(side)], me = st.hand[side];
+      return { side, d: { a: GL.fSub(o.a, me.a), b: GL.fSub(o.b, me.b) } };
+    }
+    return null;
+  }
+  function needText() {
+    const n = handNeed();
+    if (!n) return "Links und rechts ist nicht dasselbe passiert. Gleiche es aus oder tippe auf ↶.";
+    const p = GL.expand(handEq()[n.side]), d = n.d;
+    let t = GL.explain({ type: "add", ...d }).replace("Auf beiden Seiten", "Jetzt " + sideName(n.side) + (n.first ? " auch" : " noch"));
+    if (d.a.d !== 1 || d.b.d !== 1) return t + " Einfacher: ↶ und zuerst beide Seiten mal den Nenner rechnen.";
+    if (d.b.n < 0 && p.b.d === 1) {
+      const ones = st.tiles[n.side].filter(x => x.kind === "1" && !x.neg).length;
+      if (p.b.n < -d.b.n) t += " Liegt dort zu wenig, häng Ballone (−1) an.";
+      else if (ones < -d.b.n % 10) t += " Tippe auf eine 10, um sie in Einer zu wechseln.";
+    } else if (d.a.n < 0 && GL.fVal(p.a) < -d.a.n) t += " Liegt dort zu wenig, häng Ballone (−x) an.";
+    else if ((d.b.n > 0 && p.b.n > -d.b.n) || (d.a.n > 0 && p.a.n > -d.a.n)) t += " Nimm es aus dem Vorrat.";
+    return t;
+  }
+  function tileValue(t, side) {   // Wert einer Kachel als { a, b }
+    const s = t.neg ? -1 : 1;
+    if (t.kind === "x") return { a: GL.F(s), b: GL.ZERO };
+    if (t.kind === "xf") return { a: GL.F(s, t.q), b: GL.ZERO };
+    if (t.kind === "xbig") return { a: t.a, b: GL.ZERO };
+    if (t.kind === "big") return { a: GL.ZERO, b: GL.expand(handEq()[side]).b };
+    return { a: GL.ZERO, b: GL.F(s * TILE_VAL[t.kind]) };
+  }
+  // Welche Zehner/Hunderter liegen nach dem Handgriff noch da? (Gewechselte Einer bleiben Einer.)
+  function nextComp(c, was, now, kind) {
+    if (was.d !== 1 || now.d !== 1 || was.n * now.n <= 0) return null;
+    c = { ...(c || compOf(Math.abs(was.n))) };
+    const step = Math.abs(now.n) > Math.abs(was.n) ? 1 : -1;
+    if (kind === "100") c.h = Math.max(0, c.h + step);
+    if (kind === "10") c.t = Math.max(0, c.t + step);
+    return 100 * c.h + 10 * c.t > Math.abs(now.n) ? null : c;
+  }
+  function saveHand() { st.handHist.push({ hand: st.hand, comp: { ...st.comp } }); }
+  function handAllowed() {
+    if (st.mode !== "ich" || st.busy || st.probe) return false;
+    if (!st.hand && (GL.isSolved(cur()) || noXLeft(cur()))) return false;
+    const b = blockedText();
+    if (b) { setCaption(b, "warn"); return false; }
+    return true;
+  }
+  // Ein Handgriff: Kachel t von «from» nach «to» (null = Vorrat/weg)
+  function handMove(t, from, to) {
+    const v = tileValue(t, from || to), before = handEq(), old = st.hand;
+    const h = old ? { L: old.L, R: old.R } : { L: { a: GL.ZERO, b: GL.ZERO }, R: { a: GL.ZERO, b: GL.ZERO } };
+    if (from) h[from] = { a: GL.fSub(h[from].a, v.a), b: GL.fSub(h[from].b, v.b) };
+    if (to) h[to] = { a: GL.fAdd(h[to].a, v.a), b: GL.fAdd(h[to].b, v.b) };
+    saveHand(); st.hand = h;
+    let after;
+    try { after = handEq(); } catch (e) { undoHand(); setCaption(e.message, "warn"); return; }
+    for (const s of [from, to]) if (s) st.comp[s] = nextComp(st.comp[s], GL.expand(before[s]).b, GL.expand(after[s]).b, t.kind);
+    setFeedback("", "");
+    const lab = GL.fZero(v.a) ? GL.fmtF(v.b) : GL.fmtCoefX(v.a), abs = GL.fmtF(GL.fAbs(v.b)), pos = GL.fZero(v.a) ? abs : GL.fmtCoefX(GL.fAbs(v.a));
+    let did;
+    if (from && to) did = `${lab} von ${sideName(from)} nach ${sideName(to)} verschoben.`;
+    else if (from) did = t.neg ? `${cap1(sideName(from))} Ballon ${lab} weg, das ist + ${pos}.` : `${cap1(sideName(from))} ${lab} weggenommen.`;
+    else did = t.neg ? `${cap1(sideName(to))} Ballon ${lab} angehängt, das ist − ${pos}.` : `${cap1(sideName(to))} ${lab} dazugelegt.`;
+    if (zeroD(h.L) && zeroD(h.R)) { st.hand = null; st.handHist = []; renderAll(); setCaption(did + " Alles wieder wie vorher."); return; }
+    if (GL.fEq(h.L.a, h.R.a) && GL.fEq(h.L.b, h.R.b)) { commitHand(); return; }
+    renderAll();
+    const tilt = handTilt(), sol = GL.solve(st.start);
+    let say = tilt ? `Die Waage kippt nach ${tilt < 0 ? "links" : "rechts"}.` : "Die Waage steht gerade: Das ist gleich schwer.";
+    if (tilt && sol.kind === "one" && sol.x.n < 0 && GL.fZero(h.L.b) && GL.fZero(h.R.b)) say += " (Überrascht? x ist hier negativ.)";
+    setCaption(did + " " + say + " " + needText(), "warn");
+  }
+  function commitHand() {
+    let op = { type: "add", ...st.hand.L, hand: true };
+    const prev = st.rows[st.rows.length - 2];
+    // 1 und nochmals 1 wegnehmen → in der Rechenspur eine Zeile «− 2»
+    const same = (p, q) => GL.fZero(p) === GL.fZero(q) && p.n * q.n >= 0;
+    const pure = o => GL.fZero(o.a) !== GL.fZero(o.b);
+    if (prev && prev.op && prev.op.hand && pure(op) && pure(prev.op) && same(prev.op.a, op.a) && same(prev.op.b, op.b)) {
+      op = { ...op, a: GL.fAdd(prev.op.a, op.a), b: GL.fAdd(prev.op.b, op.b) };
+      st.rows.pop();
+    }
+    st.rows[st.rows.length - 1].op = op;
+    st.rows.push({ eq: GL.applyOp(cur(), op), op: null });
+    st.hand = null; st.handHist = [];
+    afterUserStep();
+    const txt = GL.fmtOp(op);
+    $("glChips").innerHTML = ["l", "r"].map(k => `<div class="gl-chip ok gl-chip-${k}">${GL.html(txt)}</div>`).join("");
+    if (!GL.isSolved(cur()) && !noXLeft(cur())) setCaption("Im Gleichgewicht! " + GL.explain(op).replace("wegnehmen", "weggenommen").replace("dazulegen", "dazugelegt"), "ok");
+  }
+  function undoHand() { const p = st.handHist.pop(); st.hand = p.hand; st.comp = p.comp; }
+  function splitTile(t, side) {   // 10 → zehn 1er, 100 → zehn 10er
+    const c = { ...(st.comp[side] || compOf(Math.abs(GL.expand(handEq()[side]).b.n))) };
+    if (t.kind === "100") { c.h--; c.t += 10; } else c.t--;
+    saveHand(); st.comp[side] = c;
+    renderAll();
+    setCaption(`${t.kind} gewechselt in zehn ${t.kind === "100" ? "10er" : "1er"}. ` + (st.hand ? needText() : "Es liegt gleich viel da wie vorher."), st.hand ? "warn" : "");
+  }
+
+  // Ziehen: pro Finger ein Eintrag, damit zwei Kinder gleichzeitig links und rechts wegnehmen können
+  const drags = new Map();
+  const panEl = s => $(s === "L" ? "glPanL" : "glPanR");
+  const tileEls = s => [...panEl(s).querySelectorAll(".gl-tile")];
+  const sameTile = (p, q) => p.kind === q.kind && !!p.neg === !!q.neg && p.q === q.q && p.label === q.label;
+  function markLifted() {
+    for (const s of ["L", "R"]) {
+      if (!st.tiles[s].length) continue;
+      const els = tileEls(s);
+      els.forEach(e => e.classList.remove("lifted"));
+      for (const d of drags.values()) if (d.from === s) {
+        let i = d.i;
+        if (!st.tiles[s][i] || !sameTile(st.tiles[s][i], d.t) || els[i].classList.contains("lifted")) i = st.tiles[s].findIndex((t, j) => sameTile(t, d.t) && !els[j].classList.contains("lifted"));
+        if (i >= 0) els[i].classList.add("lifted");
+      }
+    }
+  }
+  function hitTile(x, y) {
+    let best = null, bd = 14;
+    for (const s of ["L", "R"]) tileEls(s).forEach((el, i) => {
+      if (el.classList.contains("lifted")) return;
+      const r = el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (d < bd) { bd = d; best = { s, i, el }; }
+    });
+    return best;
+  }
+  function dropSide(d) {   // über welcher Waagschale ist der Finger? null = daneben
+    for (const s of ["L", "R"]) {
+      const p = panEl(s).getBoundingClientRect(), box = $("glSide" + s).getBoundingClientRect();
+      const own = s === d.from, m = own ? 4 : 40;
+      const left = own ? Math.min(...tileEls(s).map(e => e.getBoundingClientRect().left)) - 8 : box.left;
+      const right = own ? Math.max(...tileEls(s).map(e => e.getBoundingClientRect().right)) + 8 : box.right;
+      const top = own ? p.top : Math.min(p.top, box.bottom - 90);
+      if (d.x >= left && d.x <= right && d.y >= top - m && d.y <= box.bottom + (own ? 12 : 50)) return s;
+    }
+    return null;
+  }
+  function showDrop() {
+    const over = [...drags.values()].filter(d => d.moved).map(dropSide);
+    for (const s of ["L", "R"]) $("glSide" + s).classList.toggle("drop", over.includes(s));
+  }
+  function startDrag(e, el, t, from, i) {
+    const r = el.getBoundingClientRect(), g = el.cloneNode(true);
+    g.classList.remove("lifted", "enter"); g.classList.add("gl-ghost");
+    Object.assign(g.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", minWidth: 0, fontSize: getComputedStyle(el).fontSize });
+    view.appendChild(g);
+    drags.set(e.pointerId, { t, from, i, g, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, l: r.left, tp: r.top, moved: false });
+    markLifted();
+  }
+  $("glWippe").addEventListener("pointerdown", e => {
+    if (e.button > 0 || st.mode !== "ich") return;
+    const h = hitTile(e.clientX, e.clientY);
+    if (!h || !handAllowed()) return;
+    e.preventDefault();
+    startDrag(e, h.el, st.tiles[h.s][h.i], h.s, h.i);
+  });
+  $("glVorrat").addEventListener("pointerdown", e => {
+    const el = e.target.closest(".gl-tile");
+    if (e.button > 0 || !el || !handAllowed()) return;
+    e.preventDefault();
+    startDrag(e, el, { kind: el.dataset.kind, neg: el.classList.contains("neg") }, null, -1);
+  });
+  window.addEventListener("pointermove", e => {
+    const d = drags.get(e.pointerId);
+    if (!d) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (Math.hypot(d.x - d.x0, d.y - d.y0) > 10) d.moved = true;
+    d.g.style.left = d.l + d.x - d.x0 + "px"; d.g.style.top = d.tp + d.y - d.y0 + "px";
+    showDrop();
+  });
+  function endDrag(e, cancel) {
+    const d = drags.get(e.pointerId);
+    if (!d) return;
+    const to = d.moved ? dropSide(d) : null;
+    drags.delete(e.pointerId);
+    showDrop(); markLifted();
+    const there = !d.from || st.tiles[d.from].some(t => sameTile(t, d.t));   // liegt sie noch da? (zweiter Finger)
+    if (cancel || !there || !handAllowed()) { d.g.remove(); return; }
+    if (!d.from) {
+      d.g.remove();
+      if (to) handMove(d.t, null, to); else setCaption("Zieh es aus dem Vorrat auf eine Waagschale.");
+      return;
+    }
+    if (d.moved && to === d.from) { d.g.remove(); return; }   // zurückgelegt
+    if (!d.moved && (d.t.kind === "10" || d.t.kind === "100")) { d.g.remove(); splitTile(d.t, d.from); return; }
+    if (to) d.g.remove(); else { d.g.classList.add("fly"); setTimeout(() => d.g.remove(), 420); }
+    handMove(d.t, d.from, to);
+  }
+  window.addEventListener("pointerup", e => endDrag(e, false));
+  window.addEventListener("pointercancel", e => endDrag(e, true));
+  [["1"], ["10"], ["x"], ["1", true], ["10", true], ["x", true]].forEach(([kind, neg]) => {
+    $("glVorrat").insertAdjacentHTML("beforeend", tileHtml({ kind, neg }).replace("<div ", `<div data-kind="${kind}" `));
+  });
+
+  // Beide Seiten teilen / vervielfachen
+  function scaleBoth(type, n) {
+    if (st.hand || st.busy) { userOp({ type, c: GL.F(n) }); return; }
+    const c = GL.F(n), e = cur(), L = GL.expand(e.L), R = GL.expand(e.R);
+    if (type === "div" && n > 1 && !e.L.k && !e.R.k) {
+      const rest = [L.a, L.b, R.a, R.b].find(p => GL.fMul(p, GL.F(1, n)).d !== 1);
+      const more = (GL.hasX(L) && GL.hasX(R)) || [L, R].some(s => GL.hasX(s) && !GL.fZero(s.b));
+      if (rest && more) { setCaption(`Das geht nicht auf: Nicht alles lässt sich in ${n} gleiche Teile aufteilen. Nimm zuerst auf beiden Seiten etwas weg.`, "warn"); return; }
+    }
+    userOp({ type, c });
+  }
+  for (const [row, type, nums] of [["glDivRow", "div", [2, 3, 4, 5, 6, 7, 8, 9, 10, -1]], ["glMulRow", "mul", [2, 3, 4, 5, 6, 7, 8, 9, 10, 12]]]) {
+    for (const n of nums) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "gl-small"; b.dataset.gln = n; b.textContent = n < 0 ? "−1" : n;
+      b.addEventListener("click", () => scaleBoth(type, n));
+      $(row).appendChild(b);
+    }
+  }
+
+  // Umformung eintippen
   function readOperand() {
     let raw = $("glOpInput").value.trim(), o = st.userOp;
     if (!raw) throw new Error("Gib eine Zahl ein (z.B. 3) oder einen x-Term (z.B. 2x).");
@@ -13040,27 +13338,16 @@ const GL = (function () {
   }
   async function userOp(op) {
     if (st.busy) return;
-    const side = (document.querySelector('input[name="glSide"]:checked') || {}).value || "both";
+    if (st.hand) { setCaption("Bring zuerst die Waage ins Gleichgewicht. " + needText(), "warn"); return; }
+    if (GL.isSolved(cur()) && op.type !== "swap") { setFeedback("Schon gelöst! Neue Gleichung mit 🎲.", "info"); return; }
     let next;
-    try { next = GL.applyOp(cur(), op, isForm(op) ? "both" : side); } catch (e) { setFeedback(e.message, "err"); return; }
+    try { next = GL.applyOp(cur(), op); } catch (e) { setFeedback(e.message, "err"); return; }
     const gen = ++st.gen;
-    st.busy = true; st.probe = false; hideMsg(); setFeedback("", "");
-    if (side !== "both" && !isForm(op)) {
-      // Unzulässig: nur eine Seite → Wippe kippt, dann zurück
-      const tilt = tiltFor(next);   // 0 nur im Sonderfall: 0 · 3 oder 0 : 3 bleibt 0
-      renderWippe({ eq: next, tilt });
-      $("glEqText").innerHTML = eqHtml(GL.fmtSide(next.L) + (tilt ? " ≠ " : " = ") + GL.fmtSide(next.R));
-      showMsg(tilt ? "Die Waage ist aus dem Gleichgewicht – mach auf beiden Seiten dasselbe!" : "Hier kippt sie nur nicht, weil die Seite 0 wert ist – mach immer auf beiden Seiten dasselbe!", "warn");
-      setFeedback("Nur " + (side === "L" ? "links" : "rechts") + " «" + GL.fmtOp(op) + "» – das ist keine erlaubte Umformung.", "err");
-      await wait(2600);
-      if (gen !== st.gen) return;
-      resetSide();
-      st.busy = false; hideMsg(); renderAll();
-      return;
-    }
-    view.style.setProperty("--gld", "650ms");
+    st.busy = true; st.probe = false; clearHand(); setFeedback("", "");
+    setCaption(GL.explain(op));
+    view.style.setProperty("--gld", "1100ms");
     renderWippe({ op });
-    await wait(700);
+    await wait(isForm(op) ? 500 : 1150);
     if (gen !== st.gen) return;
     st.rows[st.rows.length - 1].op = op;
     st.rows.push({ eq: next, op: null });
@@ -13072,27 +13359,31 @@ const GL = (function () {
     const e = cur();
     const sol = GL.solve(e);
     if (GL.isSolved(e) && sol.kind === "one") {
-      st.probe = true; renderAll(true);
-      showMsg("🎉 Super! x = " + GL.fmtSol(sol.x) + " – die Probe zeigt: beide Seiten gleich schwer.", "ok");
-      setFeedback("Gelöst! Neue Gleichung mit 🎲.", "ok");
+      renderAll(true);
+      setCaption("🎉 Gelöst: x = " + GL.fmtSol(sol.x), "ok");
+      setFeedback("Mach die Probe (✔) oder hol eine neue Gleichung mit 🎲.", "ok");
       return;
     }
     renderAll(true);
-    if (noXLeft(e)) setFeedback(finishMessage(), "info");
+    setCaption("");
   }
   function undo() {
-    st.gen++; st.busy = false; st.probe = false; hideMsg();
+    st.gen++; st.busy = false;
+    if (st.probe) { st.probe = false; setCaption(""); renderAll(); return; }
+    if (st.handHist.length) { undoHand(); setFeedback("", ""); renderAll(); setCaption(st.hand ? "Letzten Handgriff zurückgenommen. " + needText() : "", st.hand ? "warn" : ""); return; }
+    clearHand();
     if (st.rows.length > 1) { st.rows.pop(); st.rows[st.rows.length - 1].op = null; setFeedback("Schritt rückgängig gemacht.", "info"); }
-    renderAll();
+    setCaption(""); renderAll();
   }
   function tip() {
+    if (st.hand) { setFeedback("💡 " + needText(), "info"); return; }
     const ns = GL.nextStep(cur());
     if (ns.done) { setFeedback(GL.isSolved(cur()) ? "Fertig! Mach noch die Probe (✔)." : finishMessage(), "info"); return; }
     if (ns.op.type === "swap" && GL.isSolved(cur())) { setFeedback("Schon gelöst – «x = …» darfst du auch so herum lesen.", "info"); return; }
     setFeedback("💡 " + GL.explain(ns.op) + "  (| " + GL.fmtOp(ns.op) + ")", "info");
   }
 
-  // ---------- Modus «Ohne Wippe» ----------
+  // ---------- Modus «Ohne Waage» ----------
   function parseOpText(raw) {
     let s = raw.trim().replace(/^\|/, "").trim().replace(/[−–—]/g, "-").replace(/[·×*⋅]/g, "*").replace(/[÷/]/g, ":");
     if (!s) return null;
@@ -13169,8 +13460,8 @@ const GL = (function () {
   // ---------- Ereignisse ----------
   document.querySelectorAll("[data-glmode]").forEach(b => b.addEventListener("click", () => {
     st.gen++; st.playing = false; st.busy = false; st.mode = b.dataset.glmode;
-    st.rows = [{ eq: st.start, op: null }]; st.probe = false; st.pending = null;
-    setCaption(""); setFeedback("", ""); hideMsg(); resetSide(); renderAll();
+    st.rows = [{ eq: st.start, op: null }]; st.probe = false; st.pending = null; clearHand();
+    setCaption(""); setFeedback("", ""); renderAll();
   }));
   document.querySelectorAll("[data-gllevel]").forEach(b => b.addEventListener("click", () => {
     st.level = +b.dataset.gllevel;
@@ -13218,7 +13509,7 @@ const GL = (function () {
   $("glBeamerBtn").addEventListener("click", () => {
     const on = !view.classList.contains("gl-beamer");
     view.classList.toggle("gl-beamer", on);
-    resetSide(); fitPans();   // «nur links/rechts» ist im Beamer-Modus ausgeblendet
+    fitPans();
     $("glBeamerBtn").classList.toggle("active", on);
     $("glBeamerBtn").setAttribute("aria-pressed", String(on));
   });
@@ -13231,7 +13522,7 @@ const GL = (function () {
     else fsReq.call(view);
   });
   $("glBackBtn").addEventListener("click", () => {
-    st.gen++; st.playing = false; st.busy = false; st.pending = null; setCaption(""); hideMsg();
+    st.gen++; st.playing = false; st.busy = false; st.pending = null; setCaption("");
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
     if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
   });
